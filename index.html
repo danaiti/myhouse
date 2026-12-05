@@ -88,7 +88,7 @@
       <li class="flex justify-between"><span class="font-semibold text-amber-800">P. Ngủ 3 (Master + Bàn LV)</span><span>3,5×5,3m • 18,6m²</span></li>
       <li class="flex justify-between"><span>P. Ngủ 1 (cửa tại thang)</span><span>3,5×3,6m • 12,6m²</span></li>
       <li class="flex justify-between"><span>P. Ngủ 4</span><span>3,3×3,8m • 12,5m²</span></li>
-      <li class="flex justify-between"><span>WC Chung (bên trái, từ hành lang)</span><span>1,75×3,0m • 5,3m²</span></li>
+      <li class="flex justify-between"><span>VS Chung (Phòng Tắm 2,1m + Toilet 0,9m)</span><span>1,75×3,0m • 5,3m²</span></li>
       <li class="flex justify-between"><span>WC Master (bên phải, từ P. Ngủ 3)</span><span>1,75×3,0m • 5,3m²</span></li>
       <li class="flex justify-between"><span>Cầu thang chữ U (2×1,05m)</span><span>3,5×2,2m • 7,7m²</span></li>
       <li class="flex justify-between"><span>Phòng Khách (TV tường PN1)</span><span>4,5×6,5m • 29,3m²</span></li>
@@ -717,14 +717,23 @@
     addWallSegment(3.30, 0, 3.30, 2.85, 0.14);
     addDoorLeaf(3.30, 2.85, 0.85, -Math.PI * 0.72); // Door from central hallway
 
-    // 2. 2-UNIT SIDE-BY-SIDE WC BLOCK (chia đôi theo chiều ngang tại x = 6.25m, mỗi ô 1,75×3,0m):
-    //    - WC Chung (bên trái, x=4.50..6.25): cửa mở từ hành lang (x=4.50, z=1.15..1.90), tường dưới kín
-    //    - WC Master (bên phải sát tường ngoài, x=6.25..8.00): cửa mở xuống P. Ngủ 3 (z=3.00, x=6.45..7.25)
-    addWallSegment(6.25, 0.00, 6.25, 3.00, 0.14);  // Vách ngăn dọc chia đôi 2 WC
-    addWallSegment(4.50, 0.00, 4.50, 1.15, 0.14);
-    addDoorLeaf(4.50, 1.15, 0.74, -Math.PI * 0.28); // Cửa WC Chung từ hành lang!
-    addWallSegment(4.50, 1.92, 4.50, 3.00, 0.14);
-    addWallSegment(4.50, 3.00, 6.45, 3.00, 0.14);  // Tường dưới WC Chung kín
+    // 2. KHU VỆ SINH CHIA ĐÔI THEO CHIỀU NGANG (tại x = 6.25m, mỗi bên 1,75×3,0m):
+    //    - Bên trái (VS Chung — 2 BUỒNG RIÊNG, 2 CỬA ĐỀU MỞ TỪ HÀNH LANG):
+    //        + Phòng Tắm (z = 0.00..2.10): 1,75×2,10m, cửa mở từ hành lang (x=4.50, z=1.20..1.95)
+    //        + Vách ngăn kín giữa 2 buồng tại z = 2.10m
+    //        + Buồng Toilet (z = 2.10..3.00): 1,75×0,90m (rộng 90cm), cửa mở từ hành lang (x=4.50, z=2.20..2.88)
+    //    - Bên phải (WC Master sát tường ngoài, x = 6.25..8.00): cửa mở thẳng từ P. Ngủ 3 (z=3.00, x=6.45..7.25)
+    addWallSegment(6.25, 0.00, 6.25, 3.00, 0.14);  // Vách ngăn dọc chia đôi VS Chung & WC Master
+    // Tường hành lang bên trái (x = 4.50) với 2 cửa riêng cho Phòng Tắm & Buồng Toilet:
+    addWallSegment(4.50, 0.00, 4.50, 1.20, 0.14);
+    addDoorLeaf(4.50, 1.20, 0.74, -Math.PI * 0.28); // Cửa 1: Phòng Tắm từ hành lang!
+    addWallSegment(4.50, 1.96, 4.50, 2.20, 0.14);
+    addDoorLeaf(4.50, 2.20, 0.68, -Math.PI * 0.28); // Cửa 2: Buồng Toilet (90cm) từ hành lang!
+    addWallSegment(4.50, 2.90, 4.50, 3.00, 0.14);
+    // Vách ngăn kín giữa Phòng Tắm và Buồng Toilet (z = 2.10m)
+    addWallSegment(4.50, 2.10, 6.25, 2.10, 0.12);
+    // Tường dưới (z = 3.00): kín đoạn Toilet chung, mở cửa WC Master bên phải
+    addWallSegment(4.50, 3.00, 6.45, 3.00, 0.14);
     addDoorLeaf(6.45, 3.00, 0.76, Math.PI * 0.32); // Cửa WC Master mở vào P. Ngủ 3!
     addWallSegment(7.25, 3.00, 8.00, 3.00, 0.14);
 
@@ -781,11 +790,13 @@
     }
 
     function addSideBySideWC(xLeft, isMasterRight) {
-      // Shower cabin at back (z = 0.10..1.10)
-      houseGroup.add(hBox(xLeft + 0.10, 0.10, 1.55, 1.00, 0.05, FLOOR_Y, matCeramic, false));
-      const gDiv = new THREE.Mesh(new THREE.BoxGeometry(1.10, 1.95, 0.04), matGlass);
-      gDiv.position.set(xLeft - HW / 2 + (isMasterRight ? 1.15 : 0.60), FLOOR_Y + 0.98, 1.10);
-      houseGroup.add(gDiv);
+      if (isMasterRight) {
+        // Shower glass cabin at back for Master WC (z = 0.10..1.10)
+        houseGroup.add(hBox(xLeft + 0.10, 0.10, 1.55, 1.00, 0.05, FLOOR_Y, matCeramic, false));
+        const gDiv = new THREE.Mesh(new THREE.BoxGeometry(1.10, 1.95, 0.04), matGlass);
+        gDiv.position.set(xLeft - HW / 2 + 1.15, FLOOR_Y + 0.98, 1.10);
+        houseGroup.add(gDiv);
+      }
       if (isMasterRight) {
         // Right WC (Master): Toilet along right outer wall, Vanity along middle wall
         houseGroup.add(hBox(xLeft + 1.15, 1.45, 0.45, 0.40, 0.40, FLOOR_Y, matCeramic));
@@ -793,11 +804,16 @@
         houseGroup.add(hBox(xLeft + 0.10, 1.40, 0.46, 0.85, 0.78, FLOOR_Y, matWoodLight));
         houseGroup.add(hBox(xLeft + 0.16, 1.60, 0.34, 0.46, 0.12, FLOOR_Y + 0.78, matCeramic));
       } else {
-        // Left WC (Chung): Toilet & Vanity neatly along middle wall (leaving hallway door x=4.50 clear!)
-        houseGroup.add(hBox(xLeft + 1.15, 1.35, 0.45, 0.40, 0.40, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 1.45, 1.35, 0.18, 0.42, 0.75, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 0.80, 2.38, 0.82, 0.48, 0.78, FLOOR_Y, matWoodLight));
-        houseGroup.add(hBox(xLeft + 0.98, 2.44, 0.46, 0.34, 0.12, FLOOR_Y + 0.78, matCeramic));
+        // Left Shared Area (2 completely separate rooms, both doors from hallway):
+        // 1) Phòng Tắm riêng (z=0.08..2.04): tắm đứng phía trên + lavabo bên trong sát vách giữa
+        houseGroup.add(hBox(xLeft + 0.12, 0.10, 1.50, 1.00, 0.04, FLOOR_Y, matCeramic, false));
+        houseGroup.add(hBox(xLeft + 1.48, 0.50, 0.10, 0.12, 1.95, FLOOR_Y, matStoneDark)); // Cây sen tắm đứng
+        houseGroup.add(hBox(xLeft + 1.16, 1.20, 0.48, 0.78, 0.78, FLOOR_Y, matWoodLight)); // Lavabo trong phòng tắm
+        houseGroup.add(hBox(xLeft + 1.22, 1.36, 0.34, 0.44, 0.12, FLOOR_Y + 0.78, matCeramic));
+        // 2) Buồng Toilet riêng rộng 90cm (z=2.16..2.94): bồn cầu áp vách x=6.25 + chậu rửa tay mini
+        houseGroup.add(hBox(xLeft + 1.12, 2.36, 0.44, 0.38, 0.40, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 1.44, 2.35, 0.18, 0.40, 0.75, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 0.55, 2.66, 0.38, 0.24, 0.76, FLOOR_Y, matCeramic)); // Chậu rửa tay mini
       }
     }
 
@@ -1194,7 +1210,7 @@
     const labelData = [
       { title: 'KHU RỬA PHÍA SAU', sub: '8,0×2,0m (16m²) • Cách tường 0,5m', pos: new THREE.Vector3(HX + 4.00, 2.8, 1.50), cls: 'master' },
       { title: 'P. NGỦ 4', sub: '3,3×3,8m (12,5m²)', pos: new THREE.Vector3(HX + 1.65, 2.8, HZ + 1.9) },
-      { title: 'WC CHUNG', sub: '1,75×3,0m (từ hành lang)', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 1.50) },
+      { title: 'TẮM (2,1m) & WC (0,9m)', sub: '2 cửa riêng từ hành lang', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 1.50) },
       { title: 'WC MASTER', sub: '1,75×3,0m (từ P. Ngủ 3)', pos: new THREE.Vector3(HX + 7.12, 2.8, HZ + 1.50), cls: 'master' },
       { title: 'P. NGỦ 3 (MASTER)', sub: '3,5×5,3m (18,6m²) + Bàn LV', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 5.65), cls: 'master' },
       { title: 'CẦU THANG', sub: '3,5×2,2m (7,7m²)', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 9.4) },
