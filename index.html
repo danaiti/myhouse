@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v17</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v18</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -598,7 +598,7 @@
     const lintelSegments = []; // Track walls above doors/windows from yStart to currentWallH
     let currentWallH = 3.3;
 
-    function addWallSegment(x1, z1, x2, z2, thick = 0.15, yOff = 0, fixedH = null, mat = matWall) {
+    function addWallSegment(x1, z1, x2, z2, thick = 0.15, yOff = 0, fixedH = null, mat = matWall, parentGrp = wallsGroup) {
       const dx = x2 - x1, dz = z2 - z1;
       const len = Math.hypot(dx, dz);
       if (len < 0.02) return;
@@ -610,7 +610,7 @@
       mesh.scale.y = h;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      wallsGroup.add(mesh);
+      parentGrp.add(mesh);
       if (fixedH === null) {
         wallSegments.push({ mesh, yOff, ratio: 1 });
       }
@@ -635,7 +635,7 @@
       wallsGroup.add(fBot);
     }
 
-    function addLintelWall(x1, z1, x2, z2, yStart, thick = 0.20) {
+    function addLintelWall(x1, z1, x2, z2, yStart, thick = 0.20, parentGrp = wallsGroup) {
       const dx = x2 - x1, dz = z2 - z1;
       const len = Math.hypot(dx, dz);
       const h = Math.max(0.01, currentWallH - yStart);
@@ -645,11 +645,11 @@
       mesh.scale.y = h;
       mesh.visible = currentWallH > yStart + 0.02;
       mesh.castShadow = true; mesh.receiveShadow = true;
-      wallsGroup.add(mesh);
+      parentGrp.add(mesh);
       lintelSegments.push({ mesh, yStart });
     }
 
-    function addDoorLeaf(hx, hz, width, angleRad, isGlass = false, doorH = 2.15) {
+    function addDoorLeaf(hx, hz, width, angleRad, isGlass = false, doorH = 2.15, parentGrp = wallsGroup) {
       const pivot = new THREE.Group();
       pivot.position.set(hx - HW / 2, 0, hz);
       const mat = isGlass ? matGlass : matWoodMed;
@@ -664,7 +664,7 @@
         pivot.add(frame);
       }
       pivot.rotation.y = angleRad;
-      wallsGroup.add(pivot);
+      parentGrp.add(pivot);
     }
 
     // --- OUTER WALLS (Exact 8.00 × 18.00 m) ---
@@ -690,16 +690,26 @@
     addWindowSegment(0, 1.00, 0, 2.50);
     addWallSegment(0, 2.50, 0, 4.70, 0.20);
     addWindowSegment(0, 4.70, 0, 6.00);
-    addWallSegment(0, 6.00, 0, 10.60, 0.20); // Đã xóa cửa phụ bên bếp
+    const pa1WallGrp = new THREE.Group(); wallsGroup.add(pa1WallGrp);
+    const pa2WallGrp = new THREE.Group(); pa2WallGrp.visible = false; wallsGroup.add(pa2WallGrp);
+
+    // Tường bếp/khách bên trái (local x=0): PA 1 kín hoàn toàn; PA 2 (khi lật sang phải) mở cửa giữa Bếp-Khách ra vườn chill!
+    addWallSegment(0, 6.00, 0, 7.40, 0.20);
+    addWallSegment(0, 7.40, 0, 8.55, 0.20, 0, null, matWall, pa1WallGrp); // PA 1: tường bếp kín
+    addDoorLeaf(0, 7.40, 1.05, Math.PI * 0.25, true, 2.15, pa2WallGrp);   // PA 2: cửa kính mở ra vườn chill!
+    addLintelWall(0, 7.40, 0, 8.55, 2.15, 0.20, pa2WallGrp);              // PA 2: tường lanh tô trên cửa
+    addWallSegment(0, 8.55, 0, 10.60, 0.20);
     addWindowSegment(0, 10.60, 0, 13.00);
     addWallSegment(0, 13.00, 0, 14.40, 0.20);
 
     // Right Exterior Wall (x = 8.00, z = 0..16.20 — flush with front porch!)
     addWallSegment(8.00, 0, 8.00, 4.10, 0.20);
     addWindowSegment(8.00, 4.10, 8.00, 6.90);
+    // Tường gầm cầu thang (local x=8.00): PA 1 mở cửa 1,9m ra vườn phải; PA 2 đóng kín hoàn toàn!
     addWallSegment(8.00, 6.90, 8.00, 8.95, 0.20);
-    addDoorLeaf(8.00, 8.95, 0.92, -Math.PI * 0.28, true, 1.90); // Cửa cao 1,90m nằm gọn dưới gầm chiếu nghỉ (+2,05m)
-    addLintelWall(8.00, 8.95, 8.00, 9.90, 1.90, 0.20); // Tường kín phía trên cửa đi ra vườn!
+    addDoorLeaf(8.00, 8.95, 0.92, -Math.PI * 0.28, true, 1.90, pa1WallGrp); // PA 1: cửa dưới gầm cầu thang
+    addLintelWall(8.00, 8.95, 8.00, 9.90, 1.90, 0.20, pa1WallGrp);          // PA 1: lanh tô trên cửa
+    addWallSegment(8.00, 8.95, 8.00, 9.90, 0.20, 0, null, matWall, pa2WallGrp); // PA 2: tường kín dưới cầu thang!
     addWallSegment(8.00, 9.90, 8.00, 10.80, 0.20);
     addWindowSegment(8.00, 10.80, 8.00, 12.40);
     addWallSegment(8.00, 12.40, 8.00, 14.00, 0.20);
@@ -1002,6 +1012,17 @@
     }
     pa1StairGardenSteps.visible = true;
     scene.add(pa1StairGardenSteps);
+
+    // PA 2: 3 bậc gỗ bước từ cửa giữa Bếp - Phòng Khách (+1,50m) xuống vườn chill (+1,00m)
+    const pa2KitchenGardenSteps = new THREE.Group();
+    for (let gs = 0; gs < 3; gs++) {
+      const stMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.16, 1.25), matWoodMed);
+      stMesh.position.set(20.64 + gs * 0.28, FLOOR_Y - (gs + 0.5) * 0.16, HZ + 7.98);
+      stMesh.castShadow = true; stMesh.receiveShadow = true;
+      pa2KitchenGardenSteps.add(stMesh);
+    }
+    pa2KitchenGardenSteps.visible = false;
+    scene.add(pa2KitchenGardenSteps);
 
     // 2 stone transition steps from front courtyard (+0.75 m) up to chill garden (+1.00 m)
     const cgStep1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.13, 0.35), matGranite);
@@ -1473,7 +1494,10 @@
     optionBtn.addEventListener('click', () => {
       isOption2 = !isOption2;
       houseGroup.scale.x = isOption2 ? -1 : 1;
+      pa1WallGrp.visible = !isOption2;
+      pa2WallGrp.visible = isOption2;
       pa1StairGardenSteps.visible = !isOption2;
+      pa2KitchenGardenSteps.visible = isOption2;
       // Cố định ô tô & mái che 1 dọc bên phải sát tường rào cho cả PA 1 và PA 2
       optionBtn.textContent = isOption2 ? 'PA 2: Khách phải' : 'PA 1: Khách trái';
       optionBtn.classList.toggle('active', isOption2);
