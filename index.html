@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mô Hình 3D Chính Xác — Nhà 8×18m & Thửa Đất 795,2 m²</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e8eef2; }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    .room-label {
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(27, 67, 50, 0.28);
+      color: #1b4332;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: opacity 0.15s ease;
+      z-index: 10;
+    }
+    .room-label .sub { display: block; font-size: 9.5px; font-weight: 500; color: #495057; }
+    .room-label.master { border-color: #d9480f; color: #9c2a00; background: rgba(255, 244, 230, 0.94); }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+    }
+    .btn-pill {
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-pill:hover { background: #e6f4ea; color: #1b4332; }
+    .btn-pill.active { background: #1b4332; color: #ffffff; border-color: #1b4332; }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Top Compact Header & Camera Presets -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (144 m²)</h1>
+        <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
+      </div>
+      <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+        Bảng DT
+      </button>
+    </div>
+
+    <nav class="glass-panel rounded-xl p-1.5 pointer-events-auto flex items-center gap-1 overflow-x-auto max-w-full scrollbar-none" aria-label="Góc nhìn 3D">
+      <button data-view="house" class="btn-pill active text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Nhà 8×18m</button>
+      <button data-view="site" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Toàn đất</button>
+      <button data-view="street" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Góc đường (+1,5m)</button>
+      <button data-view="gate" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Cổng kéo</button>
+      <button data-view="back" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Cuối nhà</button>
+      <button data-view="living" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">P. Khách & TV</button>
+      <button data-view="master" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">P. Ngủ 3</button>
+      <button data-view="wc" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">WC & Bếp</button>
+      <button data-view="garden" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Vườn Chill</button>
+      <button data-view="walk" class="btn-pill text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Đi bộ</button>
+    </nav>
+  </header>
+
+  <!-- Collapsible Area Specification Card -->
+  <aside id="info-panel" class="fixed top-20 left-3 z-20 glass-panel rounded-xl p-3.5 w-72 max-w-[calc(100vw-24px)] hidden">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xs font-bold text-emerald-950">Kích thước chuẩn theo PDF 2D</h2>
+      <button id="close-info-btn" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer">✕</button>
+    </div>
+    <ul class="text-[11px] text-slate-700 space-y-1">
+      <li class="flex justify-between"><span class="font-semibold text-amber-800">P. Ngủ 3 (Master + Bàn LV)</span><span>3,5×5,3m • 18,6m²</span></li>
+      <li class="flex justify-between"><span>P. Ngủ 1 (cửa tại thang)</span><span>3,5×3,6m • 12,6m²</span></li>
+      <li class="flex justify-between"><span>P. Ngủ 4</span><span>3,3×3,8m • 12,5m²</span></li>
+      <li class="flex justify-between"><span>WC Chung (bên trái, từ hành lang)</span><span>1,75×3,0m • 5,3m²</span></li>
+      <li class="flex justify-between"><span>WC Master (bên phải, từ P. Ngủ 3)</span><span>1,75×3,0m • 5,3m²</span></li>
+      <li class="flex justify-between"><span>Cầu thang chữ U (2×1,05m)</span><span>3,5×2,2m • 7,7m²</span></li>
+      <li class="flex justify-between"><span>Phòng Khách (TV tường PN1)</span><span>4,5×6,5m • 29,3m²</span></li>
+      <li class="flex justify-between"><span>P. Bếp & Ăn (Lam 2,1m)</span><span>3,3×5,9m • 19,5m²</span></li>
+      <li class="flex justify-between"><span>P. Thờ + Hiên trước</span><span>9,8 + 3,9 m²</span></li>
+      <li class="flex justify-between"><span>Sảnh chính + Hành lang</span><span>8,1 + 11,6 m²</span></li>
+      <li class="border-t border-slate-200 pt-1 mt-1 flex justify-between font-bold text-emerald-950"><span>Tổng sàn nhà</span><span>8×18m = 144 m²</span></li>
+      <li class="flex justify-between text-emerald-800"><span>Vườn chill hông phải</span><span>~4,1×9,8m (~40m²)</span></li>
+      <li class="flex justify-between text-slate-600"><span>Sân chính (thẳng mép trái)</span><span>~160 m²</span></li>
+      <li class="border-t border-slate-200 pt-1 mt-1 flex justify-between text-red-700 font-semibold"><span>Cốt nền nhà (so với đường)</span><span>+1,50 m (5 bậc)</span></li>
+      <li class="flex justify-between text-emerald-700 font-semibold"><span>Cốt vườn chill hông phải</span><span>+1,00 m (-50 cm)</span></li>
+      <li class="flex justify-between text-blue-800 font-semibold"><span>Cốt sân chính (cao hơn đường)</span><span>+0,75 m (có dốc cổng)</span></li>
+    </ul>
+  </aside>
+
+  <!-- Walk Mode Hint & On-screen Pad -->
+  <div id="walk-hud" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-xl px-3.5 py-2 hidden items-center gap-3">
+    <span class="text-[11px] font-medium text-slate-700">Đi bộ: kéo chuột để nhìn • phím <b>WASD / Mũi tên</b> hoặc nút:</span>
+    <div class="flex items-center gap-1">
+      <button id="walk-fwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▲</button>
+      <button id="walk-bwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▼</button>
+      <button id="walk-left" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">◀</button>
+      <button id="walk-right" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">▶</button>
+    </div>
+  </div>
+
+  <!-- Bottom Control Dock -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
+    <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2 max-w-full">
+      <div class="flex items-center gap-2">
+        <label for="wall-height-slider" class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">Cao tường:</label>
+        <input id="wall-height-slider" type="range" min="0.8" max="3.3" step="0.1" value="2.5" class="w-24 accent-emerald-800 cursor-pointer" />
+        <span id="wall-height-val" class="text-[11px] font-bold text-emerald-900 w-9">2,5m</span>
+      </div>
+
+      <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
+
+      <button id="toggle-option-btn" class="btn-pill text-[11px] font-bold px-3 py-1 rounded-lg border border-amber-400 bg-amber-50 text-amber-900">
+        PA 1: Khách trái
+      </button>
+
+      <button id="toggle-labels-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">
+        Nhãn phòng
+      </button>
+
+      <button id="toggle-gate-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Cổng kéo: Đang mở
+      </button>
+
+      <button id="toggle-garden-feature-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Góc vườn: Hồ Koi
+      </button>
+
+      <button id="toggle-lighting-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Ánh sáng: Ban ngày
+      </button>
+
+      <span class="text-[10px] text-slate-500 hidden md:inline">Kéo trái: Xoay • Cuộn: Phóng to • Nhấp đúp: Zoom tới điểm</span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    // =========================================================================
+    // 1. SCENE, RENDERER & CAMERA SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const labelsLayer = document.getElementById('labels-layer');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdde7ef);
+    scene.fog = new THREE.Fog(0xdde7ef, 75, 190);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 280);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    // Lighting (Day & Sunset toggleable)
+    const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x7b9a72, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.05);
+    sunLight.position.set(34, 38, 28);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 110;
+    const dShadow = 28;
+    sunLight.shadow.camera.left = -dShadow;
+    sunLight.shadow.camera.right = dShadow;
+    sunLight.shadow.camera.top = dShadow;
+    sunLight.shadow.camera.bottom = -dShadow;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+    fillLight.position.set(-20, 18, -15);
+    scene.add(fillLight);
+
+    // Warm garden & interior accent lights (brighter in sunset mode)
+    const warmLights = [];
+    function addWarmLight(x, y, z, intensity, dist) {
+      const pt = new THREE.PointLight(0xffb74d, intensity, dist, 1.6);
+      pt.position.set(x, y, z);
+      scene.add(pt);
+      warmLights.push({ light: pt, dayIntensity: intensity * 0.18, duskIntensity: intensity });
+      pt.intensity = intensity * 0.18;
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL CANVAS TEXTURES (ZERO EXTERNAL IMAGE DEPENDENCIES)
+    // =========================================================================
+    function makeTileTexture(baseHex, lineHex, count) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = lineHex;
+      ctx.lineWidth = 2;
+      const step = 256 / count;
+      for (let i = 0; i <= count; i++) {
+        ctx.beginPath(); ctx.moveTo(i * step, 0); ctx.lineTo(i * step, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * step); ctx.lineTo(256, i * step); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function makeWoodTexture(baseHex, grainHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = grainHex;
+      for (let y = 0; y < 256; y += 32) {
+        ctx.fillRect(0, y, 256, 2);
+      }
+      ctx.globalAlpha = 0.12;
+      for (let i = 0; i < 40; i++) {
+        ctx.fillRect(0, (i * 19) % 256, 256, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const marbleTex = makeTileTexture('#f5f3ee', '#dedad2', 4);
+    marbleTex.repeat.set(5, 11);
+    const woodFloorTex = makeWoodTexture('#c89d72', '#a87d52');
+    woodFloorTex.repeat.set(3, 5);
+    const deckWoodTex = makeWoodTexture('#a6754b', '#7b5230');
+    deckWoodTex.repeat.set(3, 5);
+    const paverTex = makeTileTexture('#e4dfd6', '#cbc4b8', 4);
+    paverTex.repeat.set(7, 8);
+    const wcTileTex = makeTileTexture('#e7eff3', '#cbd8df', 4);
+    wcTileTex.repeat.set(2, 2);
+
+    // Materials
+    const matWall = new THREE.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.78 });
+    const matWallTop = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 });
+    const matGlass = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0.1 });
+    const matWoodDark = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.55 });
+    const matWoodMed = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.55 });
+    const matWoodLight = new THREE.MeshStandardMaterial({ color: 0xd9b38c, roughness: 0.6 });
+    const matStoneDark = new THREE.MeshStandardMaterial({ color: 0x2f353b, roughness: 0.45 });
+    const matGranite = new THREE.MeshStandardMaterial({ color: 0x525a62, roughness: 0.5 });
+    const matSofa = new THREE.MeshStandardMaterial({ color: 0xe2d9ce, roughness: 0.85 });
+    const matBedSheet = new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.85 });
+    const matBlanket = new THREE.MeshStandardMaterial({ color: 0xb7afa3, roughness: 0.85 });
+    const matCeramic = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
+    const matScreen = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.15, metalness: 0.35 });
+    const matGrass = new THREE.MeshStandardMaterial({ color: 0x7cb36b, roughness: 0.92 });
+    const matGrassChill = new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.9 });
+    const matRoad = new THREE.MeshStandardMaterial({ color: 0x525b66, roughness: 0.9 });
+    const matPebble = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.95 });
+    const matBoundary = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.8 });
+
+    // =========================================================================
+    // 3. EXACT LAND PARCEL (795.2 m²) & EXTERIOR COORDINATE SYSTEM
+    //    Origin (0,0) = Vertex 1. +X = right along edge 1-2. +Z = downward toward road!
+    // =========================================================================
+    const parcelVerts = [
+      [0.00, 0.00],    // 1
+      [20.99, 0.00],   // 2
+      [20.99, 9.19],   // 3
+      [24.00, 8.37],   // 4
+      [24.97, 17.33],  // 5
+      [24.43, 34.79],  // 6
+      [13.26, 31.93],  // 7
+      [6.68, 30.84],   // 8
+      [-2.19, 29.29],  // 9
+      [-2.00, 17.47],  // 10
+      [-0.73, 10.08],  // 11
+      [-0.92, 10.28],  // 12
+      [-0.58, 6.38],   // 13
+      [0.37, 4.29],    // 14
+    ];
+
+    // House exact origin on parcel: x in [12.49, 20.49], z in [1.00, 19.00]
+    const HX = 12.49;
+    const HZ = 1.00;
+    const HW = 8.00;
+    const HL = 18.00;
+    const FLOOR_Y = 1.50; // Nền nhà cao +1,50m so với mặt đường (0,00m)
+    const YARD_TOP_Y = 0.75; // Sân chính tại chân bậc: +0,75m (5 bậc × 15cm lên +1,50m)
+    const YARD_GATE_Y = 0.08; // Sân tại cổng ngoài đường: +0,08m
+    const CHILL_Y = 1.00; // Vườn chill hông phải: +1,00m (thấp hơn nền nhà 50cm)
+
+    // Helper: create flat 3D polygon from 2D [x, z] points
+    function makePolygonMesh(pts, height, yBottom, material, receiveShadow = true) {
+      const shape = new THREE.Shape();
+      shape.moveTo(pts[0][0], -pts[0][1]);
+      for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], -pts[i][1]);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.y = yBottom;
+      mesh.receiveShadow = receiveShadow;
+      return mesh;
+    }
+
+    // Surrounding infinite subtle ground plane
+    const bgGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5df, roughness: 0.98 })
+    );
+    bgGround.rotation.x = -Math.PI / 2;
+    bgGround.position.set(12, -0.25, 16);
+    bgGround.receiveShadow = true;
+    scene.add(bgGround);
+
+    // Exact Land Parcel Base (795.2 m²)
+    const parcelMesh = makePolygonMesh(parcelVerts, 0.22, -0.22, matGrass, true);
+    scene.add(parcelMesh);
+
+    // Asphalt Road along 6-7-8-9 at EXACT baseline y = 0.00 m
+    const roadPts = [
+      [-6.5, 28.5], [29.0, 36.0], [28.0, 41.0], [-7.5, 33.5]
+    ];
+    scene.add(makePolygonMesh(roadPts, 0.14, -0.14, matRoad, true));
+    // Road dashed centerline at y = 0.01
+    for (let t = 0.04; t < 0.96; t += 0.08) {
+      const rx = -6.8 + t * 35.2;
+      const rz = 31.0 + t * 7.5;
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 0.16), matCeramic);
+      dash.position.set(rx, 0.01, rz);
+      dash.rotation.y = -Math.atan2(7.5, 35.2);
+      scene.add(dash);
+    }
+
+    // Helper: Y elevation of elevated front courtyard (+0.75m flat above road 0.00m!)
+    function yardYAtZ(z) {
+      // Gentle transition down to 0.70m near gate, keeping clear +0.70..+0.75m elevation above road!
+      const t = Math.max(0, Math.min(1, (z - 19.00) / (32.8 - 19.00)));
+      return YARD_TOP_Y - 0.05 * t;
+    }
+
+    // ELEVATED FRONT COURTYARD (+0.75 m ABOVE STREET) WITH RECESSED INTERNAL DRIVEWAY RAMP (100% INSIDE PLOT — ZERO ROAD ENCROACHMENT!)
+    (function buildElevatedCourtyard() {
+      const matRetainDark = new THREE.MeshStandardMaterial({ color: 0x646e78, roughness: 0.82 });
+      const matPaverYard = new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.80 });
+
+      // Gate & internal recessed ramp set ~1.9m inside from outer right corner (x = 18.00 .. 22.50, 4.5m wide!)
+      // Road edge line 6-7: z_road(x) = 31.93 + (x - 13.26) * 0.25604
+      const zGateL = 33.14; // at x = 18.00
+      const zGateR = 34.30; // at x = 22.50
+
+      // 1) Upper main flat courtyard (+0.75m: z = 19.00 .. 28.60)
+      const upperYard = [[HX, 19.00], [24.55, 19.00], [24.38, 28.60], [HX, 28.60]];
+      // 2) Lower-left wide elevated wing (+0.75m: x = HX .. 18.00, leaving 0.42m slot for sliding gate)
+      const leftWing  = [[HX, 28.60], [18.00, 28.60], [18.00, zGateL - 0.42], [13.26, 31.51], [HX, 31.28]];
+      // 3) Right corner wall buffer (~1.93m wide: x = 22.50 .. 24.43)
+      const rightWing = [[22.50, 28.60], [24.38, 28.60], [24.43, 34.79], [22.50, zGateR]];
+
+      [upperYard, leftWing, rightWing].forEach((pts) => {
+        const plinth = makePolygonMesh(pts, YARD_TOP_Y - 0.05, 0.00, matRetainDark, true);
+        plinth.castShadow = true;
+        scene.add(plinth);
+        scene.add(makePolygonMesh(pts, 0.05, YARD_TOP_Y - 0.05, matPaverYard, true));
+      });
+
+      function addQuad(p0, p1, p2, p3, mat) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+          ...p0, ...p1, ...p2, ...p0, ...p2, ...p3
+        ]), 3));
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat);
+        m.castShadow = true; m.receiveShadow = true;
+        scene.add(m);
+      }
+
+      // INTERNAL SLOPED DRIVEWAY RAMP ON THE RIGHT SIDE (100% INSIDE THE GATE: z = gate -> z = 28.60, rising 0.03m -> +0.75m!)
+      const rMat = new THREE.MeshStandardMaterial({ color: 0xd1d7de, roughness: 0.85 });
+      const topL = [18.00, YARD_TOP_Y, 28.60], topR = [22.50, YARD_TOP_Y, 28.60];
+      const botL = [18.00, 0.03, zGateL],      botR = [22.50, 0.03, zGateR];
+      addQuad(topL, botL, botR, topR, rMat);
+      for (let t = 0.15; t <= 0.85; t += 0.14) {
+        const gx1 = 18.05, gz1 = 28.60 + t * (zGateL - 28.60);
+        const gx2 = 22.45, gz2 = 28.60 + t * (zGateR - 28.60);
+        const gy = YARD_TOP_Y * (1 - t) + 0.03 * t + 0.015;
+        const dx = gx2 - gx1, dz = gz2 - gz1;
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx, dz), 0.015, 0.07), matRetainDark);
+        bar.position.set((gx1 + gx2) / 2, gy, (gz1 + gz2) / 2);
+        bar.rotation.y = -Math.atan2(dz, dx);
+        scene.add(bar);
+      }
+
+      // Gentle grass taluy along left edge of house (transitioning from +1.10m down to 0.00m left garden)
+      addQuad([HX - 2.0, 0, 1.0], [HX - 2.0, 0, 19.0], [HX, 1.05, 19.0], [HX, 1.05, 1.0],
+        new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.92 }));
+    })();
+
+    // Low perimeter boundary walls around parcel (low 0.9m height so view is unobstructed)
+    function addFenceSeg(p1, p2, h = 1.15, thick = 0.16, mat = matBoundary) {
+      const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
+      const len = Math.hypot(dx, dz);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, thick), mat);
+      mesh.position.set((p1[0] + p2[0]) / 2, h / 2, (p1[1] + p2[1]) / 2);
+      mesh.rotation.y = -Math.atan2(dz, dx);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    }
+    // Back & Right & Left fences
+    addFenceSeg(parcelVerts[0], parcelVerts[1], 1.2); // 1-2
+    addFenceSeg(parcelVerts[1], parcelVerts[2], 1.5); // 2-3 (0.5m from house!)
+    addFenceSeg(parcelVerts[2], parcelVerts[3], 1.5); // 3-4
+    addFenceSeg(parcelVerts[3], parcelVerts[4], 1.6); // 4-5 (chill garden wall)
+    addFenceSeg(parcelVerts[4], parcelVerts[5], 1.1); // 5-6
+    addFenceSeg(parcelVerts[8], parcelVerts[9], 0.8); // 9-10
+    addFenceSeg(parcelVerts[9], parcelVerts[10], 0.8);
+    addFenceSeg(parcelVerts[10], parcelVerts[13], 0.8);
+    addFenceSeg(parcelVerts[13], parcelVerts[0], 0.8);
+    // Left garden low fence along 9-8-7
+    addFenceSeg(parcelVerts[8], parcelVerts[6], 0.90);
+
+    // ARCHITECTURAL FRONT BOUNDARY WALL (x = 12.49 .. 19.30, solid base + upper horizontal slat panels!)
+    (function buildFrontWallAndSlidingGate() {
+      const pStart = [12.49, 31.73];
+      const pGateL = [18.00, 33.14];
+      const pGateR = [22.50, 34.30];
+      const pEnd   = [24.43, 34.79];
+
+      // Solid lower wall + plaster coping along front courtyard (from y = 0.0 -> 1.85m)
+      addFenceSeg(pStart, pGateL, 1.85, 0.22, matWall);
+      // Decorative dark steel horizontal slat panel on top of front wall (y = 1.85 -> 2.45m)
+      const dxW = pGateL[0] - pStart[0], dzW = pGateL[1] - pStart[1];
+      const lenW = Math.hypot(dxW, dzW);
+      const angRoad = -Math.atan2(dzW, dxW);
+      for (let sy = 1.95; sy <= 2.40; sy += 0.14) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(lenW - 0.3, 0.05, 0.04), matStoneDark);
+        slat.position.set((pStart[0] + pGateL[0]) / 2, sy, (pStart[1] + pGateL[1]) / 2);
+        slat.rotation.y = angRoad;
+        slat.castShadow = true;
+        scene.add(slat);
+      }
+      // Small right wall segment from gate right pillar to vertex 6
+      addFenceSeg(pGateR, pEnd, 2.35, 0.24, matWall);
+
+      // 2 Grand Gate Pillars with Stone Cladding & Warm Lamps
+      [pGateL, pGateR].forEach(([gx, gz]) => {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.50, 2.65, 0.50), matGranite);
+        pil.position.set(gx, 1.325, gz);
+        pil.rotation.y = angRoad;
+        pil.castShadow = true; pil.receiveShadow = true;
+        scene.add(pil);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.10, 0.58), matStoneDark);
+        cap.position.set(gx, 2.70, gz); cap.rotation.y = angRoad; scene.add(cap);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xffb74d, emissiveIntensity: 0.6 }));
+        lamp.position.set(gx, 2.88, gz); lamp.rotation.y = angRoad; scene.add(lamp);
+      });
+
+      // SLIDING GATE (CỬA KÉO NGANG CÓ CÁC THANH NGANG) ON TRACK!
+      const gateLen = Math.hypot(pGateR[0] - pGateL[0], pGateR[1] - pGateL[1]); // ~4.64 m
+      const gateH = 2.25;
+      window._slidingGateGroup = new THREE.Group();
+      // Outer dark steel frame of the sliding gate
+      const fBot = new THREE.Mesh(new THREE.BoxGeometry(gateLen, 0.10, 0.08), matStoneDark);
+      fBot.position.set(0, 0.12, 0); window._slidingGateGroup.add(fBot);
+      const fTop = new THREE.Mesh(new THREE.BoxGeometry(gateLen, 0.10, 0.08), matStoneDark);
+      fTop.position.set(0, gateH, 0); window._slidingGateGroup.add(fTop);
+      [-gateLen / 2 + 0.05, 0, gateLen / 2 - 0.05].forEach((vx) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, gateH, 0.08), matStoneDark);
+        post.position.set(vx, gateH / 2 + 0.05, 0); post.castShadow = true; window._slidingGateGroup.add(post);
+      });
+      // Horizontal wood-tone / dark-steel slats (thanh ngang!)
+      for (let gy = 0.26; gy <= gateH - 0.10; gy += 0.15) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(gateLen - 0.12, 0.085, 0.045), matWoodMed);
+        bar.position.set(0, gy, 0);
+        bar.castShadow = true; bar.receiveShadow = true;
+        window._slidingGateGroup.add(bar);
+      }
+      // Visible steel ground sliding track rail (ray trượt thép chạy suốt từ cổng sang khe rãnh bên trái!)
+      const railLen = lenW + gateLen;
+      const railBar = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.04, 0.08), matStoneDark);
+      railBar.position.set((pStart[0] + pGateR[0]) / 2 - 0.05, 0.02, (pStart[1] + pGateR[1]) / 2 - 0.22);
+      railBar.rotation.y = angRoad;
+      scene.add(railBar);
+
+      // Position gate aligned on the steel rail inside the 0.38m recessed slot behind the front wall!
+      const closedX = (pGateL[0] + pGateR[0]) / 2 - 0.05;
+      const closedZ = (pGateL[1] + pGateR[1]) / 2 - 0.22;
+      const ux = (pGateR[0] - pGateL[0]) / gateLen;
+      const uz = (pGateR[1] - pGateL[1]) / gateLen;
+      window._gateMeta = { closedX, closedZ, ux, uz, slideDist: gateLen + 0.10 };
+      // Start OPEN so ramp is visible; clicking button smoothly slides gate CLOSED/OPEN!
+      window._gateOpen = true;
+      window._gateSlideT = 1.0;
+      window._slidingGateGroup.rotation.y = angRoad;
+      window._slidingGateGroup.position.set(closedX - ux * (gateLen + 0.10), 0.04, closedZ - uz * (gateLen + 0.10));
+      scene.add(window._slidingGateGroup);
+    })();
+
+    // Low green hedge along left edge of front courtyard (following slope!)
+    for (let hz = 19.5; hz <= 31.2; hz += 1.3) {
+      const hb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.50, 1.25),
+        new THREE.MeshStandardMaterial({ color: 0x3a7d44, roughness: 0.9 })
+      );
+      hb.position.set(HX - 0.25, yardYAtZ(hz) + 0.15, hz);
+      hb.castShadow = true;
+      scene.add(hb);
+    }
+
+    // =========================================================================
+    // 4. HOUSE BASE & EXACT ROOM FLOORS (8.00 × 18.00 m) INSIDE houseGroup
+    //    Centered at x = HX + HW/2 so scale.x = -1 switches cleanly to Option 2!
+    // =========================================================================
+    const houseGroup = new THREE.Group();
+    houseGroup.position.set(HX + HW / 2, 0, HZ);
+    scene.add(houseGroup);
+
+    // Local house coords: lx in [0, 8.00], lz in [0, 18.00] -> inside houseGroup: (lx - HW/2, y, lz)
+    function hBox(lx, lz, w, d, h, yBase, mat, cast = true) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(lx - HW / 2 + w / 2, yBase + h / 2, lz + d / 2);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    // House elevated stone foundation plinth (0.00 -> 1.50 m)
+    houseGroup.add(hBox(0, 0, HW, HL, FLOOR_Y, 0, matGranite, true));
+
+    // Main Marble Tile Floor (Living, Kitchen, Hallway, Porch)
+    houseGroup.add(hBox(0.05, 0.05, 7.90, 17.90, 0.02, FLOOR_Y, new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.35 }), false));
+
+    // Warm Wood Floors in Bedrooms & Altar Room
+    const matWoodFl = new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.55 });
+    houseGroup.add(hBox(0.10, 0.10, 3.20, 3.70, 0.03, FLOOR_Y, matWoodFl, false));    // P. Ngủ 4
+    houseGroup.add(hBox(4.50, 3.00, 3.40, 5.30, 0.03, FLOOR_Y, matWoodFl, false));    // P. Ngủ 3 Master
+    houseGroup.add(hBox(4.50, 10.50, 3.40, 3.60, 0.03, FLOOR_Y, matWoodFl, false));   // P. Ngủ 1
+    houseGroup.add(hBox(4.50, 14.10, 3.40, 2.80, 0.03, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0xe6d3b3, roughness: 0.6 }), false)); // P. Thờ
+
+    // Bathroom Ceramic Floors (2 stacked WCs: 3.5 × 1.5m each)
+    const matWcFl = new THREE.MeshStandardMaterial({ map: wcTileTex, roughness: 0.4 });
+    houseGroup.add(hBox(4.50, 0.08, 3.40, 2.92, 0.03, FLOOR_Y, matWcFl, false));
+
+    // Front Porch (Sảnh chính: 4.5 × 1.8m) + 5 GRANITE STEPS (5 bậc tam cấp: +0.75m -> +1.50m!)
+    houseGroup.add(hBox(0.05, 16.20, 4.45, 1.80, 0.03, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0xe5e0d8, roughness: 0.55 }), false));
+    for (let s = 0; s < 5; s++) {
+      const stepTopY = FLOOR_Y - s * 0.15; // 1.50, 1.35, 1.20, 1.05, 0.90 (bottom riser from yard 0.75 -> 0.90)
+      const stepMesh = hBox(0.45, 18.00 + s * 0.30, 3.80, 0.30, stepTopY - 0.05, 0.05, matGranite, true);
+      houseGroup.add(stepMesh);
+    }
+    // Side cheek walls flanking the 5 steps
+    houseGroup.add(hBox(0.25, 18.00, 0.20, 1.52, FLOOR_Y - 0.05, 0.05, matBoundary, true));
+    houseGroup.add(hBox(4.25, 18.00, 0.20, 1.52, FLOOR_Y - 0.05, 0.05, matBoundary, true));
+    // Front Right Planter (Hiên/Bồn hoa: 3.5 × 1.1m)
+    houseGroup.add(hBox(4.55, 16.95, 3.40, 1.00, 0.35, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0x4d7c4f, roughness: 0.9 }), true));
+
+    // =========================================================================
+    // 5. PARAMETRIC WALLS GROUP (HEIGHT ADJUSTABLE VIA SLIDER!)
+    //    Every single wall, door opening, and window matches Page 2 of the PDF!
+    // =========================================================================
+    const wallsGroup = new THREE.Group();
+    wallsGroup.position.y = FLOOR_Y;
+    houseGroup.add(wallsGroup);
+
+    const wallSegments = []; // Track meshes whose height scales with wallHeight slider
+    let currentWallH = 2.5;
+
+    function addWallSegment(x1, z1, x2, z2, thick = 0.15, yOff = 0, fixedH = null, mat = matWall) {
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.02) return;
+      const h = fixedH !== null ? fixedH : currentWallH;
+      const geo = new THREE.BoxGeometry(len, 1, thick);
+      const mesh = new THREE.Mesh(geo, [mat, mat, matWallTop, mat, mat, mat]);
+      mesh.position.set((x1 + x2) / 2 - HW / 2, yOff + h / 2, (z1 + z2) / 2);
+      mesh.rotation.y = -Math.atan2(dz, dx);
+      mesh.scale.y = h;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      wallsGroup.add(mesh);
+      if (fixedH === null) {
+        wallSegments.push({ mesh, yOff, ratio: 1 });
+      }
+      return mesh;
+    }
+
+    function addWindowSegment(x1, z1, x2, z2, sillH = 0.85, topH = 2.15) {
+      // Sill wall below window
+      addWallSegment(x1, z1, x2, z2, 0.18, 0, sillH, matWall);
+      // Glass pane
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const gh = topH - sillH;
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(len, gh, 0.05), matGlass);
+      pane.position.set((x1 + x2) / 2 - HW / 2, sillH + gh / 2, (z1 + z2) / 2);
+      pane.rotation.y = -Math.atan2(dz, dx);
+      wallsGroup.add(pane);
+      // Window frame top & bottom
+      const fBot = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.14), matStoneDark);
+      fBot.position.set((x1 + x2) / 2 - HW / 2, sillH + 0.025, (z1 + z2) / 2);
+      fBot.rotation.y = -Math.atan2(dz, dx);
+      wallsGroup.add(fBot);
+    }
+
+    function addDoorLeaf(hx, hz, width, angleRad, isGlass = false) {
+      const doorH = 2.15;
+      const pivot = new THREE.Group();
+      pivot.position.set(hx - HW / 2, 0, hz);
+      const mat = isGlass ? matGlass : matWoodMed;
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(width, doorH, 0.045), mat);
+      leaf.position.set(width / 2, doorH / 2, 0);
+      leaf.castShadow = true;
+      pivot.add(leaf);
+      // Frame border for glass door
+      if (isGlass) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(width, 0.06, 0.06), matWoodDark);
+        frame.position.set(width / 2, doorH - 0.03, 0);
+        pivot.add(frame);
+      }
+      pivot.rotation.y = angleRad;
+      wallsGroup.add(pivot);
+    }
+
+    // --- OUTER WALLS (Exact 8.00 × 18.00 m) ---
+    // Top Rear Wall (z = 0, x = 0..8.00)
+    addWallSegment(0, 0, 8.00, 0, 0.20);
+
+    // Left Exterior Wall (x = 0, z = 0..16.20) with Windows & Kitchen Side Door
+    addWallSegment(0, 0, 0, 1.10, 0.20);
+    addWindowSegment(0, 1.10, 0, 2.60);        // P. Ngủ 4 window
+    addWallSegment(0, 2.60, 0, 5.00, 0.20);
+    addWindowSegment(0, 5.00, 0, 6.40);        // Kitchen window
+    addWallSegment(0, 6.40, 0, 8.10, 0.20);
+    addDoorLeaf(0, 8.10, 1.05, Math.PI * 0.25, true); // Kitchen side door (z=8.10..9.30)
+    addWallSegment(0, 9.30, 0, 11.90, 0.20);
+    addWindowSegment(0, 11.90, 0, 14.50);      // Living room wide window
+    addWallSegment(0, 14.50, 0, 16.20, 0.20);
+
+    // Right Exterior Wall (x = 8.00, z = 0..16.90) with Windows
+    addWallSegment(8.00, 0, 8.00, 4.30, 0.20); // Solid along WCs (0.5m setback)
+    addWindowSegment(8.00, 4.30, 8.00, 7.30);  // P. Ngủ 3 wide window (bed + work desk)
+    addWallSegment(8.00, 7.30, 8.00, 11.50, 0.20);
+    addWindowSegment(8.00, 11.50, 8.00, 13.10); // P. Ngủ 1 window looking at chill garden!
+    addWallSegment(8.00, 13.10, 8.00, 14.70, 0.20);
+    addWindowSegment(8.00, 14.70, 8.00, 16.10); // P. Thờ window looking at chill garden!
+    addWallSegment(8.00, 16.10, 8.00, 16.90, 0.20);
+
+    // Front Facade Wall (Phòng Khách at z = 16.20, P. Thờ at z = 16.90)
+    addWallSegment(0, 16.20, 1.35, 16.20, 0.20);
+    addDoorLeaf(1.35, 16.20, 0.90, -0.35, true); // Main double front door left
+    addDoorLeaf(3.25, 16.20, 0.90, Math.PI + 0.35, true); // Main double front door right
+    addWallSegment(3.25, 16.20, 4.50, 16.20, 0.20);
+    addWallSegment(4.50, 16.20, 4.50, 16.90, 0.20);
+    addWallSegment(4.50, 16.90, 5.20, 16.90, 0.20);
+    addWindowSegment(5.20, 16.90, 7.30, 16.90); // Front Altar Room window
+    addWallSegment(7.30, 16.90, 8.00, 16.90, 0.20);
+
+    // Porch columns at front corners
+    [[0.15, 17.85], [4.35, 17.85]].forEach(([px, pz]) => {
+      addWallSegment(px - 0.15, pz, px + 0.15, pz, 0.30);
+    });
+
+    // --- INTERIOR PARTITION WALLS (EXACT FROM PDF PAGE 2!) ---
+    // 1. P. Ngủ 4 (3.30 × 3.80 m: x = 0..3.30, z = 0..3.80)
+    addWallSegment(0, 3.80, 3.30, 3.80, 0.14);
+    addWallSegment(3.30, 0, 3.30, 2.85, 0.14);
+    addDoorLeaf(3.30, 2.85, 0.85, -Math.PI * 0.72); // Door from central hallway
+
+    // 2. 2-UNIT SIDE-BY-SIDE WC BLOCK (chia đôi theo chiều ngang tại x = 6.25m, mỗi ô 1,75×3,0m):
+    //    - WC Chung (bên trái, x=4.50..6.25): cửa mở từ hành lang (x=4.50, z=1.15..1.90), tường dưới kín
+    //    - WC Master (bên phải sát tường ngoài, x=6.25..8.00): cửa mở xuống P. Ngủ 3 (z=3.00, x=6.45..7.25)
+    addWallSegment(6.25, 0.00, 6.25, 3.00, 0.14);  // Vách ngăn dọc chia đôi 2 WC
+    addWallSegment(4.50, 0.00, 4.50, 1.15, 0.14);
+    addDoorLeaf(4.50, 1.15, 0.74, -Math.PI * 0.28); // Cửa WC Chung từ hành lang!
+    addWallSegment(4.50, 1.92, 4.50, 3.00, 0.14);
+    addWallSegment(4.50, 3.00, 6.45, 3.00, 0.14);  // Tường dưới WC Chung kín
+    addDoorLeaf(6.45, 3.00, 0.76, Math.PI * 0.32); // Cửa WC Master mở vào P. Ngủ 3!
+    addWallSegment(7.25, 3.00, 8.00, 3.00, 0.14);
+
+    // 3. P. Ngủ 3 Master (3.50 × 5.30 m: x = 4.50..8.00, z = 3.00..8.30)
+    addWallSegment(4.50, 3.00, 4.50, 4.25, 0.14);
+    addDoorLeaf(4.50, 4.25, 0.85, -Math.PI * 0.28); // P. Ngủ 3 main door from hallway
+    addWallSegment(4.50, 5.15, 4.50, 8.30, 0.14);
+    addWallSegment(4.50, 8.30, 8.00, 8.30, 0.14);
+
+    // 4. Cầu thang chữ U (3.50 × 2.20 m: x = 4.50..8.00, z = 8.30..10.50)
+    //    & Cửa P. Ngủ 1 mở tại cầu thang (z = 10.50, x = 4.62..5.50)!
+    addWallSegment(4.50, 10.50, 4.62, 10.50, 0.14);
+    addDoorLeaf(4.62, 10.50, 0.84, -Math.PI * 0.30); // Door into P. Ngủ 1 at stairs!
+    addWallSegment(5.50, 10.50, 8.00, 10.50, 0.14);
+
+    // 5. P. Ngủ 1 (3.50 × 3.60 m: x = 4.50..8.00, z = 10.50..14.10)
+    //    SOLID LEFT WALL (x = 4.50) FOR LIVING ROOM TV!
+    addWallSegment(4.50, 10.50, 4.50, 14.10, 0.16);
+    addWallSegment(4.50, 14.10, 8.00, 14.10, 0.14);
+
+    // 6. P. Thờ (3.50 × 2.80 m: x = 4.50..8.00, z = 14.10..16.90)
+    addWallSegment(4.50, 14.10, 4.50, 14.80, 0.14);
+    addWallSegment(4.50, 15.90, 4.50, 16.90, 0.14); // Wide 1.1m opening into P. Thờ
+
+    // 7. Lam gỗ ngăn cách Bếp & Phòng Khách (2.10m wide at z = 9.70, x = 0.95..3.05, leaving 1.45m walkway!)
+    for (let lx = 1.00; lx <= 3.05; lx += 0.17) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.12), matWoodMed);
+      slat.position.set(lx - HW / 2, currentWallH / 2, 9.70);
+      slat.scale.y = currentWallH;
+      slat.castShadow = true;
+      wallsGroup.add(slat);
+      wallSegments.push({ mesh: slat, yOff: 0, ratio: 1 });
+    }
+
+    // =========================================================================
+    // 6. DETAILED 3D INTERIOR FURNITURE (EXACT POSITIONS)
+    // =========================================================================
+    function addBed(lx, lz, w, d, headSide) {
+      // Base frame + mattress
+      houseGroup.add(hBox(lx, lz, w, d, 0.35, FLOOR_Y, matWoodMed));
+      houseGroup.add(hBox(lx + 0.06, lz + 0.06, w - 0.12, d - 0.12, 0.18, FLOOR_Y + 0.35, matBedSheet));
+      // Blanket & pillows
+      if (headSide === 'right') {
+        houseGroup.add(hBox(lx + 0.04, lz + 0.04, w * 0.62, d - 0.08, 0.21, FLOOR_Y + 0.36, matBlanket));
+        houseGroup.add(hBox(lx + w - 0.12, lz, 0.12, d, 0.95, FLOOR_Y, matWoodDark)); // Headboard
+        houseGroup.add(hBox(lx + w - 0.52, lz + 0.18, 0.36, d * 0.36, 0.12, FLOOR_Y + 0.53, matCeramic));
+        houseGroup.add(hBox(lx + w - 0.52, lz + d * 0.54, 0.36, d * 0.36, 0.12, FLOOR_Y + 0.53, matCeramic));
+      } else {
+        houseGroup.add(hBox(lx + w * 0.34, lz + 0.04, w * 0.62, d - 0.08, 0.21, FLOOR_Y + 0.36, matBlanket));
+        houseGroup.add(hBox(lx, lz, 0.12, d, 0.95, FLOOR_Y, matWoodDark));
+        houseGroup.add(hBox(lx + 0.16, lz + 0.18, 0.36, d * 0.36, 0.12, FLOOR_Y + 0.53, matCeramic));
+        houseGroup.add(hBox(lx + 0.16, lz + d * 0.54, 0.36, d * 0.36, 0.12, FLOOR_Y + 0.53, matCeramic));
+      }
+    }
+
+    function addSideBySideWC(xLeft, isMasterRight) {
+      // Shower cabin at back (z = 0.10..1.10)
+      houseGroup.add(hBox(xLeft + 0.10, 0.10, 1.55, 1.00, 0.05, FLOOR_Y, matCeramic, false));
+      const gDiv = new THREE.Mesh(new THREE.BoxGeometry(1.10, 1.95, 0.04), matGlass);
+      gDiv.position.set(xLeft - HW / 2 + (isMasterRight ? 1.15 : 0.60), FLOOR_Y + 0.98, 1.10);
+      houseGroup.add(gDiv);
+      if (isMasterRight) {
+        // Right WC (Master): Toilet along right outer wall, Vanity along middle wall
+        houseGroup.add(hBox(xLeft + 1.15, 1.45, 0.45, 0.40, 0.40, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 1.45, 1.45, 0.18, 0.42, 0.75, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 0.10, 1.40, 0.46, 0.85, 0.78, FLOOR_Y, matWoodLight));
+        houseGroup.add(hBox(xLeft + 0.16, 1.60, 0.34, 0.46, 0.12, FLOOR_Y + 0.78, matCeramic));
+      } else {
+        // Left WC (Chung): Toilet & Vanity neatly along middle wall (leaving hallway door x=4.50 clear!)
+        houseGroup.add(hBox(xLeft + 1.15, 1.35, 0.45, 0.40, 0.40, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 1.45, 1.35, 0.18, 0.42, 0.75, FLOOR_Y, matCeramic));
+        houseGroup.add(hBox(xLeft + 0.80, 2.38, 0.82, 0.48, 0.78, FLOOR_Y, matWoodLight));
+        houseGroup.add(hBox(xLeft + 0.98, 2.44, 0.46, 0.34, 0.12, FLOOR_Y + 0.78, matCeramic));
+      }
+    }
+
+    // 2 Side-by-Side WCs (Left: WC Chung from hallway, Right: WC Master from P. Ngủ 3)
+    addSideBySideWC(4.50, false);
+    addSideBySideWC(6.25, true);
+
+    // P. Ngủ 4 (x=0..3.30, z=0..3.80)
+    addBed(0.18, 0.95, 1.95, 1.75, 'left');
+    houseGroup.add(hBox(0.20, 3.15, 2.00, 0.55, 2.15, FLOOR_Y, matWoodMed)); // Wardrobe
+
+    // P. Ngủ 3 MASTER (x=4.50..8.00, z=3.00..8.30): Wardrobe shifted LEFT so right WC door (x=6.45..7.25) is 100% clear!
+    houseGroup.add(hBox(4.62, 3.10, 1.72, 0.56, 2.20, FLOOR_Y, matWoodMed)); // Wardrobe on left of top wall
+    addBed(5.78, 4.05, 2.02, 1.85, 'right'); // King Bed
+    // Work Desk (1.70 × 0.70 m) + Monitor + Office Chair by right window!
+    houseGroup.add(hBox(7.12, 6.25, 0.72, 1.72, 0.74, FLOOR_Y, matWoodLight)); // Desk top/body
+    houseGroup.add(hBox(7.58, 6.72, 0.08, 0.75, 0.46, FLOOR_Y + 0.76, matScreen)); // Wide monitor
+    houseGroup.add(hBox(6.55, 6.85, 0.48, 0.48, 0.46, FLOOR_Y, matStoneDark)); // Office chair seat
+    houseGroup.add(hBox(6.48, 6.85, 0.10, 0.46, 0.92, FLOOR_Y, matStoneDark)); // Office chair backrest
+
+    // Cầu thang chữ U (x=4.50..8.00, z=8.30..10.50):
+    // - Sảnh đệm lối vào P. Ngủ 1 trống hoàn toàn tại x=4.55..5.60, z=9.42..10.50!
+    // - Vế 1 đi từ trái (x=5.00) sang phải lên chiếu nghỉ (+1,45m) sát tường P. Ngủ 3
+    // - Vế 2 đi ngược về trái là BẢN THANG NỔI TRÊN CAO (+1,45m -> +2,70m), gầm thang thoáng nhìn rõ cửa P. Ngủ 1!
+    const stCount = 8;
+    const stRun = 2.05 / stCount;
+    const stRise = 1.45 / stCount;
+    for (let i = 0; i < stCount; i++) {
+      // Vế 1 (tầng 1 lên chiếu nghỉ)
+      const treadH = (i + 1) * stRise;
+      houseGroup.add(hBox(5.00 + i * stRun, 8.38, stRun - 0.01, 0.96, 0.14, FLOOR_Y + treadH - 0.14, matWoodLight));
+      // Vế 2 (nổi trên cao từ chiếu nghỉ lên tầng 2, KHÔNG chặn gầm cửa P. Ngủ 1!)
+      const upperY = 1.45 + (i + 1) * (1.25 / stCount);
+      houseGroup.add(hBox(5.00 + (stCount - 1 - i) * stRun, 9.48, stRun - 0.01, 0.94, 0.14, FLOOR_Y + upperY - 0.14, matWoodLight));
+    }
+    // Chiếu nghỉ nổi bên phải (ở độ cao +1,45m, gầm thoáng)
+    houseGroup.add(hBox(7.05, 8.38, 0.85, 2.04, 0.16, FLOOR_Y + 1.30, matWoodLight));
+    // Lan can gỗ giữa 2 vế thang
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.06, 0.06), matWoodDark);
+    rail.position.set(6.05 - HW / 2, FLOOR_Y + 1.35, 9.41);
+    rail.rotation.z = Math.atan2(1.45, 2.05);
+    houseGroup.add(rail);
+
+    // P. Ngủ 1 (x=4.50..8.00, z=10.50..14.10): Tủ quần áo đặt sát vách P. Thờ (z=13.48), giường dịch lên giữa phòng
+    addBed(5.82, 11.20, 1.98, 1.75, 'right');
+    houseGroup.add(hBox(5.55, 13.46, 2.25, 0.54, 2.15, FLOOR_Y, matWoodMed)); // Tủ quần áo sát vách Phòng Thờ
+
+    // P. Thờ (x=4.50..8.00, z=14.10..16.90): Ban thờ tựa vách sau (z=14.22), hướng thẳng mặt ra ngoài sân chính (+Z)!
+    houseGroup.add(hBox(5.45, 14.22, 1.75, 0.88, 1.24, FLOOR_Y, matWoodDark)); // Bàn thờ gỗ hướng ra ngoài sân
+    houseGroup.add(hBox(5.85, 14.32, 0.95, 0.55, 0.14, FLOOR_Y + 1.24, matWoodMed)); // Cấp đặt bát hương / đồ thờ
+    houseGroup.add(hBox(5.50, 15.22, 1.65, 1.35, 0.02, FLOOR_Y + 0.03, new THREE.MeshStandardMaterial({ color: 0x9b2c2c, roughness: 0.9 }), false)); // Thảm phía trước ban thờ
+
+    // P. Bếp & Ăn (x=0..3.30, z=3.80..9.70)
+    houseGroup.add(hBox(0.14, 3.92, 3.02, 0.64, 0.85, FLOOR_Y, matWoodDark)); // Upper L counter
+    houseGroup.add(hBox(0.14, 3.92, 3.04, 0.66, 0.05, FLOOR_Y + 0.85, matStoneDark)); // Countertop
+    houseGroup.add(hBox(0.14, 4.56, 0.64, 2.65, 0.85, FLOOR_Y, matWoodDark)); // Left L counter
+    houseGroup.add(hBox(0.14, 4.56, 0.66, 2.65, 0.05, FLOOR_Y + 0.85, matStoneDark));
+    // Dining Table + 6 Chairs
+    houseGroup.add(hBox(1.30, 6.20, 1.65, 1.00, 0.75, FLOOR_Y, matWoodLight));
+    [1.55, 2.10, 2.65].forEach((cx) => {
+      houseGroup.add(hBox(cx - 0.16, 5.82, 0.34, 0.34, 0.45, FLOOR_Y, matWoodMed));
+      houseGroup.add(hBox(cx - 0.16, 7.26, 0.34, 0.34, 0.45, FLOOR_Y, matWoodMed));
+    });
+
+    // PHÒNG KHÁCH (x=0..4.50, z=9.70..16.20)
+    // TV Console + Flat-screen TV mounted flush on SOLID P. NGỦ 1 WALL (x = 4.50)!
+    houseGroup.add(hBox(3.98, 11.35, 0.46, 2.45, 0.48, FLOOR_Y, matWoodMed)); // TV Console
+    houseGroup.add(hBox(4.36, 11.75, 0.06, 1.65, 0.95, FLOOR_Y + 0.72, matScreen)); // 75" TV screen
+    // L-Shaped Sofa on left facing RIGHT toward TV!
+    houseGroup.add(hBox(0.32, 12.10, 0.88, 3.15, 0.42, FLOOR_Y, matSofa)); // Main sofa seat
+    houseGroup.add(hBox(0.32, 12.10, 0.22, 3.15, 0.78, FLOOR_Y, matSofa)); // Backrest
+    houseGroup.add(hBox(0.32, 14.40, 2.55, 0.85, 0.42, FLOOR_Y, matSofa)); // L-wing
+    houseGroup.add(hBox(0.32, 15.05, 2.55, 0.20, 0.78, FLOOR_Y, matSofa));
+    // Coffee Table + Rug
+    houseGroup.add(hBox(1.35, 12.00, 2.15, 2.30, 0.02, FLOOR_Y + 0.02, new THREE.MeshStandardMaterial({ color: 0xddd6ce, roughness: 0.95 }), false));
+    houseGroup.add(hBox(1.85, 12.60, 1.05, 1.15, 0.38, FLOOR_Y, matWoodLight));
+
+    // =========================================================================
+    // 7. RIGHT CHILL GARDEN (~4.1 × 9.8 m) + LEFT GARDEN TREES + CAR
+    // =========================================================================
+    // Exact right chill garden ELEVATED to CHILL_Y = +1.00 m (50 cm lower than house +1.50 m!)
+    const chillPts = [[20.49, 9.19], [20.99, 9.19], [24.00, 8.37], [24.97, 17.33], [24.65, 19.00], [20.49, 19.00]];
+    // Retaining stone base under chill garden (0.00 -> CHILL_Y - 0.06)
+    scene.add(makePolygonMesh(chillPts, CHILL_Y - 0.06, 0.00, new THREE.MeshStandardMaterial({ color: 0x8f98a3, roughness: 0.85 }), true));
+    // Lush grass top cap at +1.00 m
+    scene.add(makePolygonMesh(chillPts, 0.06, CHILL_Y - 0.06, matGrassChill, true));
+
+    // Option 2 Only: 3 garden exit steps descending 50cm from house side door (+1.50m) onto right chill garden (+1.00m)!
+    const opt2GardenSteps = new THREE.Group();
+    for (let gs = 0; gs < 3; gs++) {
+      const stMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.16, 1.35), matWoodMed);
+      stMesh.position.set(20.64 + gs * 0.28, FLOOR_Y - (gs + 0.5) * 0.16, HZ + 8.70);
+      stMesh.castShadow = true; stMesh.receiveShadow = true;
+      opt2GardenSteps.add(stMesh);
+    }
+    opt2GardenSteps.visible = false;
+    scene.add(opt2GardenSteps);
+
+    // 2 stone transition steps from front courtyard (+0.75 m) up to chill garden (+1.00 m)
+    const cgStep1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.13, 0.35), matGranite);
+    cgStep1.position.set(22.4, YARD_TOP_Y + 0.06, 19.18); cgStep1.castShadow = true; cgStep1.receiveShadow = true; scene.add(cgStep1);
+
+    // Group all chill garden items at y = CHILL_Y (+1.00 m)
+    const chillItems = new THREE.Group();
+    chillItems.position.y = CHILL_Y;
+    scene.add(chillItems);
+
+    // White pebble drainage strip (0.55m wide along right house wall)
+    const pebbleStrip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 9.80), matPebble);
+    pebbleStrip.position.set(20.77, 0.025, 14.10);
+    pebbleStrip.receiveShadow = true;
+    chillItems.add(pebbleStrip);
+
+    // Timber Deck (2.55 × 3.45 m) + Pergola + Tea Table & 3 Chairs
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.14, 3.45), new THREE.MeshStandardMaterial({ map: deckWoodTex, roughness: 0.65 }));
+    deck.position.set(22.72, 0.08, 14.12);
+    deck.castShadow = true; deck.receiveShadow = true;
+    chillItems.add(deck);
+    [[21.55, 12.50], [23.90, 12.50], [21.55, 15.75], [23.90, 15.75]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.55, 0.11), matWoodDark);
+      post.position.set(px, 1.38, pz); post.castShadow = true; chillItems.add(post);
+    });
+    for (let pz = 12.45; pz <= 15.80; pz += 0.34) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.08, 0.06), matWoodDark);
+      beam.position.set(22.72, 2.66, pz); beam.castShadow = true; chillItems.add(beam);
+    }
+    const teaTop = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 20), matWoodLight);
+    teaTop.position.set(22.72, 0.76, 14.12); teaTop.castShadow = true; chillItems.add(teaTop);
+    const teaLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.58, 12), matWoodDark);
+    teaLeg.position.set(22.72, 0.47, 14.12); chillItems.add(teaLeg);
+    [0.5, 2.6, 4.7].forEach((ang) => {
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.44, 14), matWoodMed);
+      ch.position.set(22.72 + Math.cos(ang) * 0.78, 0.40, 14.12 + Math.sin(ang) * 0.78);
+      ch.castShadow = true; chillItems.add(ch);
+    });
+
+    // Stepping stones from front yard steps to deck
+    [[22.4, 18.7], [22.3, 18.0], [22.2, 17.3], [22.3, 16.6], [22.4, 16.05]].forEach(([sx, sz]) => {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.05, 12), matPebble);
+      st.scale.set(1.2, 1, 0.75); st.position.set(sx, 0.03, sz); st.receiveShadow = true; chillItems.add(st);
+    });
+
+    // Swing Chair Nook (Xích đu)
+    const swBase = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 8, 20), matStoneDark);
+    swBase.rotation.x = Math.PI / 2; swBase.position.set(23.75, 0.05, 17.75); chillItems.add(swBase);
+    const swPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.95, 10), matStoneDark);
+    swPole.position.set(24.10, 0.99, 17.75); chillItems.add(swPole);
+    const swBasket = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12, 0, Math.PI * 1.4), matWoodLight);
+    swBasket.position.set(23.75, 0.89, 17.75); swBasket.castShadow = true; chillItems.add(swBasket);
+
+    // --- TOGGLEABLE UPPER CHILL GARDEN FEATURE: KOI POND vs LANDSCAPED TREE MOUND ---
+    const koiGroup = new THREE.Group();
+    const koiWater = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 1.15, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.85 })
+    );
+    koiWater.scale.set(1.0, 1, 1.15); koiWater.position.set(22.65, 0.08, 10.45); koiGroup.add(koiWater);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: 0x7b8794, roughness: 0.9 }));
+      rock.position.set(22.65 + Math.cos(a) * 1.18, 0.14, 10.45 + Math.sin(a) * 1.32);
+      rock.scale.set(1.1, 0.7, 1.0); rock.castShadow = true; koiGroup.add(rock);
+    }
+    chillItems.add(koiGroup);
+
+    const moundGroup = new THREE.Group();
+    const moundGeo = new THREE.SphereGeometry(1.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+    const moundMesh = new THREE.Mesh(moundGeo, matGrassChill);
+    moundMesh.scale.set(1.0, 0.42, 1.15); moundMesh.position.set(22.65, 0.02, 10.45); moundMesh.receiveShadow = true; moundGroup.add(moundMesh);
+    const mTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 1.8, 10), matWoodDark);
+    mTrunk.position.set(22.65, 1.28, 10.45); mTrunk.castShadow = true; moundGroup.add(mTrunk);
+    const mCanopy = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.88 }));
+    mCanopy.position.set(22.65, 2.33, 10.45); mCanopy.castShadow = true; moundGroup.add(mCanopy);
+    [[21.8, 10.9], [23.4, 10.2], [22.2, 11.4]].forEach(([rx, rz]) => {
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.9 }));
+      r.position.set(rx, 0.22, rz); moundGroup.add(r);
+    });
+    moundGroup.visible = false;
+    chillItems.add(moundGroup);
+
+    // Bamboo Privacy Screen along right wall 4-5
+    const matBamboo = new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.85 });
+    for (let bz = 9.0; bz <= 18.6; bz += 0.75) {
+      const t = (bz - 8.37) / (17.33 - 8.37);
+      const bx = 24.00 + Math.min(1, Math.max(0, t)) * (24.97 - 24.00) - 0.35;
+      const bStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), matBamboo);
+      bStem.position.set(bx, 1.2, bz); bStem.castShadow = true; chillItems.add(bStem);
+      const bLeaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), matBamboo);
+      bLeaf.position.set(bx, 2.2, bz); bLeaf.castShadow = true; chillItems.add(bLeaf);
+    }
+
+    // Trees in Left Open Garden (~450 m²)
+    function addTree(x, z, scale = 1.0) {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * scale, 0.18 * scale, 1.8 * scale, 8), matWoodDark);
+      tr.position.set(x, 0.9 * scale, z); tr.castShadow = true; scene.add(tr);
+      const cp = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15 * scale, 1), new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.9 }));
+      cp.position.set(x, 2.25 * scale, z); cp.castShadow = true; scene.add(cp);
+    }
+    addTree(1.8, 3.0, 1.05);
+    addTree(1.4, 8.2, 1.15);
+    addTree(1.0, 14.5, 1.0);
+    addTree(0.8, 21.5, 1.2);
+    addTree(5.2, 26.8, 0.95);
+
+    // =========================================================================
+    // 7B. BỐI CẢNH LÂN CẬN: VƯỜN & NHÀ BÀ THƠ (XA PHÍA PHẢI), SÂN THỂ DỤC (SAU NHÀ)
+    //     VÀ TRƯỜNG CẤP 2 HÌNH CHỮ L (ĐỈNH CHỈA SANG NHÀ, 1 CẠNH SONG SONG NHÀ BÀ THƠ) + WC
+    // =========================================================================
+    (function buildRightNeighbors() {
+      const zSplit = 17.33; // Đỉnh 5 (góc gấp khúc vườn chill chỗ xích đu)
+
+      // Đường thẳng phân ranh vuông góc với nhà (x = 24.97 -> 52.0 tại z = 17.33)
+      const splitWall = new THREE.Mesh(
+        new THREE.BoxGeometry(27.0, 1.3, 0.20),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+      );
+      splitWall.position.set(38.5, 0.65, zSplit);
+      splitWall.castShadow = true; splitWall.receiveShadow = true;
+      scene.add(splitWall);
+
+      const splitLine = new THREE.Mesh(
+        new THREE.BoxGeometry(27.0, 0.08, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0xd9480f, roughness: 0.5 })
+      );
+      splitLine.position.set(38.5, 1.34, zSplit);
+      scene.add(splitLine);
+
+      const matNeighborWall = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+      const matSchoolWall   = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.82 });
+      const matRedRoof      = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
+      const matSchoolYard   = new THREE.MeshStandardMaterial({ color: 0xdbe2e8, roughness: 0.92 });
+      const matFieldGreen   = new THREE.MeshStandardMaterial({ color: 0x67a85c, roughness: 0.92 });
+
+      // --- 1) PHÍA TRƯỚC ĐƯỜNG PHÂN RANH (z > 17.33): VƯỜN XANH GẦN NHÀ (không note) & NHÀ BÀ THƠ CÁCH XA RA ---
+      const thoGarden = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.12, 18.0), new THREE.MeshStandardMaterial({ color: 0x7ab869, roughness: 0.92 }));
+      thoGarden.position.set(37.6, -0.14, 26.5); thoGarden.receiveShadow = true; scene.add(thoGarden);
+      // Vài cây xanh trong phần vườn nhà bà Thơ gần ranh nhà mình
+      [[27.2, 21.5, 0.95], [29.8, 26.0, 1.1], [27.5, 30.8, 0.9], [33.0, 22.0, 1.05], [33.5, 29.5, 0.9]].forEach(([tx, tz, sc]) => {
+        addTree(tx, tz, sc);
+      });
+      // Khối Nhà bà Thơ đẩy lùi xa ra bên phải (x = 39.5 .. 48.0, z = 24.0 .. 33.5)
+      const thoHouse = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.0, 9.5), matNeighborWall);
+      thoHouse.position.set(43.8, 2.0, 28.5); thoHouse.castShadow = true; thoHouse.receiveShadow = true; scene.add(thoHouse);
+      const thoRoof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 1.9, 4), matRedRoof);
+      thoRoof.rotation.y = Math.PI / 4; thoRoof.scale.set(0.95, 1, 1.05);
+      thoRoof.position.set(43.8, 4.95, 28.5); thoRoof.castShadow = true; scene.add(thoRoof);
+
+      // --- 2) SAU NHÀ TÔI (z < 0): TOÀN BỘ SÂN THỂ DỤC RỘNG ---
+      const peField = new THREE.Mesh(new THREE.BoxGeometry(36.0, 0.14, 24.0), matFieldGreen);
+      peField.position.set(13.0, -0.15, -12.5); peField.receiveShadow = true; scene.add(peField);
+      // Vạch sân thể dục màu trắng
+      const fieldBorder = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.02, 0.18), matCeramic);
+      fieldBorder.position.set(13.0, -0.07, -3.5); scene.add(fieldBorder);
+      const fieldBorder2 = fieldBorder.clone(); fieldBorder2.position.z = -21.5; scene.add(fieldBorder2);
+      const midLine = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 18.0), matCeramic);
+      midLine.position.set(13.0, -0.07, -12.5); scene.add(midLine);
+      const centerRing = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.8, 28), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+      centerRing.rotation.x = -Math.PI / 2; centerRing.position.set(13.0, -0.06, -12.5); scene.add(centerRing);
+
+      // --- 3) PHÍA SAU ĐƯỜNG PHÂN RANH (z < 17.33, x > 25): TRƯỜNG CẤP 2 CHỮ L + WC HIỆN HỮU ---
+      const schYard = new THREE.Mesh(new THREE.BoxGeometry(27.0, 0.12, 34.0), matSchoolYard);
+      schYard.position.set(38.2, -0.14, 0.3); schYard.receiveShadow = true; scene.add(schYard);
+
+      // Nhà vệ sinh hiện hữu của trường sát vườn chill (cách mép vườn ~2m)
+      const schWC = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.0, 4.6), matSchoolWall);
+      schWC.position.set(28.1, 1.5, 13.8); schWC.castShadow = true; schWC.receiveShadow = true; scene.add(schWC);
+      const schWCRoof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 5.0), matRedRoof);
+      schWCRoof.position.set(28.1, 3.12, 13.8); schWCRoof.castShadow = true; scene.add(schWCRoof);
+
+      // KHỐI NHÀ CHỮ L CỦA TRƯỜNG CẤP 2:
+      // - Mép đứng (trái) thẳng hàng tuyệt đối với mép trái WC trường tại x = 26.6 m!
+      // - Mép ngang (dưới) thẳng hàng tuyệt đối với cuối vườn chill (đỉnh 4) tại z = 8.4 m!
+      // → Đỉnh nhọn chữ L đặt chính xác tại (x = 26.6, z = 8.4)
+      const wingH = new THREE.Mesh(new THREE.BoxGeometry(18.0, 6.6, 5.5), matSchoolWall);
+      wingH.position.set(35.6, 3.3, 5.65); wingH.castShadow = true; wingH.receiveShadow = true; scene.add(wingH);
+      const roofH = new THREE.Mesh(new THREE.BoxGeometry(18.6, 0.55, 6.1), matRedRoof);
+      roofH.position.set(35.6, 6.88, 5.65); roofH.castShadow = true; scene.add(roofH);
+
+      const wingV = new THREE.Mesh(new THREE.BoxGeometry(5.5, 6.6, 20.0), matSchoolWall);
+      wingV.position.set(29.35, 3.3, -1.6); wingV.castShadow = true; wingV.receiveShadow = true; scene.add(wingV);
+      const roofV = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.55, 20.6), matRedRoof);
+      roofV.position.set(29.35, 6.88, -1.6); roofV.castShadow = true; scene.add(roofV);
+    })();
+
+    // Stylized White SUV parked in Front Courtyard (x = 21.8, z = 26.5)
+    const carGroup = new THREE.Group();
+    const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 4.4), matCeramic);
+    carBody.position.y = 0.52; carBody.castShadow = true; carGroup.add(carBody);
+    const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.62, 2.3), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 }));
+    carCabin.position.set(0, 1.12, 0.15); carCabin.castShadow = true; carGroup.add(carCabin);
+    const carGlass = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.44, 1.95), matScreen);
+    carGlass.position.set(0, 1.12, 0.15); carGroup.add(carGlass);
+    [[-0.92, -1.35], [0.92, -1.35], [-0.92, 1.35], [0.92, 1.35]].forEach(([wx, wz]) => {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14), matStoneDark);
+      wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.32, wz); carGroup.add(wh);
+    });
+    carGroup.position.set(20.4, YARD_TOP_Y + 0.02, 24.5);
+    carGroup.rotation.x = 0;
+    scene.add(carGroup);
+
+    // Warm Lights inside House & Chill Garden
+    addWarmLight(HX + 2.2, FLOOR_Y + 2.1, HZ + 13.0, 1.2, 9);  // Living room
+    addWarmLight(HX + 2.0, FLOOR_Y + 2.1, HZ + 6.5, 1.0, 8);   // Kitchen
+    addWarmLight(HX + 6.2, FLOOR_Y + 2.1, HZ + 5.8, 1.0, 8);   // Master Bedroom 3
+    addWarmLight(22.7, CHILL_Y + 2.2, 14.1, 1.4, 9);           // Chill garden pergola
+    addWarmLight(22.6, CHILL_Y + 1.4, 10.5, 0.9, 7);           // Koi / Mound
+
+    // =========================================================================
+    // 8. 3D FLOATING ROOM LABELS (EXACT ROOM CENTERS & DIMENSIONS)
+    // =========================================================================
+    const labelData = [
+      { title: 'P. NGỦ 4', sub: '3,3×3,8m (12,5m²)', pos: new THREE.Vector3(HX + 1.65, 2.8, HZ + 1.9) },
+      { title: 'WC CHUNG', sub: '1,75×3,0m (từ hành lang)', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 1.50) },
+      { title: 'WC MASTER', sub: '1,75×3,0m (từ P. Ngủ 3)', pos: new THREE.Vector3(HX + 7.12, 2.8, HZ + 1.50), cls: 'master' },
+      { title: 'P. NGỦ 3 (MASTER)', sub: '3,5×5,3m (18,6m²) + Bàn LV', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 5.65), cls: 'master' },
+      { title: 'CẦU THANG', sub: '3,5×2,2m (7,7m²)', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 9.4) },
+      { title: 'P. NGỦ 1', sub: '3,5×3,6m (12,6m²)', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 12.3) },
+      { title: 'P. THỜ', sub: '3,5×2,8m (9,8m²)', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 15.5) },
+      { title: 'P. BẾP & ĂN', sub: '3,3×5,9m (19,5m²)', pos: new THREE.Vector3(HX + 1.85, 2.8, HZ + 6.8) },
+      { title: 'PHÒNG KHÁCH', sub: '4,5×6,5m (29,3m²)', pos: new THREE.Vector3(HX + 2.25, 2.8, HZ + 13.0) },
+      { title: 'VƯỜN CHILL (+1,00m)', sub: '~4,1×9,8m • Thấp hơn nhà 50cm', pos: new THREE.Vector3(22.7, CHILL_Y + 2.4, 14.1) },
+      { title: 'SÂN CHÍNH (+0,75m)', sub: 'Cao hơn đường 75cm • 5 bậc lên +1,50m', pos: new THREE.Vector3(17.5, 1.6, 25.5) },
+      { title: 'ĐƯỜNG (Cốt 0,00m)', sub: 'Nền nhà cao hơn +1,50m', pos: new THREE.Vector3(16.5, 0.6, 36.2) },
+      { title: 'NHÀ BÀ THƠ', sub: '', pos: new THREE.Vector3(43.8, 5.8, 28.5) },
+      { title: 'SÂN THỂ DỤC', sub: 'Toàn bộ phía sau nhà', pos: new THREE.Vector3(13.0, 1.5, -12.0) },
+      { title: 'TRƯỜNG CẤP 2', sub: '', pos: new THREE.Vector3(33.5, 7.6, 3.5) },
+      { title: 'WC TRƯỜNG CẤP 2', sub: 'Hiện hữu • Cách vườn chill ~2m', pos: new THREE.Vector3(28.1, 3.7, 13.8), cls: 'master' },
+    ];
+
+    const labelEls = labelData.map((d) => {
+      const el = document.createElement('div');
+      el.className = 'room-label' + (d.cls ? ' ' + d.cls : '');
+      el.innerHTML = d.sub ? (d.title + '<span class="sub">' + d.sub + '</span>') : d.title;
+      labelsLayer.appendChild(el);
+      const isHouse = d.pos.x >= HX && d.pos.x <= HX + HW && d.pos.z >= HZ && d.pos.z <= HZ + HL;
+      return { el, pos: d.pos, baseX: d.pos.x, isHouse };
+    });
+    let showLabels = true;
+
+    // =========================================================================
+    // 9. SMOOTH CUSTOM ORBIT + FIRST-PERSON WALK CONTROLS
+    // =========================================================================
+    let mode = 'orbit'; // 'orbit' | 'walk'
+    const target = new THREE.Vector3(HX + 4.2, 0.8, HZ + 9.5);
+    const desiredTarget = target.clone();
+    let sphTheta = 0.52;   // azimuth
+    let sphPhi = 0.78;     // polar angle
+    let sphRadius = 25.0;
+    let desTheta = sphTheta, desPhi = sphPhi, desRadius = sphRadius;
+
+    // Walk mode state
+    const walkPos = new THREE.Vector3(HX + 2.2, FLOOR_Y + 1.62, HZ + 16.8);
+    let walkYaw = 0;       // facing -Z (into house from front porch)
+    let walkPitch = -0.05;
+    const keys = {};
+
+    const presets = {
+      house:  { tx: HX + 4.3, ty: 0.8, tz: HZ + 9.5,  theta: 0.45, phi: 0.74, r: 24.5 },
+      site:   { tx: 13.0,     ty: 1.0, tz: 17.0,      theta: 0.35, phi: 0.82, r: 44.0 },
+      street: { tx: 19.2,     ty: 1.4, tz: 26.0,      theta: 0.22, phi: 1.34, r: 19.5 },
+      gate:   { tx: 20.5,     ty: 1.2, tz: 33.2,      theta: 0.25, phi: 1.18, r: 9.5  },
+      back:   { tx: HX + 4.0, ty: 1.5, tz: HZ + 2.2,  theta: 2.85, phi: 0.85, r: 12.5 },
+      living: { tx: HX + 2.6, ty: 1.0, tz: HZ + 12.6, theta: -0.65, phi: 0.92, r: 10.5 },
+      master: { tx: HX + 6.3, ty: 1.0, tz: HZ + 5.8,  theta: 0.82, phi: 0.82, r: 10.0 },
+      wc:     { tx: HX + 4.4, ty: 1.0, tz: HZ + 2.5,  theta: -0.45, phi: 0.72, r: 11.5 },
+      garden: { tx: 22.4,     ty: 0.8, tz: 14.0,      theta: 1.05, phi: 0.96, r: 12.5 },
+    };
+
+    function applyPreset(name) {
+      document.querySelectorAll('nav button[data-view]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+      const walkHud = document.getElementById('walk-hud');
+      if (name === 'walk') {
+        mode = 'walk';
+        walkPos.set(HX + 2.3, FLOOR_Y + 1.62, HZ + 16.5);
+        walkYaw = 0;
+        walkPitch = -0.04;
+        walkHud.classList.remove('hidden');
+        walkHud.classList.add('flex');
+        return;
+      }
+      mode = 'orbit';
+      walkHud.classList.add('hidden');
+      walkHud.classList.remove('flex');
+      const p = presets[name];
+      if (!p) return;
+      desiredTarget.set(p.tx, p.ty, p.tz);
+      desTheta = p.theta;
+      desPhi = p.phi;
+      desRadius = p.r;
+    }
+
+    // Pointer / Touch Controls
+    let isDragging = false, dragBtn = 0, lastX = 0, lastY = 0, pinchDist = 0;
+    const dom = renderer.domElement;
+
+    dom.addEventListener('contextmenu', (e) => e.preventDefault());
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    dom.addEventListener('dblclick', (e) => {
+      if (mode !== 'orbit') return;
+      const rect = dom.getBoundingClientRect();
+      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      if (hits.length > 0) {
+        desiredTarget.copy(hits[0].point);
+        desRadius = Math.max(3.5, Math.min(desRadius, 10.0));
+      }
+    });
+    dom.addEventListener('pointerdown', (e) => {
+      isDragging = true; dragBtn = e.button; lastX = e.clientX; lastY = e.clientY;
+      dom.setPointerCapture(e.pointerId);
+    });
+    dom.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+
+      if (mode === 'walk') {
+        walkYaw -= dx * 0.0045;
+        walkPitch = Math.max(-0.65, Math.min(0.65, walkPitch - dy * 0.004));
+        return;
+      }
+      if (dragBtn === 2 || e.shiftKey) {
+        // Pan
+        const panSpeed = desRadius * 0.0014;
+        const right = new THREE.Vector3(Math.cos(desTheta), 0, -Math.sin(desTheta));
+        const forward = new THREE.Vector3(Math.sin(desTheta), 0, Math.cos(desTheta));
+        desiredTarget.addScaledVector(right, -dx * panSpeed);
+        desiredTarget.addScaledVector(forward, -dy * panSpeed);
+      } else {
+        // Orbit
+        desTheta -= dx * 0.0065;
+        desPhi = Math.max(0.14, Math.min(1.48, desPhi - dy * 0.0065));
+      }
+    });
+    dom.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+    dom.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (mode === 'walk') return;
+      desRadius = Math.max(2.0, Math.min(95.0, desRadius * (1 + e.deltaY * 0.001)));
+    }, { passive: false });
+
+    dom.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    dom.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && mode === 'orbit') {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (pinchDist > 0) desRadius = Math.max(2.0, Math.min(95.0, desRadius * (pinchDist / d)));
+        pinchDist = d;
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // On-screen walk buttons
+    function bindHold(id, code) {
+      const btn = document.getElementById(id);
+      btn.addEventListener('pointerdown', () => { keys[code] = true; });
+      btn.addEventListener('pointerup', () => { keys[code] = false; });
+      btn.addEventListener('pointerleave', () => { keys[code] = false; });
+    }
+    bindHold('walk-fwd', 'KeyW');
+    bindHold('walk-bwd', 'KeyS');
+    bindHold('walk-left', 'KeyA');
+    bindHold('walk-right', 'KeyD');
+
+    // =========================================================================
+    // 10. UI EVENT BINDINGS
+    // =========================================================================
+    document.querySelectorAll('nav button[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.view));
+    });
+
+    const wallSlider = document.getElementById('wall-height-slider');
+    const wallVal = document.getElementById('wall-height-val');
+    wallSlider.addEventListener('input', () => {
+      currentWallH = parseFloat(wallSlider.value);
+      wallVal.textContent = currentWallH.toFixed(1).replace('.', ',') + 'm';
+      wallSegments.forEach((s) => {
+        s.mesh.scale.y = currentWallH;
+        s.mesh.position.y = s.yOff + currentWallH / 2;
+      });
+    });
+
+    const optionBtn = document.getElementById('toggle-option-btn');
+    let isOption2 = false;
+    optionBtn.addEventListener('click', () => {
+      isOption2 = !isOption2;
+      houseGroup.scale.x = isOption2 ? -1 : 1;
+      opt2GardenSteps.visible = isOption2;
+      optionBtn.textContent = isOption2 ? 'PA 2: Khách phải' : 'PA 1: Khách trái';
+      optionBtn.classList.toggle('active', isOption2);
+      // Mirror house room labels X around house center (HX + HW/2)
+      const cx = HX + HW / 2;
+      labelEls.forEach((item) => {
+        if (item.isHouse) {
+          item.pos.x = isOption2 ? (2 * cx - item.baseX) : item.baseX;
+        }
+      });
+      // Update room-specific presets for mirrored side
+      presets.living.tx = isOption2 ? (HX + 5.4) : (HX + 2.6);
+      presets.living.theta = isOption2 ? 0.65 : -0.65;
+      presets.master.tx = isOption2 ? (HX + 1.7) : (HX + 6.3);
+      presets.master.theta = isOption2 ? -0.82 : 0.82;
+      presets.wc.tx = isOption2 ? (HX + 3.6) : (HX + 4.4);
+      presets.wc.theta = isOption2 ? 0.45 : -0.45;
+    });
+
+    const labelsBtn = document.getElementById('toggle-labels-btn');
+    labelsBtn.addEventListener('click', () => {
+      showLabels = !showLabels;
+      labelsBtn.classList.toggle('active', showLabels);
+      labelsLayer.style.display = showLabels ? 'block' : 'none';
+    });
+
+    const gateBtn = document.getElementById('toggle-gate-btn');
+    gateBtn.addEventListener('click', () => {
+      window._gateOpen = !window._gateOpen;
+      gateBtn.textContent = window._gateOpen ? 'Cổng kéo: Đang mở' : 'Cổng kéo: Đang đóng';
+      gateBtn.classList.toggle('active', !window._gateOpen);
+    });
+
+    const gardenBtn = document.getElementById('toggle-garden-feature-btn');
+    let isKoi = true;
+    gardenBtn.addEventListener('click', () => {
+      isKoi = !isKoi;
+      koiGroup.visible = isKoi;
+      moundGroup.visible = !isKoi;
+      gardenBtn.textContent = isKoi ? 'Góc vườn: Hồ Koi' : 'Góc vườn: Cồn cây';
+    });
+
+    const lightBtn = document.getElementById('toggle-lighting-btn');
+    let isDusk = false;
+    lightBtn.addEventListener('click', () => {
+      isDusk = !isDusk;
+      if (isDusk) {
+        scene.background.setHex(0x283548);
+        scene.fog.color.setHex(0x283548);
+        hemiLight.intensity = 0.35;
+        sunLight.color.setHex(0xffb470);
+        sunLight.intensity = 0.55;
+        sunLight.position.set(-24, 14, 22);
+        warmLights.forEach((w) => { w.light.intensity = w.duskIntensity; });
+        lightBtn.textContent = 'Ánh sáng: Chiều đèn';
+        lightBtn.classList.add('active');
+      } else {
+        scene.background.setHex(0xdde7ef);
+        scene.fog.color.setHex(0xdde7ef);
+        hemiLight.intensity = 0.85;
+        sunLight.color.setHex(0xfffaf0);
+        sunLight.intensity = 1.05;
+        sunLight.position.set(34, 38, 28);
+        warmLights.forEach((w) => { w.light.intensity = w.dayIntensity; });
+        lightBtn.textContent = 'Ánh sáng: Ban ngày';
+        lightBtn.classList.remove('active');
+      }
+    });
+
+    const infoPanel = document.getElementById('info-panel');
+    document.getElementById('toggle-info-btn').addEventListener('click', () => infoPanel.classList.toggle('hidden'));
+    document.getElementById('close-info-btn').addEventListener('click', () => infoPanel.classList.add('hidden'));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. ANIMATION LOOP
+    // =========================================================================
+    const tmpV = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (mode === 'orbit') {
+        target.lerp(desiredTarget, 0.12);
+        sphTheta += (desTheta - sphTheta) * 0.12;
+        sphPhi += (desPhi - sphPhi) * 0.12;
+        sphRadius += (desRadius - sphRadius) * 0.12;
+
+        camera.position.set(
+          target.x + sphRadius * Math.sin(sphPhi) * Math.sin(sphTheta),
+          target.y + sphRadius * Math.cos(sphPhi),
+          target.z + sphRadius * Math.sin(sphPhi) * Math.cos(sphTheta)
+        );
+        camera.lookAt(target);
+      } else {
+        const speed = 0.11;
+        const fwd = new THREE.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
+        const right = new THREE.Vector3(Math.cos(walkYaw), 0, -Math.sin(walkYaw));
+        if (keys['KeyW'] || keys['ArrowUp']) walkPos.addScaledVector(fwd, speed);
+        if (keys['KeyS'] || keys['ArrowDown']) walkPos.addScaledVector(fwd, -speed);
+        if (keys['KeyD'] || keys['ArrowRight']) walkPos.addScaledVector(right, speed);
+        if (keys['KeyA'] || keys['ArrowLeft']) walkPos.addScaledVector(right, -speed);
+        walkPos.x = Math.max(-2, Math.min(25, walkPos.x));
+        walkPos.z = Math.max(0.5, Math.min(34, walkPos.z));
+
+        camera.position.copy(walkPos);
+        const lookAt = walkPos.clone().add(new THREE.Vector3(
+          -Math.sin(walkYaw) * Math.cos(walkPitch),
+          Math.sin(walkPitch),
+          -Math.cos(walkYaw) * Math.cos(walkPitch)
+        ));
+        camera.lookAt(lookAt);
+      }
+
+      // Project 3D room labels
+      if (showLabels) {
+        const w = window.innerWidth, h = window.innerHeight;
+        for (let i = 0; i < labelEls.length; i++) {
+          const item = labelEls[i];
+          tmpV.copy(item.pos);
+          tmpV.y = item.isHouse ? (FLOOR_Y + currentWallH + 0.25) : item.pos.y;
+          tmpV.project(camera);
+          if (tmpV.z > 1 || mode === 'walk') {
+            item.el.style.opacity = '0';
+          } else {
+            item.el.style.opacity = '1';
+            item.el.style.left = ((tmpV.x * 0.5 + 0.5) * w) + 'px';
+            item.el.style.top = ((-tmpV.y * 0.5 + 0.5) * h) + 'px';
+          }
+        }
+      }
+
+      // Smooth sliding gate animation
+      if (window._slidingGateGroup && window._gateMeta) {
+        const targetT = window._gateOpen ? 1.0 : 0.0;
+        window._gateSlideT += (targetT - window._gateSlideT) * 0.08;
+        const m = window._gateMeta;
+        window._slidingGateGroup.position.x = m.closedX - m.ux * m.slideDist * window._gateSlideT;
+        window._slidingGateGroup.position.z = m.closedZ - m.uz * m.slideDist * window._gateSlideT;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+  </script>
+</body>
+</html>
