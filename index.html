@@ -135,7 +135,7 @@
         Mái Nhật: Ẩn
       </button>
 
-      <button id="toggle-labels-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">
+      <button id="toggle-labels-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">
         Nhãn phòng
       </button>
 
@@ -1434,7 +1434,7 @@
     });
 
     const gardenBtn = document.getElementById('toggle-garden-feature-btn');
-    let isKoi = true;
+    let isKoi = false;
     gardenBtn.addEventListener('click', () => {
       isKoi = !isKoi;
       koiGroup.visible = isKoi;
