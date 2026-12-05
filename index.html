@@ -724,12 +724,12 @@
     //        + Buồng Toilet (z = 2.10..3.00): 1,75×0,90m (rộng 90cm), cửa mở từ hành lang (x=4.50, z=2.20..2.88)
     //    - Bên phải (WC Master sát tường ngoài, x = 6.25..8.00): cửa mở thẳng từ P. Ngủ 3 (z=3.00, x=6.45..7.25)
     addWallSegment(6.25, 0.00, 6.25, 3.00, 0.14);  // Vách ngăn dọc chia đôi VS Chung & WC Master
-    // Tường hành lang bên trái (x = 4.50) với 2 cửa riêng cho Phòng Tắm & Buồng Toilet:
-    addWallSegment(4.50, 0.00, 4.50, 1.20, 0.14);
-    addDoorLeaf(4.50, 1.20, 0.74, -Math.PI * 0.28); // Cửa 1: Phòng Tắm từ hành lang!
-    addWallSegment(4.50, 1.96, 4.50, 2.20, 0.14);
-    addDoorLeaf(4.50, 2.20, 0.68, -Math.PI * 0.28); // Cửa 2: Buồng Toilet (90cm) từ hành lang!
-    addWallSegment(4.50, 2.90, 4.50, 3.00, 0.14);
+    // Tường hành lang bên trái (x = 4.50) với 2 CỬA RIÊNG TÁCH BẠCH (cách nhau 1,0m tường kín):
+    addWallSegment(4.50, 0.00, 4.50, 0.45, 0.14);
+    addDoorLeaf(4.50, 0.45, 0.74, -Math.PI * 0.26); // Cửa 1: Phòng Tắm (z=0.45..1.20)
+    addWallSegment(4.50, 1.20, 4.50, 2.22, 0.14);   // Mảng tường kín 1,0m tách rõ 2 cửa!
+    addDoorLeaf(4.50, 2.22, 0.66, -Math.PI * 0.26); // Cửa 2: Buồng Toilet 90cm (z=2.22..2.88)
+    addWallSegment(4.50, 2.88, 4.50, 3.00, 0.14);
     // Vách ngăn kín giữa Phòng Tắm và Buồng Toilet (z = 2.10m)
     addWallSegment(4.50, 2.10, 6.25, 2.10, 0.12);
     // Tường dưới (z = 3.00): kín đoạn Toilet chung, mở cửa WC Master bên phải
@@ -1210,7 +1210,8 @@
     const labelData = [
       { title: 'KHU RỬA PHÍA SAU', sub: '8,0×2,0m (16m²) • Cách tường 0,5m', pos: new THREE.Vector3(HX + 4.00, 2.8, 1.50), cls: 'master' },
       { title: 'P. NGỦ 4', sub: '3,3×3,8m (12,5m²)', pos: new THREE.Vector3(HX + 1.65, 2.8, HZ + 1.9) },
-      { title: 'TẮM (2,1m) & WC (0,9m)', sub: '2 cửa riêng từ hành lang', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 1.50) },
+      { title: 'PHÒNG TẮM', sub: '1,75×2,1m (có lavabo)', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 0.95) },
+      { title: 'TOILET', sub: '1,75×0,9m', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 2.55) },
       { title: 'WC MASTER', sub: '1,75×3,0m (từ P. Ngủ 3)', pos: new THREE.Vector3(HX + 7.12, 2.8, HZ + 1.50), cls: 'master' },
       { title: 'P. NGỦ 3 (MASTER)', sub: '3,5×5,3m (18,6m²) + Bàn LV', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 5.65), cls: 'master' },
       { title: 'CẦU THANG', sub: '3,5×2,2m (7,7m²)', pos: new THREE.Vector3(HX + 6.25, 2.8, HZ + 9.4) },
