@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v13</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v16</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -951,29 +951,35 @@
     scene.add(carportGroup);
 
     (function buildCarport() {
-      const matSteel = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.4, metalness: 0.55 });
-      const matPolyRoof = new THREE.MeshStandardMaterial({ color: 0x64748b, transparent: true, opacity: 0.62, roughness: 0.2, metalness: 0.15 });
-      // Phủ gọn trên vùng đậu ô tô bên phải sân chính: x = 18.2 .. 24.1 (5,9m rộng), z = 21.6 .. 27.6 (6,0m dài)
-      const cx0 = 18.4, cx1 = 24.0, cz0 = 21.8, cz1 = 27.4, cpH = 2.85;
-      // 4 cột thép hộp
-      [[cx0, cz0], [cx1, cz0], [cx0, cz1], [cx1, cz1]].forEach(([px, pz]) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, cpH, 0.14), matSteel);
-        col.position.set(px, YARD_TOP_Y + cpH / 2, pz); col.castShadow = true; carportGroup.add(col);
+      const matSteel = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.35, metalness: 0.62 });
+      const matPolyRoof = new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.48, roughness: 0.15, metalness: 0.2 });
+      // MÁI CHE CÔNG-XÔN (CANTILEVER) 3,4m × 6,4m: CHỈ CÓ 3 CỘT ÁP SÁT TƯỜNG RÀO PHẢI (x=24.25) → KHÔNG CÓ CỘT NÀO CHẮN CỔNG VÀO!
+      const cpW = 3.4, cz0 = 21.0, cz1 = 27.4, cpH = 2.75;
+      const hx = cpW / 2;
+      // 3 cột thép hộp lớn áp sát tường rào bên phải (+hx) + tay đòn vươn ngang sang trái + thanh chống chéo
+      [cz0 + 0.3, (cz0 + cz1) / 2, cz1 - 0.3].forEach((pz) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.16, cpH, 0.16), matSteel);
+        col.position.set(hx, YARD_TOP_Y + cpH / 2, pz); col.castShadow = true; carportGroup.add(col);
+        // Tay đòn công-xôn vươn ngang 3,4m
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(cpW + 0.16, 0.14, 0.12), matSteel);
+        arm.position.set(0, YARD_TOP_Y + cpH, pz); arm.castShadow = true; carportGroup.add(arm);
+        // Thanh chống chéo tăng cứng sát cột
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.09, 0.09), matSteel);
+        brace.position.set(hx - 0.32, YARD_TOP_Y + cpH - 0.32, pz);
+        brace.rotation.z = Math.PI / 4; carportGroup.add(brace);
       });
-      // Khung viền & xà gồ mái che ô tô
-      const frameF = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 + 0.3, 0.14, 0.14), matSteel);
-      frameF.position.set((cx0 + cx1) / 2, YARD_TOP_Y + cpH, cz1); carportGroup.add(frameF);
-      const frameB = frameF.clone(); frameB.position.z = cz0; carportGroup.add(frameB);
-      for (let rx = cx0; rx <= cx1 + 0.05; rx += 0.93) {
-        const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.10, cz1 - cz0 + 0.4), matSteel);
-        purlin.position.set(rx, YARD_TOP_Y + cpH + 0.04, (cz0 + cz1) / 2);
+      // Xà gồ dọc đỡ mái kính/poly
+      for (let rx = -hx; rx <= hx + 0.05; rx += 0.85) {
+        const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.08, cz1 - cz0 + 0.35), matSteel);
+        purlin.position.set(rx, YARD_TOP_Y + cpH + 0.06, (cz0 + cz1) / 2);
         purlin.castShadow = true; carportGroup.add(purlin);
       }
-      // Tấm lợp kính / polycarbonate màu khói nhẹ che nắng mưa
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 + 0.5, 0.04, cz1 - cz0 + 0.6), matPolyRoof);
-      canopy.position.set((cx0 + cx1) / 2, YARD_TOP_Y + cpH + 0.11, (cz0 + cz1) / 2);
+      // Tấm mái kính cường lực / poly khói nhẹ
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(cpW + 0.30, 0.035, cz1 - cz0 + 0.45), matPolyRoof);
+      canopy.position.set(0, YARD_TOP_Y + cpH + 0.11, (cz0 + cz1) / 2);
       canopy.castShadow = true; canopy.receiveShadow = true;
       carportGroup.add(canopy);
+      carportGroup.position.x = 22.55; // Cột đặt gọn tại x = 24.25 sát tường rào phải, lối vào cổng thoáng 100%!
     })();
 
     // =========================================================================
@@ -1184,20 +1190,73 @@
       roofV.position.set(29.35, 6.88, -1.6); roofV.castShadow = true; scene.add(roofV);
     })();
 
-    // Stylized White SUV parked in Front Courtyard (x = 21.8, z = 26.5)
+    // SLEEK AERODYNAMIC RED SEDAN (dáng sedan thanh thoát đúng tỷ lệ 1,76×4,55m, mũi quay vào trong -Z!)
     const carGroup = new THREE.Group();
-    const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 4.4), matCeramic);
-    carBody.position.y = 0.52; carBody.castShadow = true; carGroup.add(carBody);
-    const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.62, 2.3), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 }));
-    carCabin.position.set(0, 1.12, 0.15); carCabin.castShadow = true; carGroup.add(carCabin);
-    const carGlass = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.44, 1.95), matScreen);
-    carGlass.position.set(0, 1.12, 0.15); carGroup.add(carGlass);
-    [[-0.92, -1.35], [0.92, -1.35], [-0.92, 1.35], [0.92, 1.35]].forEach(([wx, wz]) => {
-      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14), matStoneDark);
-      wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.32, wz); carGroup.add(wh);
+    const matRedPaint = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.20, metalness: 0.52 });
+    const matCarGlass = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.65 });
+    const matChrome   = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 });
+    const matTire     = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+    const matHeadlight = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfef3c7, emissiveIntensity: 0.55 });
+    const matTaillight = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.65 });
+
+    // 1) Extruded sleek side-profile body (profile in XY -> extruded along width -> rotated so nose points -Z!)
+    const prof = new THREE.Shape();
+    prof.moveTo(-2.25, 0.24);   // Front bumper bottom (nose)
+    prof.lineTo(-2.28, 0.48);   // Front grille vertical
+    prof.lineTo(-2.12, 0.68);   // Hood front edge
+    prof.lineTo(-1.05, 0.82);   // Base of windshield (sleek sloped hood)
+    prof.lineTo(-0.32, 1.32);   // Top of raked windshield
+    prof.lineTo(0.82, 1.32);    // Coupe-like roof line
+    prof.lineTo(1.62, 0.88);    // Raked rear glass down to trunk
+    prof.lineTo(2.18, 0.80);    // Rear trunk lip
+    prof.lineTo(2.26, 0.52);    // Rear bumper
+    prof.lineTo(2.18, 0.24);    // Rear bottom
+    prof.closePath();
+
+    const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: 1.66, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 3 });
+    bodyGeo.translate(0, 0, -0.83);
+    bodyGeo.rotateY(-Math.PI / 2); // Align profile -X (nose) -> -Z (pointing straight into yard/wall!)
+    const bodyMesh = new THREE.Mesh(bodyGeo, matRedPaint);
+    bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+    carGroup.add(bodyMesh);
+
+    // 2) Tinted greenhouse glass wrap (windshield, side windows, rear glass)
+    const glassProf = new THREE.Shape();
+    glassProf.moveTo(-0.98, 0.84);
+    glassProf.lineTo(-0.30, 1.28);
+    glassProf.lineTo(0.78, 1.28);
+    glassProf.lineTo(1.52, 0.89);
+    glassProf.closePath();
+    const glassGeo = new THREE.ExtrudeGeometry(glassProf, { depth: 1.54, bevelEnabled: false });
+    glassGeo.translate(0, 0, -0.77);
+    glassGeo.rotateY(-Math.PI / 2);
+    const glassMesh = new THREE.Mesh(glassGeo, matCarGlass);
+    glassMesh.scale.set(1.06, 0.98, 1.01);
+    carGroup.add(glassMesh);
+
+    // 3) Side mirrors, dark front grille & slim LED headlights / taillights
+    [-0.94, 0.94].forEach((mx) => {
+      const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.14), matRedPaint);
+      mirror.position.set(mx, 0.88, -0.62); carGroup.add(mirror);
     });
-    carGroup.position.set(20.4, YARD_TOP_Y + 0.02, 24.5);
-    carGroup.rotation.x = 0;
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 0.06), matTire);
+    grille.position.set(0, 0.44, -2.31); carGroup.add(grille);
+    [-0.64, 0.64].forEach((lx) => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.06), matHeadlight);
+      hl.position.set(lx, 0.58, -2.28); carGroup.add(hl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.06), matTaillight);
+      tl.position.set(lx, 0.64, 2.28); carGroup.add(tl);
+    });
+
+    // 4) 4 Wheels with silver alloy rims
+    [[-0.86, -1.36], [0.86, -1.36], [-0.86, 1.36], [0.86, 1.36]].forEach(([wx, wz]) => {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.22, 20), matTire);
+      tire.rotation.z = Math.PI / 2; tire.position.set(wx, 0.31, wz); tire.castShadow = true; carGroup.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.235, 16), matChrome);
+      rim.rotation.z = Math.PI / 2; rim.position.set(wx, 0.31, wz); carGroup.add(rim);
+    });
+
+    carGroup.position.set(22.55, YARD_TOP_Y + 0.01, 24.3); // Cố định gọn bên phải sát tường rào cho cả PA 1 & PA 2!
     scene.add(carGroup);
 
     // Warm Lights inside House & Chill Garden
@@ -1416,6 +1475,7 @@
       isOption2 = !isOption2;
       houseGroup.scale.x = isOption2 ? -1 : 1;
       pa1StairGardenSteps.visible = !isOption2;
+      // Cố định ô tô & mái che 1 dọc bên phải sát tường rào cho cả PA 1 và PA 2
       optionBtn.textContent = isOption2 ? 'PA 2: Khách phải' : 'PA 1: Khách trái';
       optionBtn.classList.toggle('active', isOption2);
       // Mirror house room labels X around house center (HX + HW/2)
