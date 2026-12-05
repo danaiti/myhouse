@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v16</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v17</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -334,7 +334,7 @@
       new THREE.MeshStandardMaterial({ color: 0xcbd5df, roughness: 0.98 })
     );
     bgGround.rotation.x = -Math.PI / 2;
-    bgGround.position.set(12, -0.25, 16);
+    bgGround.position.set(12, -0.16, 16);
     bgGround.receiveShadow = true;
     scene.add(bgGround);
 
@@ -435,8 +435,8 @@
     addFenceSeg(parcelVerts[0], parcelVerts[1], 1.2); // 1-2
     addFenceSeg(parcelVerts[1], parcelVerts[2], 1.5); // 2-3 (0.5m from house!)
     addFenceSeg(parcelVerts[2], parcelVerts[3], 1.5); // 3-4
-    addFenceSeg(parcelVerts[3], parcelVerts[4], 1.6); // 4-5 (chill garden wall)
-    addFenceSeg(parcelVerts[4], parcelVerts[5], 1.1); // 5-6
+    addFenceSeg(parcelVerts[3], parcelVerts[4], 2.4); // 4-5 (tường rào + kè vườn chill +1,0m)
+    addFenceSeg(parcelVerts[4], parcelVerts[5], 2.1); // 5-6 (tường rào + kè sân chính +0,75m)
     addFenceSeg(parcelVerts[8], parcelVerts[9], 0.8); // 9-10
     addFenceSeg(parcelVerts[9], parcelVerts[10], 0.8);
     addFenceSeg(parcelVerts[10], parcelVerts[13], 0.8);
@@ -1139,9 +1139,9 @@
       const matSchoolYard   = new THREE.MeshStandardMaterial({ color: 0xdbe2e8, roughness: 0.92 });
       const matFieldGreen   = new THREE.MeshStandardMaterial({ color: 0x67a85c, roughness: 0.92 });
 
-      // --- 1) PHÍA TRƯỚC ĐƯỜNG PHÂN RANH (z > 17.33): VƯỜN XANH GẦN NHÀ (không note) & NHÀ BÀ THƠ CÁCH XA RA ---
-      const thoGarden = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.12, 18.0), new THREE.MeshStandardMaterial({ color: 0x7ab869, roughness: 0.92 }));
-      thoGarden.position.set(37.6, -0.14, 26.5); thoGarden.receiveShadow = true; scene.add(thoGarden);
+      // --- 1) PHÍA TRƯỚC ĐƯỜNG PHÂN RANH (z > 17.33): VƯỜN NHÀ BÀ THƠ HẠ BẰNG CỐT MẶT ĐƯỜNG (0,00 m) ---
+      const thoGardenPts = [[24.55, 17.33], [52.00, 17.33], [52.00, 41.20], [24.43, 34.79]];
+      scene.add(makePolygonMesh(thoGardenPts, 0.14, -0.14, new THREE.MeshStandardMaterial({ color: 0x7ab869, roughness: 0.92 }), true));
       // Vài cây xanh trong phần vườn nhà bà Thơ gần ranh nhà mình
       [[27.2, 21.5, 0.95], [29.8, 26.0, 1.1], [27.5, 30.8, 0.9], [33.0, 22.0, 1.05], [33.5, 29.5, 0.9]].forEach(([tx, tz, sc]) => {
         addTree(tx, tz, sc);
@@ -1153,21 +1153,20 @@
       thoRoof.rotation.y = Math.PI / 4; thoRoof.scale.set(0.95, 1, 1.05);
       thoRoof.position.set(43.8, 4.95, 28.5); thoRoof.castShadow = true; scene.add(thoRoof);
 
-      // --- 2) SAU NHÀ TÔI (z < 0): TOÀN BỘ SÂN THỂ DỤC RỘNG ---
+      // --- 2) SAU NHÀ TÔI (z < 0): TOÀN BỘ SÂN THỂ DỤC BẰNG CỐT ĐƯỜNG (0,00 m) ---
       const peField = new THREE.Mesh(new THREE.BoxGeometry(36.0, 0.14, 24.0), matFieldGreen);
-      peField.position.set(13.0, -0.15, -12.5); peField.receiveShadow = true; scene.add(peField);
-      // Vạch sân thể dục màu trắng
+      peField.position.set(13.0, -0.07, -12.0); peField.receiveShadow = true; scene.add(peField);
       const fieldBorder = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.02, 0.18), matCeramic);
-      fieldBorder.position.set(13.0, -0.07, -3.5); scene.add(fieldBorder);
+      fieldBorder.position.set(13.0, 0.01, -3.5); scene.add(fieldBorder);
       const fieldBorder2 = fieldBorder.clone(); fieldBorder2.position.z = -21.5; scene.add(fieldBorder2);
       const midLine = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 18.0), matCeramic);
-      midLine.position.set(13.0, -0.07, -12.5); scene.add(midLine);
+      midLine.position.set(13.0, 0.01, -12.5); scene.add(midLine);
       const centerRing = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.8, 28), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-      centerRing.rotation.x = -Math.PI / 2; centerRing.position.set(13.0, -0.06, -12.5); scene.add(centerRing);
+      centerRing.rotation.x = -Math.PI / 2; centerRing.position.set(13.0, 0.02, -12.5); scene.add(centerRing);
 
-      // --- 3) PHÍA SAU ĐƯỜNG PHÂN RANH (z < 17.33, x > 25): TRƯỜNG CẤP 2 CHỮ L + WC HIỆN HỮU ---
-      const schYard = new THREE.Mesh(new THREE.BoxGeometry(27.0, 0.12, 34.0), matSchoolYard);
-      schYard.position.set(38.2, -0.14, 0.3); schYard.receiveShadow = true; scene.add(schYard);
+      // --- 3) PHÍA SAU ĐƯỜNG PHÂN RANH (z < 17.33, x > 25): TRƯỜNG CẤP 2 HẠ NỀN BẰNG CỐT ĐƯỜNG (0,00 m) ---
+      const schYard = new THREE.Mesh(new THREE.BoxGeometry(27.5, 0.14, 34.0), matSchoolYard);
+      schYard.position.set(38.4, -0.07, 0.33); schYard.receiveShadow = true; scene.add(schYard);
 
       // Nhà vệ sinh hiện hữu của trường sát vườn chill (cách mép vườn ~2m)
       const schWC = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.0, 4.6), matSchoolWall);
