@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v18</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v20</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -151,6 +151,26 @@
         Ánh sáng: Ban ngày
       </button>
 
+      <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
+
+      <div class="flex items-center gap-1.5">
+        <label for="color-palette-select" class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">Phối màu:</label>
+        <select id="color-palette-select" aria-label="Chọn nhóm màu sơn và gạch" class="text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-300 bg-emerald-50/70 text-emerald-950 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+          <option value="warm_recommended">1. Trắng kem ấm &amp; Xám bazan (Đề xuất)</option>
+          <option value="modern_cool">2. Trắng sứ &amp; Ghi xám hiện đại</option>
+          <option value="japandi_sand">3. Be cát &amp; Gỗ ấm (Japandi)</option>
+          <option value="luxury_greige">4. Ghi nhạt &amp; Mái xanh than</option>
+          <option value="classic_cream">5. Vàng kem &amp; Ngói đỏ nâu</option>
+          <option value="resort_sage">6. Xanh sage nhạt &amp; Đá sáng</option>
+        </select>
+        <div id="palette-swatches" class="hidden sm:flex items-center gap-1" title="Tường • Nền nhà • Gạch sân • Mái">
+          <span id="sw-wall" class="w-3 h-3 rounded-full border border-slate-400/70 inline-block"></span>
+          <span id="sw-floor" class="w-3 h-3 rounded-full border border-slate-400/70 inline-block"></span>
+          <span id="sw-yard" class="w-3 h-3 rounded-full border border-slate-400/70 inline-block"></span>
+          <span id="sw-roof" class="w-3 h-3 rounded-full border border-slate-400/70 inline-block"></span>
+        </div>
+      </div>
+
       <span class="text-[10px] text-slate-500 hidden md:inline">Kéo trái: Xoay • Cuộn: Phóng to • Nhấp đúp: Zoom tới điểm</span>
     </div>
   </footer>
@@ -215,10 +235,9 @@
     // =========================================================================
     // 2. PROCEDURAL CANVAS TEXTURES (ZERO EXTERNAL IMAGE DEPENDENCIES)
     // =========================================================================
-    function makeTileTexture(baseHex, lineHex, count) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
+    function drawTileCanvas(c, baseHex, lineHex, count) {
       const ctx = c.getContext('2d');
+      ctx.globalAlpha = 1.0;
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 256, 256);
       ctx.strokeStyle = lineHex;
@@ -228,15 +247,26 @@
         ctx.beginPath(); ctx.moveTo(i * step, 0); ctx.lineTo(i * step, 256); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, i * step); ctx.lineTo(256, i * step); ctx.stroke();
       }
+    }
+
+    function makeTileTexture(baseHex, lineHex, count) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      drawTileCanvas(c, baseHex, lineHex, count);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex._drawCount = count;
       return tex;
     }
 
-    function makeWoodTexture(baseHex, grainHex) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
+    function updateTileTexture(tex, baseHex, lineHex) {
+      drawTileCanvas(tex.image, baseHex, lineHex, tex._drawCount || 4);
+      tex.needsUpdate = true;
+    }
+
+    function drawWoodCanvas(c, baseHex, grainHex) {
       const ctx = c.getContext('2d');
+      ctx.globalAlpha = 1.0;
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 256, 256);
       ctx.fillStyle = grainHex;
@@ -247,21 +277,101 @@
       for (let i = 0; i < 40; i++) {
         ctx.fillRect(0, (i * 19) % 256, 256, 3);
       }
+      ctx.globalAlpha = 1.0;
+    }
+
+    function makeWoodTexture(baseHex, grainHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      drawWoodCanvas(c, baseHex, grainHex);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
 
+    function updateWoodTexture(tex, baseHex, grainHex) {
+      drawWoodCanvas(tex.image, baseHex, grainHex);
+      tex.needsUpdate = true;
+    }
+
+    function drawYardPaverCanvas(c, baseHex, lineHex) {
+      const w = c.width, h = c.height;
+      const ctx = c.getContext('2d');
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = lineHex;
+      ctx.fillRect(0, 0, w, h);
+
+      const cols = 4, rows = 4; // 4x4 ô gạch 60x60cm trên diện tích 2,4m x 2,4m
+      const tileW = w / cols, tileH = h / rows;
+      const gap = 5; // đường ron gạch rõ nét
+
+      // Parse baseHex to RGB for subtle natural stone variation per tile
+      const num = parseInt(baseHex.replace('#', ''), 16);
+      const br = (num >> 16) & 255, bg = (num >> 8) & 255, bb = num & 255;
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const seed = (r * 7 + col * 13) % 5;
+          const delta = (seed - 2) * 5; // +-10 độ sáng nhẹ từng viên đá
+          const tx = col * tileW + gap / 2;
+          const ty = r * tileH + gap / 2;
+          const tw = tileW - gap;
+          const th = tileH - gap;
+
+          ctx.fillStyle = 'rgb(' + clamp(br + delta) + ',' + clamp(bg + delta) + ',' + clamp(bb + delta) + ')';
+          ctx.fillRect(tx, ty, tw, th);
+
+          // Viền vát nhẹ bắt sáng cạnh trên & trái từng viên gạch
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.fillRect(tx, ty, tw, 2);
+          ctx.fillRect(tx, ty, 2, th);
+          ctx.fillStyle = 'rgba(0,0,0,0.10)';
+          ctx.fillRect(tx, ty + th - 2, tw, 2);
+          ctx.fillRect(tx + tw - 2, ty, 2, th);
+
+          // Hạt nhám đá tự nhiên chống trơn
+          for (let k = 0; k < 22; k++) {
+            const sx = tx + ((r * 37 + col * 53 + k * 29) % Math.floor(tw - 4)) + 2;
+            const sy = ty + ((r * 61 + col * 19 + k * 43) % Math.floor(th - 4)) + 2;
+            ctx.fillStyle = (k % 2 === 0) ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.09)';
+            ctx.fillRect(sx, sy, 3, 2);
+          }
+        }
+      }
+    }
+
+    function makeYardPaverTexture(baseHex, lineHex) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      drawYardPaverCanvas(c, baseHex, lineHex);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function updateYardPaverTexture(tex, baseHex, lineHex) {
+      drawYardPaverCanvas(tex.image, baseHex, lineHex);
+      tex.needsUpdate = true;
+    }
+
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
     const marbleTex = makeTileTexture('#f5f3ee', '#dedad2', 4);
     marbleTex.repeat.set(5, 11);
+    marbleTex.anisotropy = maxAniso;
     const woodFloorTex = makeWoodTexture('#c89d72', '#a87d52');
     woodFloorTex.repeat.set(3, 5);
+    woodFloorTex.anisotropy = maxAniso;
     const deckWoodTex = makeWoodTexture('#a6754b', '#7b5230');
     deckWoodTex.repeat.set(3, 5);
-    const paverTex = makeTileTexture('#e4dfd6', '#cbc4b8', 4);
-    paverTex.repeat.set(7, 8);
+    deckWoodTex.anisotropy = maxAniso;
+    const paverTex = makeYardPaverTexture('#8c9298', '#4f555c');
+    // ExtrudeGeometry dùng UV theo đơn vị mét (1 unit = 1m) -> repeat 1/2.4 cho đúng khổ gạch 60x60cm (4 viên = 2,4m)!
+    paverTex.repeat.set(1 / 2.4, 1 / 2.4);
+    paverTex.anisotropy = maxAniso;
     const wcTileTex = makeTileTexture('#e7eff3', '#cbd8df', 4);
     wcTileTex.repeat.set(2, 2);
+    wcTileTex.anisotropy = maxAniso;
 
     // Materials
     const matWall = new THREE.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.78 });
@@ -281,7 +391,17 @@
     const matGrassChill = new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.9 });
     const matRoad = new THREE.MeshStandardMaterial({ color: 0x525b66, roughness: 0.9 });
     const matPebble = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.95 });
-    const matBoundary = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.8 });
+    const matBoundary = new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: 0.8 });
+    const matRetainDark = new THREE.MeshStandardMaterial({ color: 0x525860, roughness: 0.82 });
+    const matPaverYard = new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.80 });
+    const matRamp = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.85 });
+    const matMainFloor = new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.35 });
+    const matPorchFloor = new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.55 });
+    const matAltarFloor = new THREE.MeshStandardMaterial({ color: 0xe0cba8, roughness: 0.6 });
+    const matRoofTile = new THREE.MeshStandardMaterial({ color: 0x2a3542, roughness: 0.55, metalness: 0.15 });
+    const matRoofFascia = new THREE.MeshStandardMaterial({ color: 0xf5f2eb, roughness: 0.65 });
+    const matRoofSoffit = new THREE.MeshStandardMaterial({ color: 0x8c5a34, roughness: 0.65 });
+    const matChillRetain = new THREE.MeshStandardMaterial({ color: 0x6f767e, roughness: 0.85 });
 
     // =========================================================================
     // 3. EXACT LAND PARCEL (795.2 m²) & EXTERIOR COORDINATE SYSTEM
@@ -366,8 +486,6 @@
 
     // ELEVATED FRONT COURTYARD (+0.75 m ABOVE STREET) WITH RECESSED INTERNAL DRIVEWAY RAMP (100% INSIDE PLOT — ZERO ROAD ENCROACHMENT!)
     (function buildElevatedCourtyard() {
-      const matRetainDark = new THREE.MeshStandardMaterial({ color: 0x646e78, roughness: 0.82 });
-      const matPaverYard = new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.80 });
 
       // Gate & internal recessed ramp set ~1.9m inside from outer right corner (x = 18.00 .. 22.50, 4.5m wide!)
       // Road edge line 6-7: z_road(x) = 31.93 + (x - 13.26) * 0.25604
@@ -400,10 +518,9 @@
       }
 
       // INTERNAL SLOPED DRIVEWAY RAMP ON THE RIGHT SIDE (100% INSIDE THE GATE: z = gate -> z = 28.60, rising 0.03m -> +0.75m!)
-      const rMat = new THREE.MeshStandardMaterial({ color: 0xd1d7de, roughness: 0.85 });
       const topL = [18.00, YARD_TOP_Y, 28.60], topR = [22.50, YARD_TOP_Y, 28.60];
       const botL = [18.00, 0.03, zGateL],      botR = [22.50, 0.03, zGateR];
-      addQuad(topL, botL, botR, topR, rMat);
+      addQuad(topL, botL, botR, topR, matRamp);
       for (let t = 0.15; t <= 0.85; t += 0.14) {
         const gx1 = 18.05, gz1 = 28.60 + t * (zGateL - 28.60);
         const gx2 = 22.45, gz2 = 28.60 + t * (zGateR - 28.60);
@@ -553,21 +670,21 @@
     houseGroup.add(hBox(0, 0, HW, HL, FLOOR_Y, 0, matGranite, true));
 
     // Main Marble Tile Floor (16.20m main house)
-    houseGroup.add(hBox(0.05, 0.05, 7.90, 16.10, 0.02, FLOOR_Y, new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.35 }), false));
+    houseGroup.add(hBox(0.05, 0.05, 7.90, 16.10, 0.02, FLOOR_Y, matMainFloor, false));
 
     // Warm Wood Floors in Bedrooms & Altar Room (EXACT 16.20m layout)
     const matWoodFl = new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.55 });
     houseGroup.add(hBox(0.10, 0.10, 3.20, 3.50, 0.03, FLOOR_Y, matWoodFl, false));    // P. Ngủ 4 (3.60m)
     houseGroup.add(hBox(4.50, 3.00, 3.40, 4.80, 0.03, FLOOR_Y, matWoodFl, false));    // P. Ngủ 3 Master (4.80m)
     houseGroup.add(hBox(4.50, 10.00, 3.40, 3.40, 0.03, FLOOR_Y, matWoodFl, false));   // P. Ngủ 1 (3.40m)
-    houseGroup.add(hBox(4.50, 13.40, 3.40, 2.75, 0.03, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0xe6d3b3, roughness: 0.6 }), false)); // P. Thờ (2.80m, thẳng mép Sảnh chính!)
+    houseGroup.add(hBox(4.50, 13.40, 3.40, 2.75, 0.03, FLOOR_Y, matAltarFloor, false)); // P. Thờ (2.80m, thẳng mép Sảnh chính!)
 
     // Bathroom Ceramic Floors (3.00m)
     const matWcFl = new THREE.MeshStandardMaterial({ map: wcTileTex, roughness: 0.4 });
     houseGroup.add(hBox(4.50, 0.08, 3.40, 2.92, 0.03, FLOOR_Y, matWcFl, false));
 
     // Front Porch (Sảnh chính: 4.5 × 1.8m, lz = 14.40..16.20) + 5 GRANITE STEPS (lz = 16.20..17.70)
-    houseGroup.add(hBox(0.05, 14.40, 4.45, 1.80, 0.03, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0xe5e0d8, roughness: 0.55 }), false));
+    houseGroup.add(hBox(0.05, 14.40, 4.45, 1.80, 0.03, FLOOR_Y, matPorchFloor, false));
     for (let s = 0; s < 5; s++) {
       const stepTopY = FLOOR_Y - s * 0.15;
       houseGroup.add(hBox(0.45, 16.20 + s * 0.30, 3.80, 0.30, stepTopY - 0.05, 0.05, matGranite, true));
@@ -913,9 +1030,9 @@
     houseGroup.add(houseRoofGroup);
 
     (function buildJapaneseRoof() {
-      const matTile = new THREE.MeshStandardMaterial({ color: 0x2c3642, roughness: 0.55, metalness: 0.15 });
-      const matFascia = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
-      const matSoffit = new THREE.MeshStandardMaterial({ color: 0x8d5b34, roughness: 0.65 });
+      const matTile = matRoofTile;
+      const matFascia = matRoofFascia;
+      const matSoffit = matRoofSoffit;
 
       // Diềm mái đua ra xung quanh (phủ toàn bộ nhà 8x18m + khu rửa 2m -> 9,2m x 21,0m)
       const rW = 9.20, rL = 19.20, rCenterZ = 7.20; // covers lz = -2.40 .. +16.80
@@ -998,7 +1115,7 @@
     // Exact right chill garden ELEVATED to CHILL_Y = +1.00 m (50 cm lower than house +1.50 m!)
     const chillPts = [[20.49, 9.19], [20.99, 9.19], [24.00, 8.37], [24.97, 17.33], [24.65, 18.50], [20.49, 18.50]];
     // Retaining stone base under chill garden (0.00 -> CHILL_Y - 0.06)
-    scene.add(makePolygonMesh(chillPts, CHILL_Y - 0.06, 0.00, new THREE.MeshStandardMaterial({ color: 0x8f98a3, roughness: 0.85 }), true));
+    scene.add(makePolygonMesh(chillPts, CHILL_Y - 0.06, 0.00, matChillRetain, true));
     // Lush grass top cap at +1.00 m
     scene.add(makePolygonMesh(chillPts, 0.06, CHILL_Y - 0.06, matGrassChill, true));
 
@@ -1590,6 +1707,184 @@
         lightBtn.classList.remove('active');
       }
     });
+
+    // =========================================================================
+    // 10B. BẢNG PHỐI MÀU SƠN TƯỜNG, GẠCH NỀN NHÀ, GẠCH SÂN & MÁI NHẬT
+    // =========================================================================
+    const COLOR_PALETTES = {
+      warm_recommended: {
+        wall: '#f4efe6',
+        boundary: '#e6e1d8',
+        plinth: '#434950',
+        retain: '#545b63',
+        chillRetain: '#687078',
+        floorBase: '#f3efe7',
+        floorLine: '#ded7ca',
+        woodBase: '#c69a6c',
+        woodGrain: '#a4774a',
+        altarFloor: '#dfc9a4',
+        porchFloor: '#ddd6ca',
+        wcBase: '#e8ecee',
+        wcLine: '#cdd5da',
+        yardBase: '#8c9298',
+        yardLine: '#4c5259',
+        ramp: '#9aa0a6',
+        roofTile: '#2a3542',
+        roofFascia: '#f4efe6',
+        roofSoffit: '#8c5a34',
+        woodMed: '#9c6644',
+        woodDark: '#6b4423',
+      },
+      modern_cool: {
+        wall: '#f4f6f9',
+        boundary: '#e2e7ee',
+        plinth: '#334155',
+        retain: '#475569',
+        chillRetain: '#64748b',
+        floorBase: '#eaedf1',
+        floorLine: '#cfd6df',
+        woodBase: '#cab8a3',
+        woodGrain: '#a9957e',
+        altarFloor: '#d9cbb8',
+        porchFloor: '#dbe0e6',
+        wcBase: '#e4ebf0',
+        wcLine: '#c5d2dc',
+        yardBase: '#7b848f',
+        yardLine: '#3d4652',
+        ramp: '#8d96a1',
+        roofTile: '#1e293b',
+        roofFascia: '#f8fafc',
+        roofSoffit: '#5c4636',
+        woodMed: '#87644b',
+        woodDark: '#523a29',
+      },
+      japandi_sand: {
+        wall: '#ebe3d5',
+        boundary: '#e2d9ca',
+        plinth: '#575049',
+        retain: '#696159',
+        chillRetain: '#7d746b',
+        floorBase: '#efe8dc',
+        floorLine: '#d8cebe',
+        woodBase: '#cba070',
+        woodGrain: '#aa7e50',
+        altarFloor: '#e3cfa9',
+        porchFloor: '#e0d6c6',
+        wcBase: '#ece8e0',
+        wcLine: '#d4cec2',
+        yardBase: '#b2a796',
+        yardLine: '#6e6353',
+        ramp: '#bfb5a5',
+        roofTile: '#3b3532',
+        roofFascia: '#f2ece1',
+        roofSoffit: '#9e6d43',
+        woodMed: '#a67349',
+        woodDark: '#6e492b',
+      },
+      luxury_greige: {
+        wall: '#e6e8eb',
+        boundary: '#dadde2',
+        plinth: '#2e343b',
+        retain: '#424952',
+        chillRetain: '#59616b',
+        floorBase: '#e9ecee',
+        floorLine: '#cdd4da',
+        woodBase: '#a38266',
+        woodGrain: '#826349',
+        altarFloor: '#d6c3aa',
+        porchFloor: '#d5dae0',
+        wcBase: '#e2e6ea',
+        wcLine: '#c4cbd2',
+        yardBase: '#69717a',
+        yardLine: '#333940',
+        ramp: '#7c848d',
+        roofTile: '#1d2d44',
+        roofFascia: '#f1f3f5',
+        roofSoffit: '#6e4930',
+        woodMed: '#825638',
+        woodDark: '#4f321f',
+      },
+      classic_cream: {
+        wall: '#f5ebd6',
+        boundary: '#ede2cb',
+        plinth: '#5a524a',
+        retain: '#6e655c',
+        chillRetain: '#82786e',
+        floorBase: '#f6f0e2',
+        floorLine: '#dfd5c0',
+        woodBase: '#ad744c',
+        woodGrain: '#8a5633',
+        altarFloor: '#e6cfa8',
+        porchFloor: '#e9dec9',
+        wcBase: '#efeae0',
+        wcLine: '#d8d0c2',
+        yardBase: '#a4998c',
+        yardLine: '#62574c',
+        ramp: '#b4a99c',
+        roofTile: '#7c2d12',
+        roofFascia: '#faf4e6',
+        roofSoffit: '#7a4424',
+        woodMed: '#96542e',
+        woodDark: '#5e3119',
+      },
+      resort_sage: {
+        wall: '#e8ebe4',
+        boundary: '#dde1d8',
+        plinth: '#404944',
+        retain: '#545e58',
+        chillRetain: '#68736c',
+        floorBase: '#f1f0ea',
+        floorLine: '#dad8ce',
+        woodBase: '#c5a57f',
+        woodGrain: '#a68660',
+        altarFloor: '#e0cfa9',
+        porchFloor: '#dfe2db',
+        wcBase: '#e6ebe7',
+        wcLine: '#cad3cc',
+        yardBase: '#9ca39d',
+        yardLine: '#59615b',
+        ramp: '#aab0ab',
+        roofTile: '#26332d',
+        roofFascia: '#f3f5f0',
+        roofSoffit: '#8a5a38',
+        woodMed: '#966542',
+        woodDark: '#634025',
+      },
+    };
+
+    const paletteSelect = document.getElementById('color-palette-select');
+    const swWall = document.getElementById('sw-wall');
+    const swFloor = document.getElementById('sw-floor');
+    const swYard = document.getElementById('sw-yard');
+    const swRoof = document.getElementById('sw-roof');
+
+    function applyColorPalette(key) {
+      const p = COLOR_PALETTES[key] || COLOR_PALETTES.warm_recommended;
+      matWall.color.set(p.wall);
+      matBoundary.color.set(p.boundary);
+      matGranite.color.set(p.plinth);
+      matRetainDark.color.set(p.retain);
+      matChillRetain.color.set(p.chillRetain);
+      matAltarFloor.color.set(p.altarFloor);
+      matPorchFloor.color.set(p.porchFloor);
+      matRamp.color.set(p.ramp);
+      matRoofTile.color.set(p.roofTile);
+      matRoofFascia.color.set(p.roofFascia);
+      matRoofSoffit.color.set(p.roofSoffit);
+      matWoodMed.color.set(p.woodMed);
+      matWoodDark.color.set(p.woodDark);
+      updateTileTexture(marbleTex, p.floorBase, p.floorLine);
+      updateWoodTexture(woodFloorTex, p.woodBase, p.woodGrain);
+      updateYardPaverTexture(paverTex, p.yardBase, p.yardLine);
+      updateTileTexture(wcTileTex, p.wcBase, p.wcLine);
+      if (swWall) swWall.style.background = p.wall;
+      if (swFloor) swFloor.style.background = p.floorBase;
+      if (swYard) swYard.style.background = p.yardBase;
+      if (swRoof) swRoof.style.background = p.roofTile;
+    }
+
+    paletteSelect.addEventListener('change', () => applyColorPalette(paletteSelect.value));
+    applyColorPalette('warm_recommended');
 
     const infoPanel = document.getElementById('info-panel');
     document.getElementById('toggle-info-btn').addEventListener('click', () => infoPanel.classList.toggle('hidden'));
