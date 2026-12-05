@@ -135,7 +135,7 @@
         Mái Nhật: Ẩn
       </button>
 
-      <button id="toggle-labels-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">
+      <button id="toggle-labels-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Nhãn phòng
       </button>
 
@@ -144,7 +144,7 @@
       </button>
 
       <button id="toggle-garden-feature-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
-        Góc vườn: Hồ Koi
+        Góc vườn: Cồn cây
       </button>
 
       <button id="toggle-lighting-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
@@ -1053,7 +1053,8 @@
       const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.9 }));
       r.position.set(rx, 0.22, rz); moundGroup.add(r);
     });
-    moundGroup.visible = false;
+    koiGroup.visible = false;
+    moundGroup.visible = true;
     chillItems.add(moundGroup);
 
     // Bamboo Privacy Screen along right wall 4-5
@@ -1215,7 +1216,8 @@
       const isHouse = d.pos.x >= HX && d.pos.x <= HX + HW && d.pos.z >= HZ && d.pos.z <= HZ + HL;
       return { el, pos: d.pos, baseX: d.pos.x, isHouse };
     });
-    let showLabels = true;
+    let showLabels = false;
+    labelsLayer.style.display = 'none';
 
     // =========================================================================
     // 9. SMOOTH CUSTOM ORBIT + FIRST-PERSON WALK CONTROLS
