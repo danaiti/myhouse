@@ -97,8 +97,8 @@
       <li class="flex justify-between"><span>Sảnh chính + Hành lang</span><span>8,1 + 11,6 m²</span></li>
       <li class="border-t border-slate-200 pt-1 mt-1 flex justify-between font-bold text-emerald-950"><span>Tổng sàn nhà</span><span>8×18m = 144 m²</span></li>
       <li class="flex justify-between text-emerald-800"><span>Vườn chill hông phải</span><span>~4,1×9,8m (~40m²)</span></li>
-      <li class="flex justify-between text-cyan-800 font-semibold"><span>Khu rửa phía sau (cách tường 0,5m)</span><span>8,0×1,5m • 12,0m²</span></li>
-      <li class="flex justify-between text-slate-600"><span>Sân chính (thẳng mép trái)</span><span>~148 m²</span></li>
+      <li class="flex justify-between text-cyan-800 font-semibold"><span>Khu rửa phía sau (cách tường 0,5m)</span><span>8,0×2,0m • 16,0m²</span></li>
+      <li class="flex justify-between text-slate-600"><span>Sân chính (thẳng mép trái)</span><span>~155 m²</span></li>
       <li class="border-t border-slate-200 pt-1 mt-1 flex justify-between text-red-700 font-semibold"><span>Cốt nền nhà (so với đường)</span><span>+1,50 m (5 bậc)</span></li>
       <li class="flex justify-between text-emerald-700 font-semibold"><span>Cốt vườn chill hông phải</span><span>+1,00 m (-50 cm)</span></li>
       <li class="flex justify-between text-blue-800 font-semibold"><span>Cốt sân chính (cao hơn đường)</span><span>+0,75 m (có dốc cổng)</span></li>
@@ -129,6 +129,10 @@
 
       <button id="toggle-option-btn" class="btn-pill text-[11px] font-bold px-3 py-1 rounded-lg border border-amber-400 bg-amber-50 text-amber-900">
         PA 1: Khách trái
+      </button>
+
+      <button id="toggle-roof-btn" class="btn-pill text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
+        Mái Nhật: Ẩn
       </button>
 
       <button id="toggle-labels-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">
@@ -302,7 +306,7 @@
 
     // House exact origin on parcel: x in [12.49, 20.49], z in [1.00, 19.00]
     const HX = 12.49;
-    const HZ = 2.00; // Dồn nhà lên trước 1m -> phía sau dư 2,0m (0,5m cách tường + 1,5m khu rửa)
+    const HZ = 2.50; // Dồn nhà lên trước -> phía sau dư 2,5m (0,5m cách tường + 2,0m khu rửa)
     const HW = 8.00;
     const HL = 18.00;
     const FLOOR_Y = 1.50; // Nền nhà cao +1,50m so với mặt đường (0,00m)
@@ -371,7 +375,7 @@
       const zGateR = 34.30; // at x = 22.50
 
       // 1) Upper main flat courtyard (+0.75m: z = 19.00 .. 28.60)
-      const upperYard = [[HX, 20.00], [24.55, 20.00], [24.38, 28.60], [HX, 28.60]];
+      const upperYard = [[HX, 20.50], [24.55, 20.50], [24.38, 28.60], [HX, 28.60]];
       // 2) Lower-left wide elevated wing (+0.75m: x = HX .. 18.00, leaving 0.42m slot for sliding gate)
       const leftWing  = [[HX, 28.60], [18.00, 28.60], [18.00, zGateL - 0.42], [13.26, 31.51], [HX, 31.28]];
       // 3) Right corner wall buffer (~1.93m wide: x = 22.50 .. 24.43)
@@ -412,7 +416,7 @@
       }
 
       // Gentle grass taluy along left edge of house (transitioning from +1.10m down to 0.00m left garden)
-      addQuad([HX - 2.0, 0, 0.5], [HX - 2.0, 0, 20.0], [HX, 1.05, 20.0], [HX, 1.05, 0.5],
+      addQuad([HX - 2.0, 0, 0.5], [HX - 2.0, 0, 20.5], [HX, 1.05, 20.5], [HX, 1.05, 0.5],
         new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.92 }));
     })();
 
@@ -518,7 +522,7 @@
     })();
 
     // Low green hedge along left edge of front courtyard (following slope!)
-    for (let hz = 20.5; hz <= 31.2; hz += 1.3) {
+    for (let hz = 21.0; hz <= 31.2; hz += 1.3) {
       const hb = new THREE.Mesh(
         new THREE.BoxGeometry(0.45, 0.50, 1.25),
         new THREE.MeshStandardMaterial({ color: 0x3a7d44, roughness: 0.9 })
@@ -572,22 +576,18 @@
     // Side cheek walls flanking the 5 steps
     houseGroup.add(hBox(0.25, 18.00, 0.20, 1.52, FLOOR_Y - 0.05, 0.05, matBoundary, true));
     houseGroup.add(hBox(4.25, 18.00, 0.20, 1.52, FLOOR_Y - 0.05, 0.05, matBoundary, true));
-    // KHU RỬA / SÂN ƯỚT PHÍA SAU NHÀ (1,50m × 8,00m = 12 m², cách tường rào sau đúng 0,50m!)
-    // Nền nâng cốt +1,35m (thấp hơn nền nhà 15cm chống nước tràn), lát gạch chống trơn, có bồn rửa đôi & máy giặt
-    houseGroup.add(hBox(0, -1.50, HW, 1.50, FLOOR_Y - 0.15, 0, matGranite, true)); // Khối đế nâng khu rửa
-    houseGroup.add(hBox(0.05, -1.45, HW - 0.10, 1.45, 0.03, FLOOR_Y - 0.15, matWcFl, false)); // Sàn gạch chống trơn
-    // Tường lửng bao quanh khu rửa (cao 1,05m để thoáng gió & tránh bắn nước ra khoảng lùi 0,5m)
-    houseGroup.add(hBox(0, -1.50, HW, 0.14, 1.05, FLOOR_Y - 0.15, matWall, true));
-    houseGroup.add(hBox(0, -1.50, 0.14, 1.50, 1.05, FLOOR_Y - 0.15, matWall, true));
-    houseGroup.add(hBox(HW - 0.14, -1.50, 0.14, 1.50, 1.05, FLOOR_Y - 0.15, matWall, true));
-    // Bàn đá + chậu rửa đôi lớn phía sau (khu bếp/rửa: lx = 0.40 .. 2.80, lz = -1.32 .. -0.68)
-    houseGroup.add(hBox(0.40, -1.32, 2.40, 0.62, 0.80, FLOOR_Y - 0.15, matBoundary, true));
-    houseGroup.add(hBox(0.38, -1.34, 2.44, 0.66, 0.05, FLOOR_Y + 0.65, matStoneDark, true)); // Mặt đá đen
-    houseGroup.add(hBox(0.75, -1.20, 0.85, 0.42, 0.04, FLOOR_Y + 0.69, matCeramic, false)); // Chậu rửa 1
-    houseGroup.add(hBox(1.75, -1.20, 0.70, 0.42, 0.04, FLOOR_Y + 0.69, matCeramic, false)); // Chậu rửa 2
-    // Máy giặt + kệ đồ phía bên phải khu rửa (lx = 5.40 .. 6.90)
-    houseGroup.add(hBox(5.40, -1.30, 0.65, 0.62, 0.85, FLOOR_Y - 0.15, matCeramic, true)); // Máy giặt
-    houseGroup.add(hBox(6.20, -1.30, 1.25, 0.50, 0.82, FLOOR_Y - 0.15, matWoodMed, true)); // Kệ đồ giặt/rửa
+    // KHU RỬA / SÂN ƯỚT PHÍA SAU NHÀ (2,00m × 8,00m = 16 m², cách tường rào sau đúng 0,50m!)
+    // Nền nâng cốt +1,35m (thấp hơn nền nhà 15cm chống nước tràn), lát gạch chống trơn, tường xây kín cao đủ + cửa sổ thoáng
+    houseGroup.add(hBox(0, -2.00, HW, 2.00, FLOOR_Y - 0.15, 0, matGranite, true)); // Khối đế nâng khu rửa
+    houseGroup.add(hBox(0.05, -1.95, HW - 0.10, 1.95, 0.03, FLOOR_Y - 0.15, matWcFl, false)); // Sàn gạch chống trơn
+    // Bàn đá + chậu rửa đôi lớn phía sau (lx = 0.35 .. 3.00, lz = -1.80 .. -1.12)
+    houseGroup.add(hBox(0.35, -1.80, 2.65, 0.66, 0.80, FLOOR_Y - 0.15, matBoundary, true));
+    houseGroup.add(hBox(0.33, -1.82, 2.69, 0.70, 0.05, FLOOR_Y + 0.65, matStoneDark, true)); // Mặt đá đen
+    houseGroup.add(hBox(0.70, -1.68, 0.90, 0.44, 0.04, FLOOR_Y + 0.69, matCeramic, false)); // Chậu rửa 1
+    houseGroup.add(hBox(1.80, -1.68, 0.80, 0.44, 0.04, FLOOR_Y + 0.69, matCeramic, false)); // Chậu rửa 2
+    // Máy giặt + kệ đồ phía bên phải khu rửa (lx = 5.30 .. 7.50)
+    houseGroup.add(hBox(5.30, -1.78, 0.68, 0.65, 0.85, FLOOR_Y - 0.15, matCeramic, true)); // Máy giặt
+    houseGroup.add(hBox(6.15, -1.78, 1.45, 0.55, 0.85, FLOOR_Y - 0.15, matWoodMed, true)); // Kệ đồ giặt/rửa
 
     // Front Right Planter (Hiên/Bồn hoa: 3.5 × 1.1m)
     houseGroup.add(hBox(4.55, 16.95, 3.40, 1.00, 0.35, FLOOR_Y, new THREE.MeshStandardMaterial({ color: 0x4d7c4f, roughness: 0.9 }), true));
@@ -660,6 +660,17 @@
     }
 
     // --- OUTER WALLS (Exact 8.00 × 18.00 m) ---
+    // TƯỜNG BAO KHU RỬA PHÍA SAU (z = -2.00 .. 0.00, tường cao đủ + cửa sổ thoáng!)
+    addWallSegment(0, -2.00, 1.20, -2.00, 0.18);
+    addWindowSegment(1.20, -2.00, 3.10, -2.00, 1.05, 2.05); // Cửa sổ thoáng khu bồn rửa
+    addWallSegment(3.10, -2.00, 5.20, -2.00, 0.18);
+    addWindowSegment(5.20, -2.00, 7.00, -2.00, 1.05, 2.05); // Cửa sổ thoáng khu giặt phơi
+    addWallSegment(7.00, -2.00, 8.00, -2.00, 0.18);
+    addWallSegment(0, -2.00, 0, -1.40, 0.18);
+    addWindowSegment(0, -1.40, 0, -0.45, 1.05, 2.05);       // Cửa sổ bên trái khu rửa
+    addWallSegment(0, -0.45, 0, 0, 0.18);
+    addWallSegment(8.00, -2.00, 8.00, 0, 0.18);             // Tường phải khu rửa kín (sát ranh 0,5m)
+
     // Top Rear Wall (z = 0, x = 0..8.00) với CỬA HẬU mở từ cuối hành lang (x=3.45..4.35) ra khu rửa phía sau!
     addWallSegment(0, 0, 3.45, 0, 0.20);
     addDoorLeaf(3.45, 0, 0.88, Math.PI * 0.28, true); // Cửa ra khu rửa phía sau
@@ -865,10 +876,93 @@
     houseGroup.add(hBox(1.85, 12.60, 1.05, 1.15, 0.38, FLOOR_Y, matWoodLight));
 
     // =========================================================================
+    // 6B. MÁI NHẬT (JAPANESE HIPPED ROOF) — NẰM TRONG houseGroup (LẬT ĐỒNG BỘ PA1/PA2!)
+    // =========================================================================
+    const houseRoofGroup = new THREE.Group();
+    houseRoofGroup.position.y = FLOOR_Y + currentWallH;
+    houseRoofGroup.visible = false; // Mặc định Ẩn để xem nội thất, bấm nút để bật Mái Nhật!
+    houseGroup.add(houseRoofGroup);
+
+    (function buildJapaneseRoof() {
+      const matTile = new THREE.MeshStandardMaterial({ color: 0x2c3642, roughness: 0.55, metalness: 0.15 });
+      const matFascia = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const matSoffit = new THREE.MeshStandardMaterial({ color: 0x8d5b34, roughness: 0.65 });
+
+      // Diềm mái đua ra xung quanh (phủ toàn bộ nhà 8x18m + khu rửa 2m -> 9,2m x 21,0m)
+      const rW = 9.20, rL = 21.00, rCenterZ = 8.00; // covers lz = -2.50 .. +18.50
+      const eave = new THREE.Mesh(new THREE.BoxGeometry(rW, 0.22, rL), matFascia);
+      eave.position.set(0, 0.11, rCenterZ); eave.castShadow = true; eave.receiveShadow = true;
+      houseRoofGroup.add(eave);
+
+      // Tạo khối mái Nhật 4 dốc chuẩn (Hipped Roof custom BufferGeometry!)
+      function makeHippedRoof(w, l, h, ridgeL, cx, cy, cz, mat) {
+        const hw = w / 2, hl = l / 2, hr = ridgeL / 2;
+        const pFL = [cx - hw, cy, cz + hl], pFR = [cx + hw, cy, cz + hl];
+        const pBL = [cx - hw, cy, cz - hl], pBR = [cx + hw, cy, cz - hl];
+        const rF  = [cx, cy + h, cz + hr],  rB  = [cx, cy + h, cz - hr];
+        const tris = [
+          ...pFL, ...pFR, ...rF,                 // Front triangular hip
+          ...pBR, ...pBL, ...rB,                 // Back triangular hip
+          ...pFR, ...pBR, ...rB,  ...pFR, ...rB, ...rF, // Right slope
+          ...pBL, ...pFL, ...rF,  ...pBL, ...rF, ...rB  // Left slope
+        ];
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tris), 3));
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat);
+        m.castShadow = true; m.receiveShadow = true;
+        return m;
+      }
+
+      // Mái chính phủ toàn bộ nhà + khu rửa (cao 2,55m, nóc dài 11,8m)
+      houseRoofGroup.add(makeHippedRoof(rW + 0.15, rL + 0.15, 2.55, 11.8, 0, 0.22, rCenterZ, matTile));
+      // Mái phụ sảnh chính (giật cấp mái Nhật cực đẹp trên Sảnh chính: lx=0..4.5 -> x=-1.75, z=16.2..18.7)
+      const porchEave = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.18, 3.2), matFascia);
+      porchEave.position.set(-1.75, 0.05, 17.5); porchEave.castShadow = true; houseRoofGroup.add(porchEave);
+      houseRoofGroup.add(makeHippedRoof(5.3, 3.3, 1.25, 1.4, -1.75, 0.14, 17.5, matTile));
+      // Ốp gỗ trần hiên Sảnh chính
+      const soffit = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.04, 2.0), matSoffit);
+      soffit.position.set(-1.75, -0.02, 17.2); houseRoofGroup.add(soffit);
+    })();
+
+    // =========================================================================
+    // 6C. MÁI CHE Ô TÔ (CARPORT) Ở BÊN PHẢI SÂN CHÍNH (BẬT/TẮT CÙNG MÁI NHẬT!)
+    // =========================================================================
+    const carportGroup = new THREE.Group();
+    carportGroup.visible = false;
+    scene.add(carportGroup);
+
+    (function buildCarport() {
+      const matSteel = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.4, metalness: 0.55 });
+      const matPolyRoof = new THREE.MeshStandardMaterial({ color: 0x64748b, transparent: true, opacity: 0.62, roughness: 0.2, metalness: 0.15 });
+      // Phủ gọn trên vùng đậu ô tô bên phải sân chính: x = 18.2 .. 24.1 (5,9m rộng), z = 21.6 .. 27.6 (6,0m dài)
+      const cx0 = 18.4, cx1 = 24.0, cz0 = 21.8, cz1 = 27.4, cpH = 2.85;
+      // 4 cột thép hộp
+      [[cx0, cz0], [cx1, cz0], [cx0, cz1], [cx1, cz1]].forEach(([px, pz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, cpH, 0.14), matSteel);
+        col.position.set(px, YARD_TOP_Y + cpH / 2, pz); col.castShadow = true; carportGroup.add(col);
+      });
+      // Khung viền & xà gồ mái che ô tô
+      const frameF = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 + 0.3, 0.14, 0.14), matSteel);
+      frameF.position.set((cx0 + cx1) / 2, YARD_TOP_Y + cpH, cz1); carportGroup.add(frameF);
+      const frameB = frameF.clone(); frameB.position.z = cz0; carportGroup.add(frameB);
+      for (let rx = cx0; rx <= cx1 + 0.05; rx += 0.93) {
+        const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.10, cz1 - cz0 + 0.4), matSteel);
+        purlin.position.set(rx, YARD_TOP_Y + cpH + 0.04, (cz0 + cz1) / 2);
+        purlin.castShadow = true; carportGroup.add(purlin);
+      }
+      // Tấm lợp kính / polycarbonate màu khói nhẹ che nắng mưa
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 + 0.5, 0.04, cz1 - cz0 + 0.6), matPolyRoof);
+      canopy.position.set((cx0 + cx1) / 2, YARD_TOP_Y + cpH + 0.11, (cz0 + cz1) / 2);
+      canopy.castShadow = true; canopy.receiveShadow = true;
+      carportGroup.add(canopy);
+    })();
+
+    // =========================================================================
     // 7. RIGHT CHILL GARDEN (~4.1 × 9.8 m) + LEFT GARDEN TREES + CAR
     // =========================================================================
     // Exact right chill garden ELEVATED to CHILL_Y = +1.00 m (50 cm lower than house +1.50 m!)
-    const chillPts = [[20.49, 9.19], [20.99, 9.19], [24.00, 8.37], [24.97, 17.33], [24.65, 20.00], [20.49, 20.00]];
+    const chillPts = [[20.49, 9.19], [20.99, 9.19], [24.00, 8.37], [24.97, 17.33], [24.65, 20.50], [20.49, 20.50]];
     // Retaining stone base under chill garden (0.00 -> CHILL_Y - 0.06)
     scene.add(makePolygonMesh(chillPts, CHILL_Y - 0.06, 0.00, new THREE.MeshStandardMaterial({ color: 0x8f98a3, roughness: 0.85 }), true));
     // Lush grass top cap at +1.00 m
@@ -887,7 +981,7 @@
 
     // 2 stone transition steps from front courtyard (+0.75 m) up to chill garden (+1.00 m)
     const cgStep1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.13, 0.35), matGranite);
-    cgStep1.position.set(22.4, YARD_TOP_Y + 0.06, 20.18); cgStep1.castShadow = true; cgStep1.receiveShadow = true; scene.add(cgStep1);
+    cgStep1.position.set(22.4, YARD_TOP_Y + 0.06, 20.68); cgStep1.castShadow = true; cgStep1.receiveShadow = true; scene.add(cgStep1);
 
     // Group all chill garden items at y = CHILL_Y (+1.00 m)
     const chillItems = new THREE.Group();
@@ -895,8 +989,8 @@
     scene.add(chillItems);
 
     // White pebble drainage strip (0.55m wide along right house wall)
-    const pebbleStrip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 10.80), matPebble);
-    pebbleStrip.position.set(20.77, 0.025, 14.60);
+    const pebbleStrip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 11.30), matPebble);
+    pebbleStrip.position.set(20.77, 0.025, 14.85);
     pebbleStrip.receiveShadow = true;
     chillItems.add(pebbleStrip);
 
@@ -1098,7 +1192,7 @@
     // 8. 3D FLOATING ROOM LABELS (EXACT ROOM CENTERS & DIMENSIONS)
     // =========================================================================
     const labelData = [
-      { title: 'KHU RỬA PHÍA SAU', sub: '8,0×1,5m (cách tường 0,5m)', pos: new THREE.Vector3(HX + 4.00, 2.8, 1.25), cls: 'master' },
+      { title: 'KHU RỬA PHÍA SAU', sub: '8,0×2,0m (16m²) • Cách tường 0,5m', pos: new THREE.Vector3(HX + 4.00, 2.8, 1.50), cls: 'master' },
       { title: 'P. NGỦ 4', sub: '3,3×3,8m (12,5m²)', pos: new THREE.Vector3(HX + 1.65, 2.8, HZ + 1.9) },
       { title: 'WC CHUNG', sub: '1,75×3,0m (từ hành lang)', pos: new THREE.Vector3(HX + 5.38, 2.8, HZ + 1.50) },
       { title: 'WC MASTER', sub: '1,75×3,0m (từ P. Ngủ 3)', pos: new THREE.Vector3(HX + 7.12, 2.8, HZ + 1.50), cls: 'master' },
@@ -1282,6 +1376,7 @@
         s.mesh.scale.y = currentWallH;
         s.mesh.position.y = s.yOff + currentWallH / 2;
       });
+      houseRoofGroup.position.y = FLOOR_Y + currentWallH;
     });
 
     const optionBtn = document.getElementById('toggle-option-btn');
@@ -1306,6 +1401,26 @@
       presets.master.theta = isOption2 ? -0.82 : 0.82;
       presets.wc.tx = isOption2 ? (HX + 3.6) : (HX + 4.4);
       presets.wc.theta = isOption2 ? 0.45 : -0.45;
+    });
+
+    const roofBtn = document.getElementById('toggle-roof-btn');
+    let showRoof = false;
+    roofBtn.addEventListener('click', () => {
+      showRoof = !showRoof;
+      houseRoofGroup.visible = showRoof;
+      carportGroup.visible = showRoof;
+      roofBtn.textContent = showRoof ? 'Mái Nhật: Đang bật' : 'Mái Nhật: Ẩn';
+      roofBtn.classList.toggle('active', showRoof);
+      if (showRoof && currentWallH < 3.0) {
+        currentWallH = 3.1;
+        wallSlider.value = '3.1';
+        wallVal.textContent = '3,1m';
+        wallSegments.forEach((s) => {
+          s.mesh.scale.y = currentWallH;
+          s.mesh.position.y = s.yOff + currentWallH / 2;
+        });
+        houseRoofGroup.position.y = FLOOR_Y + currentWallH;
+      }
     });
 
     const labelsBtn = document.getElementById('toggle-labels-btn');
