@@ -50,13 +50,13 @@
 </head>
 <body>
   <div id="canvas-container"></div>
-  <div id="labels-layer"></div>
+  <div id="labels-layer" style="display: none;"></div>
 
   <!-- Top Compact Header & Camera Presets -->
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v10</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -1211,6 +1211,8 @@
     const labelEls = labelData.map((d) => {
       const el = document.createElement('div');
       el.className = 'room-label' + (d.cls ? ' ' + d.cls : '');
+      el.style.display = 'none';
+      el.style.opacity = '0';
       el.innerHTML = d.sub ? (d.title + '<span class="sub">' + d.sub + '</span>') : d.title;
       labelsLayer.appendChild(el);
       const isHouse = d.pos.x >= HX && d.pos.x <= HX + HW && d.pos.z >= HZ && d.pos.z <= HZ + HL;
@@ -1426,6 +1428,10 @@
       showLabels = !showLabels;
       labelsBtn.classList.toggle('active', showLabels);
       labelsLayer.style.display = showLabels ? 'block' : 'none';
+      labelEls.forEach((item) => {
+        item.el.style.display = showLabels ? 'block' : 'none';
+        if (!showLabels) item.el.style.opacity = '0';
+      });
     });
 
     const gateBtn = document.getElementById('toggle-gate-btn');
