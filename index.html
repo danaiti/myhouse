@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v20</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v28</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -532,9 +532,14 @@
         scene.add(bar);
       }
 
-      // Gentle grass taluy along left edge of house (transitioning from +1.10m down to 0.00m left garden)
-      addQuad([HX - 2.0, 0, 0.5], [HX - 2.0, 0, 18.5], [HX, 1.05, 18.5], [HX, 1.05, 0.5],
-        new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.92 }));
+      // Narrow concrete drainage strip inside the 80cm gap between new house (x=12.49) and old house (x=11.69)
+      const gapDrain = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.08, 18.0),
+        new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.90 })
+      );
+      gapDrain.position.set(HX - 0.40, 0.04, 9.50);
+      gapDrain.receiveShadow = true;
+      scene.add(gapDrain);
     })();
 
     // Low perimeter boundary walls around parcel (low 0.9m height so view is unobstructed)
@@ -554,12 +559,19 @@
     addFenceSeg(parcelVerts[2], parcelVerts[3], 1.5); // 3-4
     addFenceSeg(parcelVerts[3], parcelVerts[4], 2.4); // 4-5 (tường rào + kè vườn chill +1,0m)
     addFenceSeg(parcelVerts[4], parcelVerts[5], 2.1); // 5-6 (tường rào + kè sân chính +0,75m)
-    addFenceSeg(parcelVerts[8], parcelVerts[9], 0.8); // 9-10
-    addFenceSeg(parcelVerts[9], parcelVerts[10], 0.8);
-    addFenceSeg(parcelVerts[10], parcelVerts[13], 0.8);
-    addFenceSeg(parcelVerts[13], parcelVerts[0], 0.8);
-    // Left garden low fence along 9-8-7
-    addFenceSeg(parcelVerts[8], parcelVerts[6], 0.90);
+    // Bờ tường bao quanh khu nhà cũ (cao 1,65m) + tường ngăn với sân nhà mới + cổng vào từ đường chính
+    const matOldWallFence = new THREE.MeshStandardMaterial({ color: 0xdfd8ca, roughness: 0.88 });
+    addFenceSeg(parcelVerts[8], parcelVerts[9], 1.65, 0.18, matOldWallFence);   // 9-10
+    addFenceSeg(parcelVerts[9], parcelVerts[10], 1.65, 0.18, matOldWallFence);  // 10-11
+    addFenceSeg(parcelVerts[10], parcelVerts[13], 1.65, 0.18, matOldWallFence); // 11-14
+    addFenceSeg(parcelVerts[13], parcelVerts[0], 1.65, 0.18, matOldWallFence);  // 14-1
+    // Tường rào ngăn giữa sân nhà cũ & sân nhà mới (dọc x = 12.35)
+    addFenceSeg([12.35, 18.50], [12.35, 31.65], 1.65, 0.16, matOldWallFence);
+    // Tường mặt tiền khu nhà cũ dọc đường chính (V9 -> cổng nhà cũ -> mép sân nhà mới)
+    const oldGateL = [6.68, 30.84];   // Đỉnh 8 (mép trái cổng nhà cũ)
+    const oldGateR = [10.05, 31.36];  // Mép phải cổng nhà cũ (rộng ~3,4m thẳng vào sân nhà cũ!)
+    addFenceSeg(parcelVerts[8], oldGateL, 1.65, 0.20, matOldWallFence);
+    addFenceSeg(oldGateR, [12.49, 31.73], 1.65, 0.20, matOldWallFence);
 
     // ARCHITECTURAL FRONT BOUNDARY WALL (x = 12.49 .. 19.30, solid base + upper horizontal slat panels!)
     (function buildFrontWallAndSlidingGate() {
@@ -1235,18 +1247,403 @@
       bLeaf.position.set(bx, 2.2, bz); bLeaf.castShadow = true; chillItems.add(bLeaf);
     }
 
-    // Trees in Left Open Garden (~450 m²)
+    // Helper: garden tree
     function addTree(x, z, scale = 1.0) {
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * scale, 0.18 * scale, 1.8 * scale, 8), matWoodDark);
       tr.position.set(x, 0.9 * scale, z); tr.castShadow = true; scene.add(tr);
       const cp = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15 * scale, 1), new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.9 }));
       cp.position.set(x, 2.25 * scale, z); cp.castShadow = true; scene.add(cp);
     }
-    addTree(1.8, 3.0, 1.05);
-    addTree(1.4, 8.2, 1.15);
-    addTree(1.0, 14.5, 1.0);
-    addTree(0.8, 21.5, 1.2);
-    addTree(5.2, 26.8, 0.95);
+
+    // =========================================================================
+    // 7A. KHU NHÀ CŨ (PHẦN ĐẤT BÊN TRÁI): NHÀ CŨ + SÂN (PHẢI) + VƯỜN DÀN DÂY LEO (TRÁI) + CỔNG
+    // =========================================================================
+    (function buildOldHouseArea() {
+      const oldGroup = new THREE.Group();
+      scene.add(oldGroup);
+
+      // 1) KHỐI NHÀ CŨ CHỮ L LÕM PHÍA BÊN PHẢI:
+      //    - Cách nhà mới (x=12.49) đúng 0,80m -> mép phải xR = 11.69
+      //    - Cách bờ sau sân thể dục (z=0) đúng 8,00m -> zBack = 8.00
+      //    - Gian nhà bên trái: rộng 7,00m (x = 0.69 .. 7.69), sâu 9,00m (z = 8.00 .. 17.00)
+      //    - Gian nhà bên phải: rộng 4,00m (x = 7.69 .. 11.69), lõm vào 1,40m -> sâu 7,60m (z = 8.00 .. 15.60)
+      const xL = 0.69, xMid = 7.69, xR = 11.69;
+      const wL = xMid - xL;  // 7.00 m
+      const wR = xR - xMid;  // 4.00 m
+      const zBack = 8.00, zFrontL = 17.00, zFrontR = 15.60; // lõm vào đúng 1,40 m!
+      const dL = zFrontL - zBack; // 9.00 m
+      const dR = zFrontR - zBack; // 7.60 m
+      const oPlinthH = 0.42;
+      const oWallH = 3.25;
+
+      const matOldPlinth = new THREE.MeshStandardMaterial({ color: 0x7b8085, roughness: 0.88 });
+      const matOldWall   = new THREE.MeshStandardMaterial({ color: 0xebe3d0, roughness: 0.86 });
+      const matOldRoof   = new THREE.MeshStandardMaterial({ color: 0x9b482c, roughness: 0.72 });
+      const matOldWood   = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.65 });
+      const matOldGate   = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.50, metalness: 0.45 });
+
+      // Nền móng nhà cũ (+0,42m) cho cả 2 gian trái (7×9m) và gian phải lõm (4×7,6m)
+      const plinthL = new THREE.Mesh(new THREE.BoxGeometry(wL, oPlinthH, dL), matOldPlinth);
+      plinthL.position.set((xL + xMid) / 2, oPlinthH / 2, (zBack + zFrontL) / 2);
+      plinthL.castShadow = true; plinthL.receiveShadow = true; oldGroup.add(plinthL);
+
+      const plinthR = new THREE.Mesh(new THREE.BoxGeometry(wR, oPlinthH, dR), matOldPlinth);
+      plinthR.position.set((xMid + xR) / 2, oPlinthH / 2, (zBack + zFrontR) / 2);
+      plinthR.castShadow = true; plinthR.receiveShadow = true; oldGroup.add(plinthR);
+
+      // Thân gian nhà bên trái: hiên thụt nép góc TRÁI nhất (rộng 3,0m × lõm vào 1,0m), phần còn lại (4,0m) phẳng ra sát mép trước!
+      const porchW = 3.00, porchD = 1.00;
+      const bodyBackL = new THREE.Mesh(new THREE.BoxGeometry(wL, oWallH, dL - porchD), matOldWall);
+      bodyBackL.position.set((xL + xMid) / 2, oPlinthH + oWallH / 2, zBack + (dL - porchD) / 2);
+      bodyBackL.castShadow = true; bodyBackL.receiveShadow = true; oldGroup.add(bodyBackL);
+
+      const remW = wL - porchW; // 5.50 m
+      const bodyFrontRem = new THREE.Mesh(new THREE.BoxGeometry(remW, oWallH, porchD), matOldWall);
+      bodyFrontRem.position.set(xL + porchW + remW / 2, oPlinthH + oWallH / 2, zFrontL - porchD / 2);
+      bodyFrontRem.castShadow = true; bodyFrontRem.receiveShadow = true; oldGroup.add(bodyFrontRem);
+
+      // Thân gian nhà bên phải lõm vào 1,4m (4×7,6m, mặt tiền tại z = 15.60)
+      const bodyR = new THREE.Mesh(new THREE.BoxGeometry(wR, oWallH, dR), matOldWall);
+      bodyR.position.set((xMid + xR) / 2, oPlinthH + oWallH / 2, zBack + dR / 2);
+      bodyR.castShadow = true; bodyR.receiveShadow = true; oldGroup.add(bodyR);
+
+      // Cột góc hiên thụt bên trái + 2 bậc bước lên hiên cửa chính
+      const porchCol = new THREE.Mesh(new THREE.BoxGeometry(0.20, oWallH, 0.20), matOldWall);
+      porchCol.position.set(xL + 0.12, oPlinthH + oWallH / 2, zFrontL - 0.12);
+      porchCol.castShadow = true; oldGroup.add(porchCol);
+
+      const oStep1 = new THREE.Mesh(new THREE.BoxGeometry(porchW, 0.18, 0.34), matOldPlinth);
+      oStep1.position.set(xL + porchW / 2, 0.27, zFrontL + 0.17); oldGroup.add(oStep1);
+      const oStep2 = new THREE.Mesh(new THREE.BoxGeometry(porchW, 0.16, 0.34), matOldPlinth);
+      oStep2.position.set(xL + porchW / 2, 0.12, zFrontL + 0.49); oldGroup.add(oStep2);
+
+      // 1 cửa chính 2 cánh rộng 1,70m đi vào ngay trong phần hiên lõm 3,0m góc trái + 1 cửa sổ nằm chính giữa phần tường 4,0m còn lại
+      const oDoor = new THREE.Mesh(new THREE.BoxGeometry(1.70, 2.25, 0.08), matOldWood);
+      oDoor.position.set(xL + porchW / 2, oPlinthH + 1.125, zFrontL - porchD + 0.02); oldGroup.add(oDoor);
+      const oDoorSplit = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.25, 0.10), matOldGate);
+      oDoorSplit.position.set(xL + porchW / 2, oPlinthH + 1.125, zFrontL - porchD + 0.03); oldGroup.add(oDoorSplit);
+
+      const winMain = new THREE.Mesh(new THREE.BoxGeometry(1.50, 1.35, 0.08), matOldWood);
+      winMain.position.set(xL + porchW + remW / 2, oPlinthH + 1.55, zFrontL + 0.02); oldGroup.add(winMain);
+      const winR = new THREE.Mesh(new THREE.BoxGeometry(1.30, 1.30, 0.08), matOldWood);
+      winR.position.set((xMid + xR) / 2, oPlinthH + 1.55, zFrontR + 0.02); oldGroup.add(winR);
+
+      // Helper dựng mái ngói 4 dốc cho từng gian (thể hiện rõ độ lõm 1,4m ở gian phải!)
+      function makeOldHippedRoof(cx, cz, rw, rl, rh, ridgeW) {
+        const hw = rw / 2, hl = rl / 2, hr = Math.max(0.2, ridgeW / 2), ry0 = oPlinthH + oWallH;
+        const pFL = [cx - hw, ry0, cz + hl], pFR = [cx + hw, ry0, cz + hl];
+        const pBL = [cx - hw, ry0, cz - hl], pBR = [cx + hw, ry0, cz - hl];
+        const rL  = [cx - hr, ry0 + rh, cz], rR  = [cx + hr, ry0 + rh, cz];
+        const tris = [
+          ...pFL, ...pFR, ...rR,  ...pFL, ...rR, ...rL,
+          ...pBR, ...pBL, ...rL,  ...pBR, ...rL, ...rR,
+          ...pBL, ...pFL, ...rL,
+          ...pFR, ...pBR, ...rR
+        ];
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tris), 3));
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, matOldRoof);
+        m.castShadow = true; m.receiveShadow = true;
+        return m;
+      }
+      // Mái gian trái (7×9m) giữ nguyên mái ngói truyền thống
+      oldGroup.add(makeOldHippedRoof((xL + xMid) / 2, (zBack + zFrontL) / 2, wL + 0.75, dL + 0.75, 1.85, wL - 2.6));
+
+      // --- MÁI GIAN NHÀ CŨ BÊN PHẢI (x = 7.69 .. 11.69): DỐC CAO DẦN ĐỀU VỀ SAU + PHẦN CUỐI SÂU 2m TÔN XANH NHÔ CAO +1m ---
+      const ryBase = oPlinthH + oWallH; // 3.67 m
+      const zStep = zBack + 3.00;       // z = 11.00 (chừa phần cuối phía sau sâu đúng 3,0m: z = 8.00..11.00)
+      const ySlopeFront = ryBase;       // 3.67 m ở mặt trước gian phải (z = 15.60)
+      const ySlopeRear  = ryBase + 1.00;// 4.67 m ở vị trí gần cuối (z = 10.00)
+      const yBlueTop    = ySlopeRear + 1.00; // 5.67 m — phần cuối sâu 2m nhô cao lên ~1,0m so với mái dốc bên phải!
+
+      // Phần tường hồi vát tam giác dưới mái dốc bên phải (z = 10.00 .. 15.60)
+      (function buildRightSlopedSection() {
+        const slopeLen = zFrontR - zStep; // 5.60 m
+        const dh = ySlopeRear - ySlopeFront;
+        const hyp = Math.hypot(slopeLen, dh);
+        const pitch = Math.atan2(dh, slopeLen);
+
+        // Khối tường xây vát kín theo độ dốc mái (2 mặt bên trái/phải + hậu)
+        const wedgeShape = new THREE.Shape();
+        wedgeShape.moveTo(0, 0);
+        wedgeShape.lineTo(slopeLen, 0);
+        wedgeShape.lineTo(slopeLen, dh);
+        wedgeShape.closePath();
+        const wedgeGeo = new THREE.ExtrudeGeometry(wedgeShape, { depth: wR, bevelEnabled: false });
+        wedgeGeo.translate(0, 0, -wR / 2);
+        wedgeGeo.rotateY(Math.PI / 2); // +X của shape -> -Z (đi từ zFrontR về zStep!)
+        const wedgeMesh = new THREE.Mesh(wedgeGeo, matOldWall);
+        wedgeMesh.position.set((xMid + xR) / 2, ySlopeFront, zFrontR);
+        wedgeMesh.castShadow = true; wedgeMesh.receiveShadow = true;
+        oldGroup.add(wedgeMesh);
+
+        // Tấm mái dốc cao dần đều (phủ từ zFrontR + 0.35 về zStep)
+        const slopeRoof = new THREE.Mesh(new THREE.BoxGeometry(wR + 0.45, 0.12, hyp + 0.45), matOldRoof);
+        slopeRoof.position.set((xMid + xR) / 2, (ySlopeFront + ySlopeRear) / 2 + 0.06, (zFrontR + zStep) / 2 + 0.12);
+        slopeRoof.rotation.x = pitch;
+        slopeRoof.castShadow = true; slopeRoof.receiveShadow = true;
+        oldGroup.add(slopeRoof);
+      })();
+
+      // Phần cuối phía sau (sâu 3,0m: z = 8.00..11.00) nhô cao lên ~1m + MÁI TÔN XANH LÁ CÂY ÚP CHỮ A
+      const greenDepth = 3.00;
+      const greenCenterZ = zBack + greenDepth / 2; // 9.50
+      const raisedH = yBlueTop - ryBase; // ~2.0m cao hơn thân tường dưới (= +1,0m so với đỉnh mái dốc!)
+      const raisedBlock = new THREE.Mesh(new THREE.BoxGeometry(wR, raisedH, greenDepth), matOldWall);
+      raisedBlock.position.set((xMid + xR) / 2, ryBase + raisedH / 2, greenCenterZ);
+      raisedBlock.castShadow = true; raisedBlock.receiveShadow = true;
+      oldGroup.add(raisedBlock);
+
+      // Mái tôn màu xanh lá cây úp chữ A (gồm tường thu hồi tam giác + 2 cánh mái dốc đối xứng)
+      const matGreenTin = new THREE.MeshStandardMaterial({ color: 0x1f7a4c, roughness: 0.44, metalness: 0.28 });
+      const matGreenTinRib = new THREE.MeshStandardMaterial({ color: 0x155c38, roughness: 0.46, metalness: 0.34 });
+      const gableH = 0.88;
+      const gHalfZ = greenDepth / 2; // 1.50 m
+      const gableShape = new THREE.Shape();
+      gableShape.moveTo(-gHalfZ, 0);
+      gableShape.lineTo(gHalfZ, 0);
+      gableShape.lineTo(0, gableH);
+      gableShape.closePath();
+      const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: wR, bevelEnabled: false });
+      gableGeo.translate(0, 0, -wR / 2);
+      gableGeo.rotateY(Math.PI / 2);
+      const gableMesh = new THREE.Mesh(gableGeo, matOldWall);
+      gableMesh.position.set((xMid + xR) / 2, yBlueTop, greenCenterZ);
+      gableMesh.castShadow = true; gableMesh.receiveShadow = true;
+      oldGroup.add(gableMesh);
+
+      const slopeRun = gHalfZ + 0.24;
+      const slopeRise = gableH * (slopeRun / gHalfZ);
+      const aWingLen = Math.hypot(slopeRun, slopeRise);
+      const aWingPitch = Math.atan2(gableH, gHalfZ);
+      const roofSpanX = wR + 0.44;
+      [-1, 1].forEach((side) => {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(roofSpanX, 0.07, aWingLen), matGreenTin);
+        panel.position.set(
+          (xMid + xR) / 2,
+          yBlueTop + gableH - slopeRise / 2 + 0.04,
+          greenCenterZ + side * (slopeRun / 2)
+        );
+        panel.rotation.x = side * aWingPitch;
+        panel.castShadow = true; panel.receiveShadow = true;
+        oldGroup.add(panel);
+        // Gân sóng tôn xanh lá cây trên từng cánh mái chữ A
+        for (let rx = xMid - 0.14; rx <= xR + 0.16; rx += 0.32) {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.03, aWingLen), matGreenTinRib);
+          rib.position.set(
+            rx,
+            yBlueTop + gableH - slopeRise / 2 + 0.08,
+            greenCenterZ + side * (slopeRun / 2)
+          );
+          rib.rotation.x = side * aWingPitch;
+          oldGroup.add(rib);
+        }
+      });
+      // Nóc úp đỉnh chữ A
+      const ridgeCap = new THREE.Mesh(new THREE.BoxGeometry(roofSpanX + 0.04, 0.08, 0.14), matGreenTinRib);
+      ridgeCap.position.set((xMid + xR) / 2, yBlueTop + gableH + 0.06, greenCenterZ);
+      oldGroup.add(ridgeCap);
+
+      // --- MÁI CHE LƯỢN SÓNG CHỖ LÕM VÀO (4,0m × 2,4m: x = 7.69..11.69, z = 15.60..18.00) ---
+      (function buildWavyAwning() {
+        const awH = 2.75;
+        const zA0 = zFrontR + 0.04, zA1 = 17.96;
+        // 2 cột thép góc trước + khung ray 2 bên & thanh ngang trước
+        [xMid + 0.10, xR - 0.10].forEach((px) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, awH, 0.08), matOldGate);
+          post.position.set(px, awH / 2, zA1); post.castShadow = true; oldGroup.add(post);
+          const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, zA1 - zA0 + 0.08), matOldGate);
+          sideRail.position.set(px, awH, (zA0 + zA1) / 2); oldGroup.add(sideRail);
+        });
+        const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(wR - 0.10, 0.08, 0.06), matOldGate);
+        frontBeam.position.set((xMid + xR) / 2, awH, zA1); oldGroup.add(frontBeam);
+
+        // Bạt xếp lượn sóng mềm mại (7 múi sóng dọc chiều sâu 2,4m)
+        const waveCount = 7;
+        const segs = waveCount * 10;
+        const wSpan = wR - 0.16;
+        const dSpan = zA1 - zA0;
+        const verts = [];
+        const indices = [];
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const z = zA0 + t * dSpan;
+          // Lượn sóng võng xuống đều tạo hình mái xếp bạt kéo thực tế
+          const sag = -Math.abs(Math.sin(t * waveCount * Math.PI)) * 0.13;
+          const y = awH + 0.04 + sag;
+          verts.push(xMid + 0.08, y, z);
+          verts.push(xR - 0.08, y, z);
+          if (i < segs) {
+            const b = i * 2;
+            indices.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+          }
+        }
+        const awGeo = new THREE.BufferGeometry();
+        awGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        awGeo.setIndex(indices);
+        awGeo.computeVertexNormals();
+        const matAwning = new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.72, side: THREE.DoubleSide });
+        const awMesh = new THREE.Mesh(awGeo, matAwning);
+        awMesh.castShadow = true; awMesh.receiveShadow = true;
+        oldGroup.add(awMesh);
+
+        // Thanh sáo nhôm ngang giữa các múi sóng
+        for (let k = 0; k <= waveCount; k++) {
+          const zRib = zA0 + (k / waveCount) * dSpan;
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(wSpan, 0.03, 0.03), matOldGate);
+          rib.position.set((xMid + xR) / 2, awH + 0.04, zRib);
+          oldGroup.add(rib);
+        }
+      })();
+
+
+
+      // 2) SÂN NHÀ CŨ (RỘNG 7,0m × SÂU 8,7m: x = 0.69..7.69, z = 17.00..25.70)
+      //    + PHẦN LÕM VÀO TRƯỚC GIAN PHẢI (RỘNG 4,0m × SÂU 2,4m: x = 7.69..11.69, z = 15.60..18.00 — lõm 1,4m + nhô ra 1,0m!)
+      //    + Lối đi lát gạch từ sân ra cổng chính (x = 7.0..10.0, z = 25.7..31.2)
+      const oldYardTex = makeYardPaverTexture('#c9c3b8', '#8a847a');
+      oldYardTex.repeat.set(1 / 2.0, 1 / 2.0);
+      oldYardTex.anisotropy = maxAniso;
+      const matOldYard = new THREE.MeshStandardMaterial({ map: oldYardTex, roughness: 0.88 });
+
+      // Khối sân chính 7,0m × 8,7m (z = 17.00 .. 25.70)
+      const mainOldYardPts = [
+        [xL, zFrontL], [xMid, zFrontL], [xMid, 25.70], [xL, 25.70]
+      ];
+      oldGroup.add(makePolygonMesh(mainOldYardPts, 0.10, 0.00, matOldYard, true));
+
+      // Phần lõm vào 4,0m × 2,4m (z = 15.60 .. 18.00, nhô ra phía vườn dưa leo đúng 1,0m!)
+      const recessYardPts = [
+        [xMid, zFrontR], [xR, zFrontR], [xR, 18.00], [xMid, 18.00]
+      ];
+      oldGroup.add(makePolygonMesh(recessYardPts, 0.10, 0.00, matOldYard, true));
+
+      // Lối nối ra cổng chính trên đường (phía trước hàng cây)
+      const gatePathPts = [
+        [6.68, 25.70], [7.69, 25.70], [7.69, 27.60], [10.05, 27.60], [10.05, 31.26], [6.68, 30.74]
+      ];
+      oldGroup.add(makePolygonMesh(gatePathPts, 0.10, 0.00, matOldYard, true));
+
+      // Bó vỉa gạch thấp phân tách sân với vườn rau bên trái & vườn giàn dưa leo bên phải
+      const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.20, 8.8), matOldPlinth);
+      curbL.position.set(xL - 0.06, 0.10, 21.35); curbL.castShadow = true; oldGroup.add(curbL);
+      const curbR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.20, 7.8), matOldPlinth);
+      curbR.position.set(xMid + 0.06, 0.10, 21.85); curbR.castShadow = true; oldGroup.add(curbR);
+      const curbRecessFront = new THREE.Mesh(new THREE.BoxGeometry(wR, 0.20, 0.12), matOldPlinth);
+      curbRecessFront.position.set((xMid + xR) / 2, 0.10, 18.04); curbRecessFront.castShadow = true; oldGroup.add(curbRecessFront);
+
+      // 3) PHẦN VƯỜN THỪA NGOÀI CÙNG BÊN TRÁI (x = -1.75 .. 0.55): LUỐNG TRỒNG RAU XANH
+      const matSoil = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.96 });
+      const matVeg1 = new THREE.MeshStandardMaterial({ color: 0x4d9e45, roughness: 0.88 });
+      const matVeg2 = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.88 });
+      [18.2, 20.0, 21.8, 23.6, 25.4].forEach((vz, idx) => {
+        const bed = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.16, 1.15), matSoil);
+        bed.position.set(-0.62, 0.08, vz); bed.receiveShadow = true; oldGroup.add(bed);
+        for (let vx = -1.42; vx <= 0.22; vx += 0.40) {
+          for (let dz = -0.32; dz <= 0.34; dz += 0.32) {
+            const veg = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(0.18, 0),
+              ((idx + Math.round(vx * 5)) % 2 === 0) ? matVeg1 : matVeg2
+            );
+            veg.scale.set(1.15, 0.68, 1.15);
+            veg.position.set(vx, 0.22, vz + dz);
+            veg.castShadow = true;
+            oldGroup.add(veg);
+          }
+        }
+      });
+
+      // 4) VƯỜN DÂY LEO KIỂU CHỮ A TRỒNG DƯA LEO (cách mặt trước gian nhà bên phải đúng 2,4m -> từ z = 18.00 trở ra!)
+      const matBambooPole = new THREE.MeshStandardMaterial({ color: 0xa68a5b, roughness: 0.78 });
+      const matVine1 = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.90 });
+      const matVine2 = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.88 });
+      const matCucFlower = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7 });
+
+      [8.85, 10.90].forEach((rx) => {
+        const zStart = 18.45, zEnd = 26.80, rowLen = zEnd - zStart, zMid = (zStart + zEnd) / 2;
+        const aHalfW = 0.56, aHeight = 1.80;
+        const legLen = Math.hypot(aHalfW, aHeight);
+        const tilt = Math.atan2(aHalfW, aHeight);
+
+        const rowSoil = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, rowLen + 0.25), matSoil);
+        rowSoil.position.set(rx, 0.08, zMid); rowSoil.receiveShadow = true; oldGroup.add(rowSoil);
+
+        for (let az = zStart; az <= zEnd + 0.05; az += 1.35) {
+          const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, legLen, 6), matBambooPole);
+          leftLeg.position.set(rx - aHalfW / 2, aHeight / 2, az);
+          leftLeg.rotation.z = -tilt; leftLeg.castShadow = true; oldGroup.add(leftLeg);
+
+          const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, legLen, 6), matBambooPole);
+          rightLeg.position.set(rx + aHalfW / 2, aHeight / 2, az);
+          rightLeg.rotation.z = tilt; rightLeg.castShadow = true; oldGroup.add(rightLeg);
+        }
+        const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, rowLen + 0.25, 6), matBambooPole);
+        ridge.rotation.x = Math.PI / 2; ridge.position.set(rx, aHeight, zMid); oldGroup.add(ridge);
+        [-1, 1].forEach((side) => {
+          [0.42, 0.72].forEach((frac) => {
+            const sideBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, rowLen, 6), matBambooPole);
+            sideBar.rotation.x = Math.PI / 2;
+            sideBar.position.set(rx + side * aHalfW * (1 - frac), aHeight * frac, zMid);
+            oldGroup.add(sideBar);
+          });
+        });
+
+        for (let vz = zStart + 0.25; vz <= zEnd - 0.15; vz += 0.62) {
+          [-1, 1].forEach((side) => {
+            [0.32, 0.62, 0.88].forEach((frac, fi) => {
+              const leaf = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(0.24, 0),
+                ((fi + Math.round(vz * 3)) % 2 === 0) ? matVine1 : matVine2
+              );
+              leaf.scale.set(0.65, 1.05, 1.25);
+              leaf.position.set(rx + side * (aHalfW * (1 - frac) + 0.05), aHeight * frac, vz);
+              leaf.castShadow = true; oldGroup.add(leaf);
+              if (fi === 1 && (Math.round(vz * 5 + rx) % 3 === 0)) {
+                const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06, 0), matCucFlower);
+                fl.position.set(rx + side * (aHalfW * (1 - frac) + 0.15), aHeight * frac + 0.05, vz);
+                oldGroup.add(fl);
+              }
+            });
+          });
+        }
+      });
+
+      // 5) HÀNG CÂY XANH GIỮA SÂN NHÀ CŨ (z=25.70) VÀ ĐƯỜNG CHÍNH (z≈29.7..30.8)
+      [0.6, 2.0, 3.4, 4.8, 6.0].forEach((tx, ti) => {
+        addTree(tx, 27.65 + ti * 0.22, 0.78);
+      });
+
+      // 6) CỔNG VÀO NHÀ CŨ PHÍA TRƯỚC TỪ ĐƯỜNG CHÍNH (6.68, 30.84 -> 10.05, 31.36)
+      const gL = [6.68, 30.84], gR = [10.05, 31.36];
+      const gAng = -Math.atan2(gR[1] - gL[1], gR[0] - gL[0]);
+      [gL, gR].forEach(([gx, gz]) => {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.30, 0.42), matOldWall);
+        pil.position.set(gx, 1.15, gz); pil.rotation.y = gAng;
+        pil.castShadow = true; pil.receiveShadow = true; oldGroup.add(pil);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.10, 0.50), matOldPlinth);
+        cap.position.set(gx, 2.35, gz); cap.rotation.y = gAng; oldGroup.add(cap);
+      });
+      const wingLen = 1.52;
+      const leftWingGate = new THREE.Mesh(new THREE.BoxGeometry(wingLen, 1.85, 0.06), matOldGate);
+      leftWingGate.position.set(gL[0] + 0.25, 0.98, gL[1] - wingLen / 2 - 0.10);
+      leftWingGate.rotation.y = Math.PI / 2 - 0.18;
+      leftWingGate.castShadow = true; oldGroup.add(leftWingGate);
+
+      const rightWingGate = new THREE.Mesh(new THREE.BoxGeometry(wingLen, 1.85, 0.06), matOldGate);
+      rightWingGate.position.set(gR[0] - 0.25, 0.98, gR[1] - wingLen / 2 - 0.10);
+      rightWingGate.rotation.y = Math.PI / 2 + 0.18;
+      rightWingGate.castShadow = true; oldGroup.add(rightWingGate);
+
+      const entryPad = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 1.3), matOldPlinth);
+      entryPad.position.set((gL[0] + gR[0]) / 2, 0.04, (gL[1] + gR[1]) / 2 + 0.35);
+      entryPad.rotation.y = gAng; entryPad.receiveShadow = true; oldGroup.add(entryPad);
+    })();
+
+    // Vài cây xanh gọn gàng ở khoảng vườn sau nhà cũ (8m) & góc vườn trái
+    addTree(2.0, 3.2, 1.05);
+    addTree(7.2, 3.6, 0.95);
+    addTree(-0.2, 13.5, 0.85);
 
     // =========================================================================
     // 7B. BỐI CẢNH LÂN CẬN: VƯỜN & NHÀ BÀ THƠ (XA PHÍA PHẢI), SÂN THỂ DỤC (SAU NHÀ)
@@ -1421,6 +1818,7 @@
       { title: 'VƯỜN CHILL (+1,00m)', sub: '~4,1×9,8m • Thấp hơn nhà 50cm', pos: new THREE.Vector3(22.7, CHILL_Y + 2.4, 14.1) },
       { title: 'SÂN CHÍNH (+0,75m)', sub: 'Cao hơn đường 75cm • 5 bậc lên +1,50m', pos: new THREE.Vector3(17.5, 1.6, 25.5) },
       { title: 'ĐƯỜNG (Cốt 0,00m)', sub: 'Nền nhà cao hơn +1,50m', pos: new THREE.Vector3(16.5, 0.6, 36.2) },
+      { title: 'KHU NHÀ CŨ', sub: '', pos: new THREE.Vector3(6.6, 5.4, 12.5) },
       { title: 'NHÀ BÀ THƠ', sub: '', pos: new THREE.Vector3(43.8, 5.8, 28.5) },
       { title: 'SÂN THỂ DỤC', sub: 'Toàn bộ phía sau nhà', pos: new THREE.Vector3(13.0, 1.5, -12.0) },
       { title: 'TRƯỜNG CẤP 2', sub: '', pos: new THREE.Vector3(33.5, 7.6, 3.5) },
