@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v39</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v42</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -143,6 +143,10 @@
 
       <button id="toggle-altar-door-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Cửa P.Thờ: Từ P.Khách
+      </button>
+
+      <button id="toggle-altar-win-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Sổ P.Thờ: Chữ nhật
       </button>
 
       <button id="toggle-roof-btn" class="btn-pill text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
@@ -315,20 +319,21 @@
       ctx.fillStyle = lineHex;
       ctx.fillRect(0, 0, w, h);
 
-      const cols = 4, rows = 4; // 4x4 ô gạch 60x60cm trên diện tích 2,4m x 2,4m
+      // Lát đá bazan thanh chữ nhật so-le (running bond 60x30cm, đậm nhạt xen kẽ tự nhiên như ảnh mẫu!)
+      const cols = 4, rows = 8;
       const tileW = w / cols, tileH = h / rows;
-      const gap = 5; // đường ron gạch rõ nét
+      const gap = 4;
 
-      // Parse baseHex to RGB for subtle natural stone variation per tile
       const num = parseInt(baseHex.replace('#', ''), 16);
       const br = (num >> 16) & 255, bg = (num >> 8) & 255, bb = num & 255;
       const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
 
       for (let r = 0; r < rows; r++) {
-        for (let col = 0; col < cols; col++) {
-          const seed = (r * 7 + col * 13) % 5;
-          const delta = (seed - 2) * 5; // +-10 độ sáng nhẹ từng viên đá
-          const tx = col * tileW + gap / 2;
+        const offsetX = (r % 2 === 1) ? (tileW * 0.5) : 0;
+        for (let col = -1; col <= cols; col++) {
+          const seed = ((r * 11 + (col + 4) * 17) % 7);
+          const delta = (seed - 3) * 6; // Đậm nhạt xen kẽ rõ nét tự nhiên như đá bazan thật
+          const tx = col * tileW + offsetX + gap / 2;
           const ty = r * tileH + gap / 2;
           const tw = tileW - gap;
           const th = tileH - gap;
@@ -336,19 +341,15 @@
           ctx.fillStyle = 'rgb(' + clamp(br + delta) + ',' + clamp(bg + delta) + ',' + clamp(bb + delta) + ')';
           ctx.fillRect(tx, ty, tw, th);
 
-          // Viền vát nhẹ bắt sáng cạnh trên & trái từng viên gạch
-          ctx.fillStyle = 'rgba(255,255,255,0.16)';
-          ctx.fillRect(tx, ty, tw, 2);
-          ctx.fillRect(tx, ty, 2, th);
-          ctx.fillStyle = 'rgba(0,0,0,0.10)';
-          ctx.fillRect(tx, ty + th - 2, tw, 2);
-          ctx.fillRect(tx + tw - 2, ty, 2, th);
+          ctx.fillStyle = 'rgba(255,255,255,0.13)';
+          ctx.fillRect(tx, ty, tw, 1.5);
+          ctx.fillStyle = 'rgba(0,0,0,0.11)';
+          ctx.fillRect(tx, ty + th - 1.5, tw, 1.5);
 
-          // Hạt nhám đá tự nhiên chống trơn
-          for (let k = 0; k < 22; k++) {
-            const sx = tx + ((r * 37 + col * 53 + k * 29) % Math.floor(tw - 4)) + 2;
-            const sy = ty + ((r * 61 + col * 19 + k * 43) % Math.floor(th - 4)) + 2;
-            ctx.fillStyle = (k % 2 === 0) ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.09)';
+          for (let k = 0; k < 14; k++) {
+            const sx = tx + ((r * 37 + (col + 5) * 53 + k * 29) % Math.max(4, Math.floor(tw - 4))) + 2;
+            const sy = ty + ((r * 61 + (col + 5) * 19 + k * 43) % Math.max(4, Math.floor(th - 4))) + 2;
+            ctx.fillStyle = (k % 2 === 0) ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
             ctx.fillRect(sx, sy, 3, 2);
           }
         }
@@ -513,12 +514,102 @@
       // 3) Right corner wall buffer (~1.93m wide: x = 22.50 .. 24.43)
       const rightWing = [[22.50, 28.60], [24.38, 28.60], [24.43, 34.79], [22.50, zGateR]];
 
-      [upperYard, leftWing, rightWing].forEach((pts) => {
+      [upperYard, leftWing].forEach((pts) => {
         const plinth = makePolygonMesh(pts, YARD_TOP_Y - 0.05, 0.00, matRetainDark, true);
         plinth.castShadow = true;
         scene.add(plinth);
         scene.add(makePolygonMesh(pts, 0.05, YARD_TOP_Y - 0.05, matPaverYard, true));
       });
+
+      // MẢNG ĐẤT DƯ BÊN PHẢI CỔNG CHÍNH (x = 22.50..24.43, z = 28.60..34.79): KHÔNG LÁT GẠCH — LÀM BỒN CÂY XANH & DÀN HOA GIẤY!
+      const rwPlinth = makePolygonMesh(rightWing, YARD_TOP_Y - 0.06, 0.00, matRetainDark, true);
+      rwPlinth.castShadow = true; scene.add(rwPlinth);
+      scene.add(makePolygonMesh(rightWing, 0.06, YARD_TOP_Y - 0.06, matGrassChill, true));
+      // Bó vỉa đá mảnh ngăn đất tràn ra dốc cổng & sân chính
+      const rwCurbL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 5.65), matStoneDark);
+      rwCurbL.position.set(22.56, YARD_TOP_Y + 0.04, 31.42); rwCurbL.castShadow = true; scene.add(rwCurbL);
+      const rwCurbTop = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 0.12), matStoneDark);
+      rwCurbTop.position.set(23.44, YARD_TOP_Y + 0.04, 28.64); rwCurbTop.castShadow = true; scene.add(rwCurbTop);
+
+
+      // Cây bụi & cây cảnh nhỏ trồng gọn trong mảng đất dư bên phải cổng
+      const matBgLeaf1 = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.88 });
+      const matBgLeaf2 = new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.86 });
+      const matBgPink1 = new THREE.MeshStandardMaterial({ color: 0xdb2777, roughness: 0.72 }); // Hoa giấy hồng cánh sen
+      const matBgPink2 = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.72 }); // Hoa giấy đỏ hồng
+      const matBgLight = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.75 }); // Hoa giấy hồng phấn
+
+      [[23.15, 29.4, 0.34], [23.80, 30.1, 0.38], [23.10, 31.0, 0.32], [23.75, 32.0, 0.40], [23.25, 33.1, 0.34], [23.85, 33.9, 0.30]].forEach(([bx, bz, rad], bi) => {
+        const sh = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), (bi % 2 === 0) ? matBgLeaf1 : matBgLeaf2);
+        sh.scale.set(1.05, 0.88, 1.05);
+        sh.position.set(bx, YARD_TOP_Y + rad * 0.78, bz);
+        sh.castShadow = true; scene.add(sh);
+      });
+      // 1 cây hoa cảnh nhỏ duyên dáng ở giữa mảng vườn góc cổng (x=23.45, z=31.5)
+      const cornerTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 1.35, 8), matWoodDark);
+      cornerTrunk.position.set(23.45, YARD_TOP_Y + 0.68, 31.45); cornerTrunk.castShadow = true; scene.add(cornerTrunk);
+      const cornerCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72, 1), matBgLeaf2);
+      cornerCrown.position.set(23.45, YARD_TOP_Y + 1.55, 31.45); cornerCrown.castShadow = true; scene.add(cornerCrown);
+
+      // Gốc thân gỗ hoa giấy leo từ góc đất dư bên phải cổng vươn lên đỉnh tường rào giáp nhà bà Thơ!
+      const bgTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.85, 8), matWoodDark);
+      bgTrunk.position.set(24.12, YARD_TOP_Y + 0.88, 32.60);
+      bgTrunk.rotation.z = -0.18; bgTrunk.castShadow = true; scene.add(bgTrunk);
+
+      // DÀN HOA GIẤY LEO CHẠY DỌC ĐỈNH BỜ TƯỜNG PHẢI GIÁP NHÀ BÀ THƠ (từ đỉnh 5 [24.97, 17.33] -> đỉnh 6 [24.43, 34.79])
+      (function buildBougainvilleaWallTrellis() {
+        const pA = [24.92, 17.80], pB = [24.43, 34.55];
+        const dx = pB[0] - pA[0], dz = pB[1] - pA[1];
+        const wallLen = Math.hypot(dx, dz);
+        const wallAng = -Math.atan2(dz, dx);
+        const midX = (pA[0] + pB[0]) / 2, midZ = (pA[1] + pB[1]) / 2;
+        const trelY = 2.28; // Ngay trên đỉnh bờ tường cao 2,10m!
+
+        // Khung thép mảnh đỡ giàn hoa giấy vươn ngang nhẹ dọc đỉnh bờ tường
+        [-0.22, 0.0, 0.22].forEach((offX) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(wallLen, 0.035, 0.035), matStoneDark);
+          rail.position.set(midX + offX, trelY, midZ);
+          rail.rotation.y = wallAng;
+          scene.add(rail);
+        });
+        for (let t = 0; t <= 1.001; t += 1 / 12) {
+          const px = pA[0] + t * dx, pz = pA[1] + t * dz;
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.04), matStoneDark);
+          post.position.set(px, trelY - 0.14, pz); scene.add(post);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.56), matStoneDark);
+          arm.position.set(px, trelY, pz); arm.rotation.y = wallAng; scene.add(arm);
+        }
+
+        // Tán lá xanh & chùm hoa giấy rực rỡ (hồng cánh sen, đỏ hồng, hồng phấn) rủ mềm suốt dọc đỉnh bờ tường!
+        const flowerMats = [matBgPink1, matBgPink2, matBgLight];
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const fx = pA[0] + t * dx;
+          const fz = pA[1] + t * dz;
+          const jx = ((i * 17) % 5 - 2) * 0.09;
+          const jy = ((i * 13) % 4) * 0.07;
+
+          // Cụm lá xanh nền
+          const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), (i % 2 === 0) ? matBgLeaf1 : matBgLeaf2);
+          leaf.scale.set(1.15, 0.72, 1.25);
+          leaf.position.set(fx - 0.06 + jx, trelY + 0.10 + jy, fz);
+          leaf.castShadow = true; scene.add(leaf);
+
+          // 2 cụm hoa giấy rực rỡ phủ trên & rủ nhẹ xuống mép tường
+          const fl1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), flowerMats[i % 3]);
+          fl1.scale.set(1.1, 0.85, 1.15);
+          fl1.position.set(fx - 0.16 + jx * 0.6, trelY + 0.24 + jy, fz + 0.12);
+          fl1.castShadow = true; scene.add(fl1);
+
+          if (i % 2 === 0) {
+            const flDrop = new THREE.Mesh(new THREE.DodecahedronGeometry(0.19, 0), flowerMats[(i + 1) % 3]);
+            flDrop.scale.set(0.9, 1.25, 0.95);
+            flDrop.position.set(fx - 0.24, trelY - 0.08, fz - 0.10);
+            scene.add(flDrop);
+          }
+        }
+      })();
 
       function addQuad(p0, p1, p2, p3, mat) {
         const g = new THREE.BufferGeometry();
@@ -739,9 +830,10 @@
     porchFloorPorch.visible = false;
     houseGroup.add(porchFloorLiving);
     houseGroup.add(porchFloorPorch);
-    const matStepBlack = new THREE.MeshStandardMaterial({ color: 0x1d2228, roughness: 0.32, metalness: 0.12 });
-    const matStepWhite = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.55 });
-    const matPlanterStone = new THREE.MeshStandardMaterial({ color: 0x8d939c, roughness: 0.78 });
+    // Đồng bộ đá ghi xám nhám liền khối cho cả bậc tam cấp, sàn thềm & 2 bồn cây (sạch, tối giản như ảnh mẫu #2!)
+    const matStepBlack = new THREE.MeshStandardMaterial({ color: 0x676f78, roughness: 0.68, metalness: 0.05 });
+    const matStepWhite = new THREE.MeshStandardMaterial({ color: 0x586068, roughness: 0.74 });
+    const matPlanterStone = new THREE.MeshStandardMaterial({ color: 0x676f78, roughness: 0.72 });
     const matShrub1 = new THREE.MeshStandardMaterial({ color: 0x2f7a44, roughness: 0.88 });
     const matShrub2 = new THREE.MeshStandardMaterial({ color: 0x459955, roughness: 0.86 });
     const matFlowerAccent = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.75 });
@@ -815,8 +907,17 @@
       bush.position.set(fx - HW / 2, YARD_TOP_Y + 0.66, 16.66);
       bush.castShadow = true; houseGroup.add(bush);
     }
-    // 3 chậu cây sứ trắng trang trí trên bậc/trụ bồn hoa giống ảnh mẫu
-    [[4.74, FLOOR_Y + 0.02, 16.55], [5.15, FLOOR_Y + 0.02, 16.38], [7.96, YARD_TOP_Y + 0.62, 16.62]].forEach(([px, py, pz]) => {
+    // Cây hoa sứ / cây dáng gọn tạo điểm nhấn ngay bồn cạnh bậc tam cấp (giống y ảnh mẫu #2!) + chậu sứ góc phải
+    (function addPorchAccentTree() {
+      const tx = 4.76 - HW / 2, ty = FLOOR_Y + 0.02, tz = 16.68;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.95, 8), matWoodDark);
+      tr.position.set(tx, ty + 0.48, tz); tr.castShadow = true; houseGroup.add(tr);
+      const cr1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 1), matShrub2);
+      cr1.scale.set(1.15, 0.85, 1.15); cr1.position.set(tx, ty + 1.08, tz); cr1.castShadow = true; houseGroup.add(cr1);
+      const cr2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 1), matShrub1);
+      cr2.position.set(tx + 0.22, ty + 0.92, tz - 0.12); cr2.castShadow = true; houseGroup.add(cr2);
+    })();
+    [[7.96, YARD_TOP_Y + 0.62, 16.62]].forEach(([px, py, pz]) => {
       const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.10, 0.36, 12), matPotWhite);
       pot.position.set(px - HW / 2, py + 0.18, pz); pot.castShadow = true; houseGroup.add(pot);
       const plant = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), matShrub1);
@@ -1173,11 +1274,16 @@
     addLintelWall(4.50, 14.65, 4.50, 15.95, 2.20, 0.20, altarPorchGrp);
     addWallSegment(4.50, 15.95, 4.50, 16.20, 0.20, 0, null, matWall, altarPorchGrp);
 
-    // Mặt tiền Phòng Thờ (z = 16.20): CỬA SỔ ĐỐI XỨNG KÍNH SỌC MỜ + RÈM SÁO GỖ + 2 ĐÈN HẮT TƯỜNG 2 ĐẦU (THEO PHỐI CẢNH 3D!)
-    addWallSegment(4.50, 16.20, 5.48, 16.20, 0.20);
-    addWallSegment(5.48, 16.20, 7.02, 16.20, 0.20, 0, 1.00, matWall); // Bệ tường kín cao 1,0m chuẩn phong thủy
-    addLintelWall(5.48, 16.20, 7.02, 16.20, 2.50, 0.20);
-    addWallSegment(7.02, 16.20, 8.00, 16.20, 0.20);
+    // Mặt tiền Phòng Thờ (z = 16.20): CHUYỂN ĐỔI GIỮA CỬA SỔ CHỮ NHẬT & CỬA SỔ LỖ TRÒN + 2 ĐÈN HẮT TƯỜNG 2 ĐẦU!
+    const altarWinRectGrp = new THREE.Group(); wallsGroup.add(altarWinRectGrp);
+    const altarWinRoundGrp = new THREE.Group(); altarWinRoundGrp.visible = false; wallsGroup.add(altarWinRoundGrp);
+
+    // [1] CỬA SỔ CHỮ NHẬT ĐỐI XỨNG (Mặc định)
+    addWallSegment(4.50, 16.20, 5.48, 16.20, 0.20, 0, null, matWall, altarWinRectGrp);
+    addWallSegment(5.48, 16.20, 7.02, 16.20, 0.20, 0, 1.00, matWall, altarWinRectGrp);
+    addLintelWall(5.48, 16.20, 7.02, 16.20, 2.50, 0.20, altarWinRectGrp);
+    addWallSegment(7.02, 16.20, 8.00, 16.20, 0.20, 0, null, matWall, altarWinRectGrp);
+
     (function buildAltarPrivacyWindow() {
       const wx0 = 5.48, wx1 = 7.02, wcx = (wx0 + wx1) / 2 - HW / 2, ww = wx1 - wx0;
       const wy0 = 1.00, wy1 = 2.50, wh = wy1 - wy0, wz = 16.20;
@@ -1186,29 +1292,57 @@
       const matBlindWood = new THREE.MeshStandardMaterial({ color: 0xb08050, roughness: 0.65 });
       const matSconceGlow = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffc864, emissiveIntensity: 0.95 });
 
-      // Kính sọc mờ kín đáo + các nan rèm sáo gỗ ấm bên trong ô cửa
+      // Chi tiết cửa sổ chữ nhật
       const glassPane = new THREE.Mesh(new THREE.BoxGeometry(ww - 0.08, wh - 0.08, 0.04), matFlutedGlass);
-      glassPane.position.set(wcx, wy0 + wh / 2, wz); wallsGroup.add(glassPane);
+      glassPane.position.set(wcx, wy0 + wh / 2, wz); altarWinRectGrp.add(glassPane);
       for (let by = wy0 + 0.14; by <= wy1 - 0.10; by += 0.10) {
         const slat = new THREE.Mesh(new THREE.BoxGeometry(ww - 0.14, 0.028, 0.025), matBlindWood);
-        slat.position.set(wcx, by, wz - 0.045); wallsGroup.add(slat);
+        slat.position.set(wcx, by, wz - 0.045); altarWinRectGrp.add(slat);
       }
-
-      // Khung nhôm đen 4 cạnh + đố ngang tách ô thoáng trên (y=2.16) + đố đứng chia 2 cánh đối xứng
       const fTop = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.06, 0.14), matBlackFrame);
-      fTop.position.set(wcx, wy1 - 0.03, wz); wallsGroup.add(fTop);
+      fTop.position.set(wcx, wy1 - 0.03, wz); altarWinRectGrp.add(fTop);
       const fBot = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.06, 0.14), matBlackFrame);
-      fBot.position.set(wcx, wy0 + 0.03, wz); wallsGroup.add(fBot);
+      fBot.position.set(wcx, wy0 + 0.03, wz); altarWinRectGrp.add(fBot);
       [-ww / 2 + 0.03, ww / 2 - 0.03].forEach((ox) => {
         const fSide = new THREE.Mesh(new THREE.BoxGeometry(0.06, wh, 0.14), matBlackFrame);
-        fSide.position.set(wcx + ox, wy0 + wh / 2, wz); wallsGroup.add(fSide);
+        fSide.position.set(wcx + ox, wy0 + wh / 2, wz); altarWinRectGrp.add(fSide);
       });
       const transom = new THREE.Mesh(new THREE.BoxGeometry(ww - 0.06, 0.055, 0.12), matBlackFrame);
-      transom.position.set(wcx, 2.16, wz); wallsGroup.add(transom);
+      transom.position.set(wcx, 2.16, wz); altarWinRectGrp.add(transom);
       const midMullion = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.16 - wy0, 0.12), matBlackFrame);
-      midMullion.position.set(wcx, (wy0 + 2.16) / 2, wz); wallsGroup.add(midMullion);
+      midMullion.position.set(wcx, (wy0 + 2.16) / 2, wz); altarWinRectGrp.add(midMullion);
 
-      // 2 đèn hắt tường 2 đầu màu đen mờ đối xứng hai bên cửa sổ Phòng Thờ (lx = 4.98 & 7.52)
+      // [2] CỬA SỔ LỖ TRÒN PHÒNG THỜ (ĐƯỜNG KÍNH 1,30m, TÂM TẠI lx = 6.25, y = 1.76 — PHONG CÁCH THIỀN HIỆN ĐẠI!)
+      const awW = 3.50, awH = 3.30, awThick = 0.20, rHole = 0.64;
+      const awShape = new THREE.Shape();
+      awShape.moveTo(-awW / 2, 0); awShape.lineTo(awW / 2, 0);
+      awShape.lineTo(awW / 2, awH); awShape.lineTo(-awW / 2, awH);
+      awShape.closePath();
+      const cHole = new THREE.Path();
+      cHole.absarc(0, 1.76, rHole, 0, Math.PI * 2, false);
+      awShape.holes.push(cHole);
+      const awGeo = new THREE.ExtrudeGeometry(awShape, { depth: awThick, bevelEnabled: false });
+      awGeo.translate(0, 0, -awThick / 2);
+      const roundWallMesh = new THREE.Mesh(awGeo, matWall);
+      roundWallMesh.position.set(6.25 - HW / 2, 0, wz);
+      roundWallMesh.castShadow = true; roundWallMesh.receiveShadow = true;
+      altarWinRoundGrp.add(roundWallMesh);
+
+      // Khung viền nhôm đen tròn + kính sọc mờ tròn + nan sáo gỗ bên trong
+      const rRing = new THREE.Mesh(new THREE.TorusGeometry(rHole, 0.048, 12, 36), matBlackFrame);
+      rRing.position.set(6.25 - HW / 2, 1.76, wz + 0.05); altarWinRoundGrp.add(rRing);
+      const rRingBack = rRing.clone(); rRingBack.position.z = wz - 0.05; altarWinRoundGrp.add(rRingBack);
+      const rGlass = new THREE.Mesh(new THREE.CylinderGeometry(rHole - 0.02, rHole - 0.02, 0.04, 32), matFlutedGlass);
+      rGlass.rotation.x = Math.PI / 2; rGlass.position.set(6.25 - HW / 2, 1.76, wz);
+      altarWinRoundGrp.add(rGlass);
+      for (let dy = -0.46; dy <= 0.46; dy += 0.11) {
+        const chord = 2 * Math.sqrt(Math.max(0.01, (rHole - 0.05) ** 2 - dy * dy));
+        const rSlat = new THREE.Mesh(new THREE.BoxGeometry(chord, 0.026, 0.024), matBlindWood);
+        rSlat.position.set(6.25 - HW / 2, 1.76 + dy, wz - 0.045);
+        altarWinRoundGrp.add(rSlat);
+      }
+
+      // 2 đèn hắt tường 2 đầu màu đen mờ đối xứng hai bên cửa sổ Phòng Thờ (dùng chung cho cả Chữ nhật & Tròn!)
       [4.98 - HW / 2, 7.52 - HW / 2].forEach((sx) => {
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.24, 12), matBlackFrame);
         body.position.set(sx, 1.76, wz + 0.14); body.castShadow = true; wallsGroup.add(body);
@@ -2512,16 +2646,19 @@
       facadeCanopyGroup.visible = currentWallH >= 2.75;
       circleWallGroup.scale.y = currentWallH / 3.30;
       dividerShelfGroup.scale.y = Math.min(1, currentWallH / 3.25);
+      altarWinRoundGrp.scale.y = currentWallH / 3.30;
     });
 
     const optionBtn = document.getElementById('toggle-option-btn');
     const circleSideSelect = document.getElementById('circle-side-select');
     const sideDoorBtn = document.getElementById('toggle-side-door-btn');
     const altarDoorBtn = document.getElementById('toggle-altar-door-btn');
+    const altarWinBtn = document.getElementById('toggle-altar-win-btn');
     let isOption2 = false;
     let circleWorldSide = 'left'; // 'left' | 'right' | 'off' 
     let sideDoorEnabled = true;
     let altarFromLiving = true; // true = Từ P.Khách (tối ưu trong nhà), false = Từ Thềm sảnh
+    let altarWinRound = false;  // false = Chữ nhật, true = Tròn
 
     function syncAllOptions() {
       houseGroup.scale.x = isOption2 ? -1 : 1;
@@ -2575,8 +2712,12 @@
       circleSideSelect.value = circleWorldSide;
       sideDoorBtn.textContent = sideDoorEnabled ? 'Cửa hông: Bật' : 'Cửa hông: Tắt';
       sideDoorBtn.classList.toggle('active', sideDoorEnabled);
+      altarWinRectGrp.visible = !altarWinRound;
+      altarWinRoundGrp.visible = altarWinRound;
       altarDoorBtn.textContent = altarFromLiving ? 'Cửa P.Thờ: Từ P.Khách' : 'Cửa P.Thờ: Từ Thềm';
       altarDoorBtn.classList.toggle('active', altarFromLiving);
+      altarWinBtn.textContent = altarWinRound ? 'Sổ P.Thờ: Tròn' : 'Sổ P.Thờ: Chữ nhật';
+      altarWinBtn.classList.toggle('active', altarWinRound);
 
       // 5) Lật nhãn phòng & preset camera
       const cx = HX + HW / 2;
@@ -2607,6 +2748,10 @@
     });
     altarDoorBtn.addEventListener('click', () => {
       altarFromLiving = !altarFromLiving;
+      syncAllOptions();
+    });
+    altarWinBtn.addEventListener('click', () => {
+      altarWinRound = !altarWinRound;
       syncAllOptions();
     });
     syncAllOptions();
@@ -2702,7 +2847,7 @@
         woodBase: '#c69a6c',
         woodGrain: '#a4774a',
         altarFloor: '#dfc9a4',
-        porchFloor: '#ddd6ca',
+        porchFloor: '#6b737c',
         wcBase: '#e8ecee',
         wcLine: '#cdd5da',
         yardBase: '#8c9298',
