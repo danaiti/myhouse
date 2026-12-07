@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v32</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v33</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -137,6 +137,10 @@
 
       <button id="toggle-side-door-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Cửa hông: Bật
+      </button>
+
+      <button id="toggle-altar-door-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Cửa P.Thờ: Từ P.Khách
       </button>
 
       <button id="toggle-roof-btn" class="btn-pill text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
@@ -704,7 +708,11 @@
     houseGroup.add(hBox(4.50, 0.08, 3.40, 2.92, 0.03, FLOOR_Y, matWcFl, false));
 
     // Front Porch (Sảnh chính: 4.5 × 1.8m) + 5 BẬC TAM CẤP ĐÁ ĐEN CỔ TRẮNG + 2 BỒN HOA MẶT TIỀN (THEO MẪU ẢNH!)
-    houseGroup.add(hBox(0.05, 14.40, 4.45, 1.80, 0.03, FLOOR_Y, matPorchFloor, false));
+    const porchFloorLiving = hBox(0.05, 14.90, 4.45, 1.30, 0.03, FLOOR_Y, matPorchFloor, false);
+    const porchFloorPorch  = hBox(0.05, 14.40, 4.45, 1.80, 0.03, FLOOR_Y, matPorchFloor, false);
+    porchFloorPorch.visible = false;
+    houseGroup.add(porchFloorLiving);
+    houseGroup.add(porchFloorPorch);
     const matStepBlack = new THREE.MeshStandardMaterial({ color: 0x1d2228, roughness: 0.32, metalness: 0.12 });
     const matStepWhite = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.55 });
     const matPlanterStone = new THREE.MeshStandardMaterial({ color: 0x8d939c, roughness: 0.78 });
@@ -932,13 +940,45 @@
     addWindowSegment(8.00, 14.00, 8.00, 15.40);
     addWallSegment(8.00, 15.40, 8.00, 16.20, 0.20);
 
-    // Front Facade Wall (Phòng Khách at z = 14.40, P. Thờ flush at z = 16.20!)
-    addWallSegment(0, 14.40, 1.35, 14.40, 0.20);
-    addDoorLeaf(1.35, 14.40, 0.90, -0.35, true);
-    addDoorLeaf(3.25, 14.40, 0.90, Math.PI + 0.35, true);
-    addLintelWall(1.35, 14.40, 3.25, 14.40, 2.15, 0.20);
-    addWallSegment(3.25, 14.40, 4.50, 14.40, 0.20);
-    addWallSegment(4.50, 14.40, 4.50, 16.20, 0.20);
+    // --- 2 PHƯƠNG ÁN CỬA PHÒNG THỜ (ĐỒNG BỘ VÁCH MẶT TIỀN PHÒNG KHÁCH):
+    //     1) TỪ PHÒNG KHÁCH (Mặc định — Tối ưu nhất): Đẩy cửa chính P.Khách ra z=14.90 (+0,5m), mở cửa P.Thờ rộng 1,26m đi hoàn toàn trong nhà!
+    //     2) TỪ THỀM / SẢNH CHÍNH: Giữ cửa chính ở z=14.40 (sảnh sâu 1,8m), đóng kín vách P.Khách, mở cửa 2 cánh rộng 1,30m trực tiếp từ thềm sảnh!
+    const altarLivingGrp = new THREE.Group(); wallsGroup.add(altarLivingGrp);
+    const altarPorchGrp  = new THREE.Group(); altarPorchGrp.visible = false; wallsGroup.add(altarPorchGrp);
+
+    // [PA A: VÀO P.THỜ TỪ PHÒNG KHÁCH]
+    addWallSegment(0, 14.40, 0, 14.90, 0.20, 0, null, matWall, altarLivingGrp); // Nối dài tường trái P.Khách thêm 0,5m
+    addWallSegment(0, 14.90, 1.35, 14.90, 0.20, 0, null, matWall, altarLivingGrp);
+    addDoorLeaf(1.35, 14.90, 0.90, -0.35, true, 2.15, altarLivingGrp);
+    addDoorLeaf(3.25, 14.90, 0.90, Math.PI + 0.35, true, 2.15, altarLivingGrp);
+    addLintelWall(1.35, 14.90, 3.25, 14.90, 2.15, 0.20, altarLivingGrp);
+    addWallSegment(3.25, 14.90, 4.50, 14.90, 0.20, 0, null, matWall, altarLivingGrp);
+    // Vách ngăn P.Thờ: mở cửa rộng 1,26m (z = 13.52..14.78) khung gỗ trang trọng đi thẳng từ P.Khách; đóng kín phần giáp thềm (z=14.78..16.20)!
+    addWallSegment(4.50, 13.40, 4.50, 13.52, 0.16, 0, null, matWall, altarLivingGrp);
+    addLintelWall(4.50, 13.52, 4.50, 14.78, 2.30, 0.16, altarLivingGrp);
+    addWallSegment(4.50, 14.78, 4.50, 16.20, 0.20, 0, null, matWall, altarLivingGrp);
+    // Khung bao gỗ trang trọng cho lối vào Phòng Thờ rộng 1,26m
+    [13.54, 14.76].forEach((fz) => {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.20, 2.30, 0.06), matWoodDark);
+      jamb.position.set(4.50 - HW / 2, 1.15, fz); jamb.castShadow = true; altarLivingGrp.add(jamb);
+    });
+    const headFrame = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.07, 1.28), matWoodDark);
+    headFrame.position.set(4.50 - HW / 2, 2.28, 14.15); altarLivingGrp.add(headFrame);
+
+    // [PA B: VÀO P.THỜ TỪ THỀM / SẢNH CHÍNH]
+    addWallSegment(0, 14.40, 1.35, 14.40, 0.20, 0, null, matWall, altarPorchGrp);
+    addDoorLeaf(1.35, 14.40, 0.90, -0.35, true, 2.15, altarPorchGrp);
+    addDoorLeaf(3.25, 14.40, 0.90, Math.PI + 0.35, true, 2.15, altarPorchGrp);
+    addLintelWall(1.35, 14.40, 3.25, 14.40, 2.15, 0.20, altarPorchGrp);
+    addWallSegment(3.25, 14.40, 4.50, 14.40, 0.20, 0, null, matWall, altarPorchGrp);
+    // Đóng kín hoàn toàn tường giữa P.Khách & P.Thờ (z=13.40..14.65); mở cửa 2 cánh rộng 1,30m từ thềm sảnh (z=14.65..15.95)!
+    addWallSegment(4.50, 13.40, 4.50, 14.65, 0.18, 0, null, matWall, altarPorchGrp);
+    addDoorLeaf(4.50, 14.65, 0.64, -Math.PI * 0.65, true, 2.20, altarPorchGrp);
+    addDoorLeaf(4.50, 15.95, 0.64, Math.PI * 0.65, true, 2.20, altarPorchGrp);
+    addLintelWall(4.50, 14.65, 4.50, 15.95, 2.20, 0.20, altarPorchGrp);
+    addWallSegment(4.50, 15.95, 4.50, 16.20, 0.20, 0, null, matWall, altarPorchGrp);
+
+    // Mặt tiền Phòng Thờ (z = 16.20) dùng chung cho cả 2 PA
     addWallSegment(4.50, 16.20, 5.20, 16.20, 0.20);
     addWindowSegment(5.20, 16.20, 7.30, 16.20);
     addWallSegment(7.30, 16.20, 8.00, 16.20, 0.20);
@@ -1037,9 +1077,7 @@
     addWallSegment(4.50, 10.00, 4.50, 13.40, 0.16);
     addWallSegment(4.50, 13.40, 8.00, 13.40, 0.14);
 
-    // 6. P. Thờ (3.50 × 2.80 m: z = 13.40..16.20 — giữ nguyên 2,80m!)
-    addWallSegment(4.50, 13.40, 4.50, 13.90, 0.14);
-    addWallSegment(4.50, 15.05, 4.50, 16.20, 0.14);
+    // 6. P. Thờ (3.50 × 2.80 m: z = 13.40..16.20 — vách cửa quản lý bởi altarLivingGrp / altarPorchGrp ở trên!)
 
     // 7. KỆ LAM GỖ TRANG TRÍ ÁP SÁT TƯỜNG NGĂN BẾP & PHÒNG KHÁCH (lx = 0.12..2.04, rộng 1,92m, theo đúng mẫu ảnh + chai, lọ, cúp!)
     const dividerShelfGroup = new THREE.Group();
@@ -2241,9 +2279,11 @@
     const optionBtn = document.getElementById('toggle-option-btn');
     const circleSideBtn = document.getElementById('toggle-circle-side-btn');
     const sideDoorBtn = document.getElementById('toggle-side-door-btn');
+    const altarDoorBtn = document.getElementById('toggle-altar-door-btn');
     let isOption2 = false;
     let circleWorldSide = 'left'; // 'left' | 'right' (trái/phải thực tế trên màn hình!)
     let sideDoorEnabled = true;
+    let altarFromLiving = true; // true = Từ P.Khách (tối ưu trong nhà), false = Từ Thềm sảnh
 
     function syncAllOptions() {
       houseGroup.scale.x = isOption2 ? -1 : 1;
@@ -2271,6 +2311,12 @@
         porchSlimCol.position.x = (useInnerCorner ? 0.15 : 4.35) - HW / 2;
       }
 
+      // 3B) Đồng bộ cửa Phòng Thờ (Từ P.Khách vs Từ Thềm)
+      altarLivingGrp.visible = altarFromLiving;
+      altarPorchGrp.visible = !altarFromLiving;
+      porchFloorLiving.visible = altarFromLiving;
+      porchFloorPorch.visible = !altarFromLiving;
+
       // 4) Cập nhật chữ trên các nút
       optionBtn.textContent = isOption2 ? 'PA 2: Khách phải' : 'PA 1: Khách trái';
       optionBtn.classList.toggle('active', isOption2);
@@ -2278,6 +2324,8 @@
       circleSideBtn.classList.toggle('active', circleWorldSide === 'right');
       sideDoorBtn.textContent = sideDoorEnabled ? 'Cửa hông: Bật' : 'Cửa hông: Tắt';
       sideDoorBtn.classList.toggle('active', sideDoorEnabled);
+      altarDoorBtn.textContent = altarFromLiving ? 'Cửa P.Thờ: Từ P.Khách' : 'Cửa P.Thờ: Từ Thềm';
+      altarDoorBtn.classList.toggle('active', altarFromLiving);
 
       // 5) Lật nhãn phòng & preset camera
       const cx = HX + HW / 2;
@@ -2304,6 +2352,10 @@
     });
     sideDoorBtn.addEventListener('click', () => {
       sideDoorEnabled = !sideDoorEnabled;
+      syncAllOptions();
+    });
+    altarDoorBtn.addEventListener('click', () => {
+      altarFromLiving = !altarFromLiving;
       syncAllOptions();
     });
     syncAllOptions();
