@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v34</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v36</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -552,6 +552,30 @@
       gapDrain.position.set(HX - 0.40, 0.04, 9.50);
       gapDrain.receiveShadow = true;
       scene.add(gapDrain);
+
+      // BẬC CẦU THANG NGOÀI TRỜI TỪ CỬA KHU RỬA (+1,35m) ĐI XUỐNG VƯỜN SAU NHÀ CŨ (0,00m)!
+      const washStepCount = 7;
+      const washTopY = FLOOR_Y - 0.15; // 1.35 m
+      const stepW = 0.29, stepZCenter = HZ - 0.70, stepDepthZ = 1.08;
+      for (let ws = 0; ws < washStepCount; ws++) {
+        const sTop = washTopY - ws * (washTopY / washStepCount);
+        const st = new THREE.Mesh(new THREE.BoxGeometry(stepW, sTop, stepDepthZ), matGranite);
+        st.position.set(HX - stepW * (ws + 0.5), sTop / 2, stepZCenter);
+        st.castShadow = true; st.receiveShadow = true;
+        scene.add(st);
+      }
+      // Tay vịn thép đen dọc mép bậc thang xuống vườn sau nhà cũ
+      const railRun = washStepCount * stepW;
+      const wRail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(railRun, washTopY), 0.05, 0.05), matStoneDark);
+      wRail.position.set(HX - railRun / 2, washTopY / 2 + 0.85, stepZCenter - stepDepthZ / 2 + 0.05);
+      wRail.rotation.z = Math.atan2(washTopY, railRun);
+      wRail.castShadow = true; scene.add(wRail);
+      [0.15, railRun - 0.15].forEach((off, idx) => {
+        const py = idx === 0 ? washTopY : 0.20;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.90, 0.05), matStoneDark);
+        post.position.set(HX - off, py + 0.45, stepZCenter - stepDepthZ / 2 + 0.05);
+        scene.add(post);
+      });
     })();
 
     // Low perimeter boundary walls around parcel (low 0.9m height so view is unobstructed)
@@ -839,23 +863,9 @@
       return mesh;
     }
 
-    function addWindowSegment(x1, z1, x2, z2, sillH = 0.85, topH = 2.15) {
-      // Sill wall below window
-      addWallSegment(x1, z1, x2, z2, 0.18, 0, sillH, matWall);
-      // Glass pane
-      const dx = x2 - x1, dz = z2 - z1;
-      const len = Math.hypot(dx, dz);
-      const gh = topH - sillH;
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(len, gh, 0.05), matGlass);
-      pane.position.set((x1 + x2) / 2 - HW / 2, sillH + gh / 2, (z1 + z2) / 2);
-      pane.rotation.y = -Math.atan2(dz, dx);
-      wallsGroup.add(pane);
-      // Window frame top & bottom
-      const fBot = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.14), matStoneDark);
-      fBot.position.set((x1 + x2) / 2 - HW / 2, sillH + 0.025, (z1 + z2) / 2);
-      fBot.rotation.y = -Math.atan2(dz, dx);
-      wallsGroup.add(fBot);
-    }
+    const matAlumBlack = new THREE.MeshStandardMaterial({ color: 0x1a1f24, roughness: 0.35, metalness: 0.35 });
+    const matCurtain   = new THREE.MeshStandardMaterial({ color: 0xede6da, roughness: 0.90 });
+    const matCurtainFold = new THREE.MeshStandardMaterial({ color: 0xdfd6c7, roughness: 0.92 });
 
     function addLintelWall(x1, z1, x2, z2, yStart, thick = 0.20, parentGrp = wallsGroup) {
       const dx = x2 - x1, dz = z2 - z1;
@@ -871,35 +881,139 @@
       lintelSegments.push({ mesh, yStart });
     }
 
+    function addWindowSegment(x1, z1, x2, z2, sillH = 0.85, topH = 2.20, withCurtain = true, parentGrp = wallsGroup) {
+      // Tường bệ dưới & tường lanh tô phía trên cửa sổ
+      addWallSegment(x1, z1, x2, z2, 0.18, 0, sillH, matWall, parentGrp);
+      addLintelWall(x1, z1, x2, z2, topH, 0.18, parentGrp);
+
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const gh = topH - sillH;
+      const wg = new THREE.Group();
+      wg.position.set((x1 + x2) / 2 - HW / 2, sillH, (z1 + z2) / 2);
+      wg.rotation.y = -Math.atan2(dz, dx);
+      parentGrp.add(wg);
+
+      // Kính cường lực
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(len - 0.08, gh - 0.08, 0.035), matGlass);
+      pane.position.set(0, gh / 2, 0);
+      wg.add(pane);
+
+      // Khung nhôm Xingfa đen 4 cạnh + đố ngang tách ô thoáng trên + đố đứng chia cánh
+      const fBot = new THREE.Mesh(new THREE.BoxGeometry(len, 0.055, 0.14), matAlumBlack);
+      fBot.position.set(0, 0.0275, 0); wg.add(fBot);
+      const fTop = new THREE.Mesh(new THREE.BoxGeometry(len, 0.055, 0.14), matAlumBlack);
+      fTop.position.set(0, gh - 0.0275, 0); wg.add(fTop);
+      [-len / 2 + 0.028, len / 2 - 0.028].forEach((ox) => {
+        const fSide = new THREE.Mesh(new THREE.BoxGeometry(0.056, gh, 0.14), matAlumBlack);
+        fSide.position.set(ox, gh / 2, 0); wg.add(fSide);
+      });
+      if (gh >= 1.15) {
+        const transom = new THREE.Mesh(new THREE.BoxGeometry(len - 0.06, 0.045, 0.11), matAlumBlack);
+        transom.position.set(0, gh - 0.30, 0); wg.add(transom);
+      }
+      if (len >= 1.10) {
+        const mul = new THREE.Mesh(new THREE.BoxGeometry(0.05, gh - 0.08, 0.11), matAlumBlack);
+        mul.position.set(0, gh / 2, 0); wg.add(mul);
+      }
+
+      // Rèm vải 2 bên treo hoàn toàn BÊN TRONG PHÒNG (tính đúng pháp tuyến hướng vào tâm nhà x=4.0, z=8.0!)
+      if (withCurtain && z1 > -0.1) {
+        const theta = -Math.atan2(dz, dx);
+        const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+        // Local +Z sau khi xoay Y một góc theta sẽ đi theo vector (sin(theta), 0, cos(theta))
+        const nx = Math.sin(theta), nz = Math.cos(theta);
+        const dotToCenter = nx * (4.0 - mx) + nz * (8.0 - mz);
+        const inSign = dotToCenter >= 0 ? 1 : -1;
+        const cz = inSign * 0.16;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len + 0.22, 8), matAlumBlack);
+        rod.rotation.z = Math.PI / 2;
+        rod.position.set(0, gh + 0.06, cz);
+        wg.add(rod);
+        const curW = Math.min(0.30, len * 0.20);
+        const curH = gh + 0.18;
+        [-1, 1].forEach((side) => {
+          const drape = new THREE.Mesh(new THREE.BoxGeometry(curW, curH, 0.05), matCurtain);
+          drape.position.set(side * (len / 2 - curW / 2 + 0.05), gh / 2 - 0.04, cz);
+          drape.castShadow = true; wg.add(drape);
+          const fold = new THREE.Mesh(new THREE.BoxGeometry(curW * 0.36, curH - 0.02, 0.06), matCurtainFold);
+          fold.position.set(side * (len / 2 - curW * 0.35 + 0.05), gh / 2 - 0.04, cz);
+          wg.add(fold);
+        });
+      }
+    }
+
     function addDoorLeaf(hx, hz, width, angleRad, isGlass = false, doorH = 2.15, parentGrp = wallsGroup) {
       const pivot = new THREE.Group();
       pivot.position.set(hx - HW / 2, 0, hz);
       const mat = isGlass ? matGlass : matWoodMed;
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(width, doorH, 0.045), mat);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(width, doorH, 0.04), mat);
       leaf.position.set(width / 2, doorH / 2, 0);
       leaf.castShadow = true;
       pivot.add(leaf);
-      // Frame border for glass door
       if (isGlass) {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(width, 0.06, 0.06), matWoodDark);
-        frame.position.set(width / 2, doorH - 0.03, 0);
-        pivot.add(frame);
+        // Khung nhôm Xingfa đen 4 cạnh sắc nét cho cửa kính
+        const topF = new THREE.Mesh(new THREE.BoxGeometry(width, 0.065, 0.06), matAlumBlack);
+        topF.position.set(width / 2, doorH - 0.0325, 0); pivot.add(topF);
+        const botF = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, 0.06), matAlumBlack);
+        botF.position.set(width / 2, 0.04, 0); pivot.add(botF);
+        [0.03, width - 0.03].forEach((lx) => {
+          const sideF = new THREE.Mesh(new THREE.BoxGeometry(0.06, doorH, 0.06), matAlumBlack);
+          sideF.position.set(lx, doorH / 2, 0); pivot.add(sideF);
+        });
+        const midRail = new THREE.Mesh(new THREE.BoxGeometry(width - 0.06, 0.04, 0.055), matAlumBlack);
+        midRail.position.set(width / 2, doorH * 0.42, 0); pivot.add(midRail);
       }
       pivot.rotation.y = angleRad;
       parentGrp.add(pivot);
     }
 
+    function addMainEntranceCurtains(zDoor, parentGrp) {
+      // Khung đố cố định ô thoáng trên cửa chính + rèm vải 2 bên mặt trong Phòng Khách!
+      const transomGlass = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.34, 0.04), matGlass);
+      transomGlass.position.set(2.30 - HW / 2, 2.32, zDoor); parentGrp.add(transomGlass);
+      const transomBar = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.055, 0.14), matAlumBlack);
+      transomBar.position.set(2.30 - HW / 2, 2.16, zDoor); parentGrp.add(transomBar);
+      const transomTop = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.055, 0.14), matAlumBlack);
+      transomTop.position.set(2.30 - HW / 2, 2.50, zDoor); parentGrp.add(transomTop);
+      // Thanh treo rèm + 2 dải rèm cửa chính rủ dài chạm sàn hoàn toàn BÊN TRONG Phòng Khách (zDoor - 0.22, cách hẳn mặt tường trong!)
+      const curZ = zDoor - 0.22;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.60, 10), matAlumBlack);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(2.30 - HW / 2, 2.62, curZ);
+      parentGrp.add(rod);
+      [1.14, 3.46].forEach((cx) => {
+        const drape = new THREE.Mesh(new THREE.BoxGeometry(0.38, 2.58, 0.07), matCurtain);
+        drape.position.set(cx - HW / 2, 1.30, curZ);
+        drape.castShadow = true; parentGrp.add(drape);
+        const fold = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.56, 0.085), matCurtainFold);
+        fold.position.set(cx - HW / 2, 1.30, curZ - 0.01);
+        parentGrp.add(fold);
+      });
+    }
+
     // --- OUTER WALLS (Exact 8.00 × 18.00 m) ---
-    // TƯỜNG BAO KHU RỬA PHÍA SAU (z = -1.80 .. 0.00, tường cao đủ + cửa sổ thoáng!)
+    // TƯỜNG BAO KHU RỬA PHÍA SAU (z = -1.80 .. 0.00) + CỬA ĐI XUỐNG VƯỜN BÊN NHÀ CŨ (TỰ ĐỒNG BỘ PA1 / PA2!)
     addWallSegment(0, -1.80, 1.20, -1.80, 0.18);
-    addWindowSegment(1.20, -1.80, 3.10, -1.80, 1.05, 2.05);
+    addWindowSegment(1.20, -1.80, 3.10, -1.80, 1.05, 2.05, false);
     addWallSegment(3.10, -1.80, 5.20, -1.80, 0.18);
-    addWindowSegment(5.20, -1.80, 7.00, -1.80, 1.05, 2.05);
+    addWindowSegment(5.20, -1.80, 7.00, -1.80, 1.05, 2.05, false);
     addWallSegment(7.00, -1.80, 8.00, -1.80, 0.18);
-    addWallSegment(0, -1.80, 0, -1.30, 0.18);
-    addWindowSegment(0, -1.30, 0, -0.40, 1.05, 2.05);
-    addWallSegment(0, -0.40, 0, 0, 0.18);
-    addWallSegment(8.00, -1.80, 8.00, 0, 0.18);
+
+    const pa1WashDoorGrp = new THREE.Group(); wallsGroup.add(pa1WashDoorGrp);
+    const pa2WashDoorGrp = new THREE.Group(); pa2WashDoorGrp.visible = false; wallsGroup.add(pa2WashDoorGrp);
+    // PA 1: cửa khu rửa mở tại local x = 0 (hướng thẳng sang vườn sau nhà cũ x=12.49!), vách x=8 kín
+    addWallSegment(0, -1.80, 0, -1.15, 0.18, 0, null, matWall, pa1WashDoorGrp);
+    addDoorLeaf(0, -1.15, 0.90, -Math.PI * 0.25, true, 2.05, pa1WashDoorGrp);
+    addLintelWall(0, -1.15, 0, -0.25, 2.05, 0.18, pa1WashDoorGrp);
+    addWallSegment(0, -0.25, 0, 0, 0.18, 0, null, matWall, pa1WashDoorGrp);
+    addWallSegment(8.00, -1.80, 8.00, 0, 0.18, 0, null, matWall, pa1WashDoorGrp);
+    // PA 2: khi lật gương, local x = 8.00 quay sang vườn sau nhà cũ -> mở cửa khu rửa tại x = 8.00, vách x = 0 kín!
+    addWallSegment(0, -1.80, 0, 0, 0.18, 0, null, matWall, pa2WashDoorGrp);
+    addWallSegment(8.00, -1.80, 8.00, -1.15, 0.18, 0, null, matWall, pa2WashDoorGrp);
+    addDoorLeaf(8.00, -1.15, 0.90, Math.PI * 0.25, true, 2.05, pa2WashDoorGrp);
+    addLintelWall(8.00, -1.15, 8.00, -0.25, 2.05, 0.18, pa2WashDoorGrp);
+    addWallSegment(8.00, -0.25, 8.00, 0, 0.18, 0, null, matWall, pa2WashDoorGrp);
 
     // Top Rear Wall (z = 0, x = 0..8.00) với CỬA HẬU mở từ cuối hành lang (x=3.45..4.35) ra khu rửa!
     addWallSegment(0, 0, 3.45, 0, 0.20);
@@ -949,9 +1063,10 @@
     // [PA A: VÀO P.THỜ TỪ PHÒNG KHÁCH]
     addWallSegment(0, 14.40, 0, 14.90, 0.20, 0, null, matWall, altarLivingGrp); // Nối dài tường trái P.Khách thêm 0,5m
     addWallSegment(0, 14.90, 1.35, 14.90, 0.20, 0, null, matWall, altarLivingGrp);
-    addDoorLeaf(1.35, 14.90, 0.90, -0.35, true, 2.15, altarLivingGrp);
-    addDoorLeaf(3.25, 14.90, 0.90, Math.PI + 0.35, true, 2.15, altarLivingGrp);
-    addLintelWall(1.35, 14.90, 3.25, 14.90, 2.15, 0.20, altarLivingGrp);
+    addDoorLeaf(1.35, 14.90, 0.94, -0.35, true, 2.15, altarLivingGrp);
+    addDoorLeaf(3.25, 14.90, 0.94, Math.PI + 0.35, true, 2.15, altarLivingGrp);
+    addLintelWall(1.35, 14.90, 3.25, 14.90, 2.52, 0.20, altarLivingGrp);
+    addMainEntranceCurtains(14.90, altarLivingGrp);
     addWallSegment(3.25, 14.90, 4.50, 14.90, 0.20, 0, null, matWall, altarLivingGrp);
     // Vách ngăn P.Thờ: mở cửa rộng 1,26m (z = 13.52..14.78) khung gỗ trang trọng đi thẳng từ P.Khách; đóng kín phần giáp thềm (z=14.78..16.20)!
     addWallSegment(4.50, 13.40, 4.50, 13.52, 0.16, 0, null, matWall, altarLivingGrp);
@@ -967,9 +1082,10 @@
 
     // [PA B: VÀO P.THỜ TỪ THỀM / SẢNH CHÍNH]
     addWallSegment(0, 14.40, 1.35, 14.40, 0.20, 0, null, matWall, altarPorchGrp);
-    addDoorLeaf(1.35, 14.40, 0.90, -0.35, true, 2.15, altarPorchGrp);
-    addDoorLeaf(3.25, 14.40, 0.90, Math.PI + 0.35, true, 2.15, altarPorchGrp);
-    addLintelWall(1.35, 14.40, 3.25, 14.40, 2.15, 0.20, altarPorchGrp);
+    addDoorLeaf(1.35, 14.40, 0.94, -0.35, true, 2.15, altarPorchGrp);
+    addDoorLeaf(3.25, 14.40, 0.94, Math.PI + 0.35, true, 2.15, altarPorchGrp);
+    addLintelWall(1.35, 14.40, 3.25, 14.40, 2.52, 0.20, altarPorchGrp);
+    addMainEntranceCurtains(14.40, altarPorchGrp);
     addWallSegment(3.25, 14.40, 4.50, 14.40, 0.20, 0, null, matWall, altarPorchGrp);
     // Đóng kín hoàn toàn tường giữa P.Khách & P.Thờ (z=13.40..14.65); mở cửa 2 cánh rộng 1,30m từ thềm sảnh (z=14.65..15.95)!
     addWallSegment(4.50, 13.40, 4.50, 14.65, 0.18, 0, null, matWall, altarPorchGrp);
@@ -2338,6 +2454,8 @@
       pa2DoorSolidGrp.visible = !pa2DoorOn;
       pa1StairGardenSteps.visible = pa1DoorOn;
       pa2KitchenGardenSteps.visible = pa2DoorOn;
+      pa1WashDoorGrp.visible = !isOption2;
+      pa2WashDoorGrp.visible = isOption2;
 
       // 2) PA 2 (Khách phải) bật thêm 3 bậc tam cấp từ Sảnh chính bước thẳng xuống vườn chill (+1,00m)
       pa2PorchGardenSteps.visible = isOption2;
