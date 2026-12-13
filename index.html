@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v52</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v53</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -159,8 +159,8 @@
         Sổ P.Thờ: Chữ nhật
       </button>
 
-      <button id="toggle-roof-btn" class="btn-pill text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
-        Mái Nhật: Ẩn
+      <button id="toggle-roof-btn" class="btn-pill active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
+        Mái Nhật: Đang bật
       </button>
 
       <button id="toggle-labels-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
@@ -189,7 +189,7 @@
         <label for="color-palette-select" class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">Phối màu:</label>
         <select id="color-palette-select" aria-label="Chọn nhóm màu sơn và gạch" class="text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-300 bg-emerald-50/70 text-emerald-950 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
           <option value="warm_recommended">1. Trắng kem ấm &amp; Xám bazan (Đề xuất)</option>
-          <option value="modern_cool">2. Trắng sứ &amp; Ghi xám hiện đại</option>
+          <option value="modern_cool" selected>2. Trắng sứ &amp; Ghi xám hiện đại</option>
           <option value="japandi_sand">3. Be cát &amp; Gỗ ấm (Japandi)</option>
           <option value="luxury_greige">4. Ghi nhạt &amp; Mái xanh than</option>
           <option value="classic_cream">5. Vàng kem &amp; Ngói đỏ nâu</option>
@@ -557,16 +557,146 @@
       const matBgPink2 = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.72 }); // Hoa giấy đỏ hồng
       const matBgLight = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.75 }); // Hoa giấy hồng phấn
 
-      [[23.15, 29.4, 0.34], [23.80, 30.1, 0.38], [23.10, 31.0, 0.32], [23.75, 32.0, 0.40], [23.25, 33.1, 0.34], [23.85, 33.9, 0.30]].forEach(([bx, bz, rad], bi) => {
-        const sh = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), (bi % 2 === 0) ? matBgLeaf1 : matBgLeaf2);
-        sh.scale.set(1.05, 0.88, 1.05);
-        sh.position.set(bx, YARD_TOP_Y + rad * 0.78, bz);
-        sh.castShadow = true; phase2GardenExtras.add(sh);
-      });
-      const cornerTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 1.35, 8), matWoodDark);
-      cornerTrunk.position.set(23.45, YARD_TOP_Y + 0.68, 31.45); cornerTrunk.castShadow = true; phase2GardenExtras.add(cornerTrunk);
-      const cornerCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72, 1), matBgLeaf2);
-      cornerCrown.position.set(23.45, YARD_TOP_Y + 1.55, 31.45); cornerCrown.castShadow = true; phase2GardenExtras.add(cornerCrown);
+      // TIỂU CẢNH NHIỆT ĐỚI GÓC VƯỜN PHẢI (3 TẦNG: CHUỐI MỎ KÉT + DỨA VẠN PHÁT + LƯỠI HỔ + VIỀN SỎI/DƯƠNG XỈ — HIỆN CẢ GĐ 1 & FULL!)
+      (function buildTropicalCornerGarden() {
+        const matBananaLeaf1 = new THREE.MeshStandardMaterial({ color: 0x2a7a3b, roughness: 0.52, side: THREE.DoubleSide });
+        const matBananaLeaf2 = new THREE.MeshStandardMaterial({ color: 0x3f9649, roughness: 0.48, side: THREE.DoubleSide });
+        const matBananaStem  = new THREE.MeshStandardMaterial({ color: 0x4d7c2b, roughness: 0.65 });
+        const matHeliconia   = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.40, emissive: 0x9a3412, emissiveIntensity: 0.15 });
+        const matHeliTip     = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42 });
+        const matPandanus1   = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.55, side: THREE.DoubleSide });
+        const matPandanus2   = new THREE.MeshStandardMaterial({ color: 0xbef264, roughness: 0.50, side: THREE.DoubleSide });
+        const matSnakeGreen  = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.48, side: THREE.DoubleSide });
+        const matSnakeEdge   = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.48, side: THREE.DoubleSide });
+        const matFern        = new THREE.MeshStandardMaterial({ color: 0x4d9e45, roughness: 0.62, side: THREE.DoubleSide });
+
+        // 1) Hình lá Chuối Mỏ Két (bản lá dài rộng giống chuối rừng)
+        const banShape = new THREE.Shape();
+        banShape.moveTo(0, 0);
+        banShape.quadraticCurveTo(0.14, 0.22, 0.13, 0.55);
+        banShape.quadraticCurveTo(0.09, 0.78, 0, 0.90);
+        banShape.quadraticCurveTo(-0.09, 0.78, -0.13, 0.55);
+        banShape.quadraticCurveTo(-0.14, 0.22, 0, 0);
+        const banLeafGeo = new THREE.ShapeGeometry(banShape, 8);
+        banLeafGeo.rotateX(Math.PI * 0.36);
+
+        // 2) Hình lá dài nhọn (Dứa Vạn Phát — xòe rủ nhọn)
+        const spikeShape = new THREE.Shape();
+        spikeShape.moveTo(0, 0);
+        spikeShape.quadraticCurveTo(0.036, 0.22, 0.020, 0.52);
+        spikeShape.lineTo(0, 0.74);
+        spikeShape.lineTo(-0.020, 0.52);
+        spikeShape.quadraticCurveTo(-0.036, 0.22, 0, 0);
+        const spikeGeo = new THREE.ShapeGeometry(spikeShape, 6);
+        spikeGeo.rotateX(Math.PI * 0.30);
+
+        // 3) Hình lá kiếm dựng thẳng (Cây Lưỡi Hổ)
+        const swordShape = new THREE.Shape();
+        swordShape.moveTo(-0.022, 0);
+        swordShape.lineTo(0.022, 0);
+        swordShape.quadraticCurveTo(0.038, 0.34, 0.024, 0.56);
+        swordShape.lineTo(0, 0.70);
+        swordShape.lineTo(-0.024, 0.56);
+        swordShape.quadraticCurveTo(-0.038, 0.34, -0.022, 0);
+        const swordGeo = new THREE.ShapeGeometry(swordShape, 6);
+
+        const stemGeo = new THREE.CylinderGeometry(0.018, 0.026, 1, 6);
+
+        // TẦNG 1 (Sát tường rào phải): 4 khóm CHUỐI MỎ KÉT / CHUỐI RỪNG CẢNH (cao 1,6–2,1m) + hoa cam-vàng
+        [[23.85, 29.35, 1.05], [23.88, 30.85, 1.15], [23.82, 32.30, 1.10], [23.88, 33.75, 0.96]].forEach(([cx, cz, sc], ci) => {
+          const clump = new THREE.Group();
+          clump.position.set(cx, YARD_TOP_Y + 0.02, cz);
+          const stalkCount = 7;
+          for (let i = 0; i < stalkCount; i++) {
+            const ang = (i / stalkCount) * Math.PI * 2 + ci * 0.7;
+            const h = (1.15 + ((i * 29 + ci * 13) % 7) * 0.11) * sc;
+            const sGrp = new THREE.Group();
+            sGrp.rotation.y = ang;
+            const st = new THREE.Mesh(stemGeo, matBananaStem);
+            st.scale.set(1, h, 1);
+            st.position.set(0, h / 2, 0.08);
+            st.rotation.x = 0.16;
+            st.castShadow = true;
+            sGrp.add(st);
+            const lf = new THREE.Mesh(banLeafGeo, (i + ci) % 2 === 0 ? matBananaLeaf1 : matBananaLeaf2);
+            lf.position.set(0, h * 0.92, 0.16);
+            lf.scale.set(sc * 0.95, sc * 0.95, sc * 1.05);
+            lf.castShadow = true;
+            sGrp.add(lf);
+            clump.add(sGrp);
+          }
+          // 2 bông hoa Chuối Mỏ Két màu cam-vàng nổi bật vươn giữa khóm
+          for (let f = 0; f < 2; f++) {
+            const fAng = f * 2.4 + ci;
+            const fh = 1.38 * sc;
+            const fStem = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.014, fh, 5), matBananaStem);
+            fStem.position.set(Math.cos(fAng) * 0.14, fh / 2, Math.sin(fAng) * 0.14);
+            clump.add(fStem);
+            const bract = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 5), matHeliconia);
+            bract.position.set(Math.cos(fAng) * 0.16, fh + 0.08, Math.sin(fAng) * 0.16);
+            bract.rotation.set(0.35, fAng, 0.25);
+            clump.add(bract);
+            const tip = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.12, 5), matHeliTip);
+            tip.position.set(Math.cos(fAng) * 0.19, fh + 0.16, Math.sin(fAng) * 0.19);
+            tip.rotation.set(0.45, fAng, 0.30);
+            clump.add(tip);
+          }
+          scene.add(clump);
+        });
+
+        // TẦNG 2 (Giữa bồn): 4 bụi DỨA VẠN PHÁT lá dài nhọn sọc vàng-xanh xòe rộng
+        [[23.22, 29.25, 0.95], [23.26, 30.75, 1.05], [23.20, 32.25, 1.00], [23.28, 33.70, 0.92]].forEach(([px, pz, sc], pi) => {
+          const ros = new THREE.Group();
+          ros.position.set(px, YARD_TOP_Y + 0.02, pz);
+          // 2 vòng lá xòe 360 độ (vòng ngoài xòe thấp, vòng trong vươn cao hơn)
+          for (let ring = 0; ring < 2; ring++) {
+            const n = ring === 0 ? 11 : 8;
+            for (let i = 0; i < n; i++) {
+              const ang = (i / n) * Math.PI * 2 + ring * 0.35 + pi;
+              const blade = new THREE.Mesh(spikeGeo, (i % 3 === 0) ? matPandanus2 : matPandanus1);
+              blade.rotation.y = ang;
+              blade.rotation.x = ring === 0 ? 0.42 : 0.12;
+              const s = (ring === 0 ? 1.05 : 0.85) * sc;
+              blade.scale.set(s, s, s);
+              blade.castShadow = true;
+              ros.add(blade);
+            }
+          }
+          scene.add(ros);
+        });
+
+        // TẦNG 2B (Xen kẽ phía trước): 4 khóm CÂY LƯỠI HỔ lá kiếm dài nhọn dựng thẳng đứng
+        [[22.94, 30.00], [22.96, 31.50], [22.94, 33.00], [23.02, 34.15]].forEach(([sx, sz], si) => {
+          const grp = new THREE.Group();
+          grp.position.set(sx, YARD_TOP_Y + 0.02, sz);
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + si * 0.4;
+            const r = 0.04 + (i % 3) * 0.055;
+            const b = new THREE.Mesh(swordGeo, (i % 3 === 0) ? matSnakeEdge : matSnakeGreen);
+            b.position.set(Math.cos(ang) * r, 0, Math.sin(ang) * r);
+            b.rotation.set(((i % 3) - 1) * 0.07, ang, ((i % 2) ? 0.06 : -0.06));
+            const hSc = 0.78 + ((i * 19 + si * 7) % 5) * 0.10;
+            b.scale.set(1.0, hSc, 1.0);
+            b.castShadow = true;
+            grp.add(b);
+          }
+          scene.add(grp);
+        });
+
+        // TẦNG 3 (Viền sát bó vỉa): các bụi dương xỉ thấp mềm mại
+        for (let fz = 29.0; fz <= 34.2; fz += 0.75) {
+          const fern = new THREE.Group();
+          fern.position.set(22.74, YARD_TOP_Y + 0.02, fz);
+          for (let k = 0; k < 7; k++) {
+            const fl = new THREE.Mesh(spikeGeo, matFern);
+            fl.rotation.y = (k / 7) * Math.PI * 2;
+            fl.rotation.x = 0.55;
+            fl.scale.set(0.42, 0.42, 0.42);
+            fern.add(fl);
+          }
+          scene.add(fern);
+        }
+      })();
 
       const bgTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.85, 8), matWoodDark);
       bgTrunk.position.set(24.12, YARD_TOP_Y + 0.88, 32.60);
@@ -912,12 +1042,119 @@
     houseGroup.add(hBox(4.90, 16.18, 2.94, 0.96, 0.06, YARD_TOP_Y + 0.50, matStepBlack, true));
     houseGroup.add(hBox(4.98, 16.28, 2.78, 0.76, 0.08, YARD_TOP_Y + 0.48, new THREE.MeshStandardMaterial({ color: 0x4b382a, roughness: 0.95 }), false));
     houseGroup.add(hBox(7.82, 16.20, 0.32, 0.94, 0.62, YARD_TOP_Y, matStepBlack, true));
-    for (let fx = 5.18; fx <= 7.58; fx += 0.34) {
-      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.20, 0), (Math.round(fx * 10) % 2 === 0) ? matShrub1 : matShrub2);
-      bush.scale.set(1.15, 0.9, 1.05);
-      bush.position.set(fx - HW / 2, YARD_TOP_Y + 0.66, 16.66);
-      bush.castShadow = true; houseGroup.add(bush);
-    }
+    // Phủ sỏi trắng mặt bồn hoa + Trồng hàng TRÚC QUÂN TỬ THÂN VÀNG (Bambusa multiplex) cỡ ngón tay!
+    houseGroup.add(hBox(4.99, 16.29, 2.76, 0.74, 0.03, YARD_TOP_Y + 0.54, new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.92 }), false));
+    (function buildAltarYellowBamboo() {
+      const matBambooYellow = new THREE.MeshStandardMaterial({ color: 0xdca928, roughness: 0.38, metalness: 0.06 });
+      const matBambooNode   = new THREE.MeshStandardMaterial({ color: 0x7c6a1e, roughness: 0.62 });
+      const matTwig         = new THREE.MeshStandardMaterial({ color: 0x6b8e36, roughness: 0.65 });
+      const matLeaf1 = new THREE.MeshStandardMaterial({ color: 0x3b7d34, roughness: 0.62, side: THREE.DoubleSide });
+      const matLeaf2 = new THREE.MeshStandardMaterial({ color: 0x529b44, roughness: 0.58, side: THREE.DoubleSide });
+      const matLeaf3 = new THREE.MeshStandardMaterial({ color: 0x6cb052, roughness: 0.55, side: THREE.DoubleSide });
+      const leafMats = [matLeaf1, matLeaf2, matLeaf3];
+      const baseSoilY = YARD_TOP_Y + 0.56;
+
+      // Tạo hình lá tre mảnh nhọn 2 đầu (lanceolate) rủ nhẹ tự nhiên
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, 0);
+      leafShape.quadraticCurveTo(0.018, 0.06, 0.012, 0.13);
+      leafShape.quadraticCurveTo(0.005, 0.175, 0, 0.205);
+      leafShape.quadraticCurveTo(-0.005, 0.175, -0.012, 0.13);
+      leafShape.quadraticCurveTo(-0.018, 0.06, 0, 0);
+      const leafGeo = new THREE.ShapeGeometry(leafShape, 6);
+      // Xoay lá nằm ngang vươn ra phía +Z và hơi rủ đầu xuống
+      leafGeo.rotateX(Math.PI * 0.44);
+
+      const culmGeoCache = new THREE.CylinderGeometry(0.012, 0.016, 1, 7);
+      const nodeGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.014, 7);
+      const twigGeo = new THREE.CylinderGeometry(0.003, 0.0045, 0.16, 5);
+
+      // 26 thân Trúc Quân Tử thân vàng CAO ĐỀU NHAU (~2,10–2,24m) xếp 2 hàng so le suốt bồn hoa!
+      const count = 26;
+      for (let idx = 0; idx < count; idx++) {
+        const t = idx / (count - 1);
+        const sx = 5.06 + t * 2.66;
+        const row = idx % 2;
+        const sz = row === 0 ? 16.44 : 16.60;
+        // Chiều cao đều nhau, ngọn trúc vừa chạm đúng cạnh dưới vòng tròn nhỏ của cửa sổ P.Thờ (world Y ≈ 2.78m -> h ≈ 1.47m từ mặt bồn 1.31m!)
+        const h = 1.44 + ((idx * 37) % 7) * 0.01;
+        const tiltX = (((idx * 17) % 7) - 3) * 0.008;
+        const tiltZ = (((idx * 23) % 7) - 3) * 0.009;
+
+        const g = new THREE.Group();
+        g.position.set(sx - HW / 2, baseSoilY, sz);
+        g.rotation.set(tiltZ, 0, tiltX);
+
+        // Thân trúc vàng mảnh cỡ ngón tay
+        const culm = new THREE.Mesh(culmGeoCache, matBambooYellow);
+        culm.scale.set(1, h, 1);
+        culm.position.y = h / 2;
+        culm.castShadow = true;
+        g.add(culm);
+
+        // Đốt trúc ngang cách đều 0.28m + cành lá tre mảnh mọc ra từ nửa trên thân trúc
+        let nodeIdx = 0;
+        for (let ny = 0.28; ny < h - 0.06; ny += 0.28) {
+          const node = new THREE.Mesh(nodeGeo, matBambooNode);
+          node.position.y = ny;
+          g.add(node);
+
+          // Mọc chùm lá tre thanh mảnh ở các đốt từ độ cao 0.56m trở lên (cân đối với chiều cao 1,47m)
+          if (ny >= 0.55) {
+            const branches = ny > h - 0.35 ? 3 : 2;
+            for (let b = 0; b < branches; b++) {
+              const yaw = (idx * 2.1 + nodeIdx * 1.9 + b * 2.2) % (Math.PI * 2);
+              const br = new THREE.Group();
+              br.position.set(0, ny, 0);
+              br.rotation.y = yaw;
+
+              // Cành trúc mảnh vươn chéo lên
+              const twig = new THREE.Mesh(twigGeo, matTwig);
+              twig.position.set(0, 0.06, 0.065);
+              twig.rotation.x = Math.PI * 0.28;
+              br.add(twig);
+
+              // Chùm 5 chiếc lá tre hình mũi mác xòe quạt, rủ nhẹ
+              const fanAngles = [-0.55, -0.26, 0.0, 0.26, 0.55];
+              fanAngles.forEach((fa, li) => {
+                const leaf = new THREE.Mesh(leafGeo, leafMats[(idx + nodeIdx + li) % 3]);
+                leaf.position.set(0, 0.11 + (li === 2 ? 0.015 : 0), 0.11);
+                leaf.rotation.set(0.18 + Math.abs(fa) * 0.25, fa, fa * 0.3);
+                const sc = 0.85 + ((idx + li) % 4) * 0.09;
+                leaf.scale.set(sc, sc, sc);
+                br.add(leaf);
+              });
+              g.add(br);
+            }
+          }
+          nodeIdx++;
+        }
+
+        // Chùm lá ngọn rủ nhẹ trên đỉnh thân trúc
+        for (let k = 0; k < 5; k++) {
+          const topLeaf = new THREE.Mesh(leafGeo, leafMats[(idx + k) % 3]);
+          topLeaf.position.set(0, h, 0);
+          topLeaf.rotation.set(0.12, (k / 5) * Math.PI * 2 + idx * 0.5, 0);
+          topLeaf.scale.set(0.95, 0.95, 0.95);
+          g.add(topLeaf);
+        }
+
+        houseGroup.add(g);
+      }
+
+      // Viền cỏ lan chi mảnh sát mép trước bồn hoa
+      for (let fx = 5.12; fx <= 7.68; fx += 0.32) {
+        const tuft = new THREE.Group();
+        tuft.position.set(fx - HW / 2, baseSoilY + 0.02, 16.84);
+        for (let k = 0; k < 6; k++) {
+          const blade = new THREE.Mesh(leafGeo, matLeaf2);
+          blade.rotation.set(-0.22, (k / 6) * Math.PI * 2, 0);
+          blade.scale.set(0.75, 0.75, 0.85);
+          tuft.add(blade);
+        }
+        houseGroup.add(tuft);
+      }
+    })();
     // Cây hoa sứ / cây dáng gọn tạo điểm nhấn ngay bồn cạnh bậc tam cấp (giống y ảnh mẫu #2!) + chậu sứ góc phải
     (function addPorchAccentTree() {
       const tx = 4.76 - HW / 2, ty = FLOOR_Y + 0.02, tz = 16.68;
@@ -1323,14 +1560,14 @@
       const midMullion = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.16 - wy0, 0.12), matBlackFrame);
       midMullion.position.set(wcx, (wy0 + 2.16) / 2, wz); altarWinRectGrp.add(midMullion);
 
-      // [2] CỬA SỔ LỖ TRÒN PHÒNG THỜ (ĐƯỜNG KÍNH 1,30m, TÂM TẠI lx = 6.25, y = 1.76 — PHONG CÁCH THIỀN HIỆN ĐẠI!)
-      const awW = 3.50, awH = 3.30, awThick = 0.20, rHole = 0.64;
+      // [2] CỬA SỔ LỖ TRÒN PHÒNG THỜ MỞ RỘNG (ĐƯỜNG KÍNH 1,60m, TÂM TẠI lx = 6.25, y = 1.78 — SANG TRỌNG, CÂN ĐỐI!)
+      const awW = 3.50, awH = 3.30, awThick = 0.20, rHole = 0.80;
       const awShape = new THREE.Shape();
       awShape.moveTo(-awW / 2, 0); awShape.lineTo(awW / 2, 0);
       awShape.lineTo(awW / 2, awH); awShape.lineTo(-awW / 2, awH);
       awShape.closePath();
       const cHole = new THREE.Path();
-      cHole.absarc(0, 1.76, rHole, 0, Math.PI * 2, false);
+      cHole.absarc(0, 1.78, rHole, 0, Math.PI * 2, false);
       awShape.holes.push(cHole);
       const awGeo = new THREE.ExtrudeGeometry(awShape, { depth: awThick, bevelEnabled: false });
       awGeo.translate(0, 0, -awThick / 2);
@@ -1340,7 +1577,7 @@
       altarWinRoundGrp.add(roundWallMesh);
 
       // CỬA SỔ TRÒN PHÒNG THỜ TRUYỀN THỐNG: Khung gỗ gụ tròn + Kính mờ vàng ấm + Hoa văn CNC chữ Thọ / đồng tiền cổ!
-      const rcx = 6.25 - HW / 2, rcy = 1.76;
+      const rcx = 6.25 - HW / 2, rcy = 1.78;
       const matAltarWarmGlass = new THREE.MeshStandardMaterial({ color: 0xf7e7c4, transparent: true, opacity: 0.78, roughness: 0.42, emissive: 0xffd27d, emissiveIntensity: 0.18 });
       const rRing = new THREE.Mesh(new THREE.TorusGeometry(rHole, 0.055, 12, 36), matWoodDark);
       rRing.position.set(rcx, rcy, wz + 0.055); altarWinRoundGrp.add(rRing);
@@ -1351,9 +1588,9 @@
       // Vòng tròn gỗ đồng tâm & hoa văn chữ Thọ / song gỗ trang nghiêm bên trong
       const innerRing = new THREE.Mesh(new THREE.TorusGeometry(rHole * 0.62, 0.022, 8, 28), matWoodDark);
       innerRing.position.set(rcx, rcy, wz + 0.025); altarWinRoundGrp.add(innerRing);
-      const centerSquare = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.045), matWoodDark);
+      const centerSquare = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.045), matWoodDark);
       centerSquare.position.set(rcx, rcy, wz); centerSquare.rotation.z = Math.PI / 4; altarWinRoundGrp.add(centerSquare);
-      const centerCore = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.055), matAltarWarmGlass);
+      const centerCore = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.055), matAltarWarmGlass);
       centerCore.position.set(rcx, rcy, wz); centerCore.rotation.z = Math.PI / 4; altarWinRoundGrp.add(centerCore);
       // 4 nan chữ thập + 4 nan chéo tạo khung hoa văn phòng thờ cân xứng
       [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((ang) => {
@@ -1363,7 +1600,7 @@
       });
 
       // 2 đèn hắt tường 2 đầu màu đen mờ đối xứng hai bên cửa sổ Phòng Thờ (dùng chung cho cả Chữ nhật & Tròn!)
-      [4.98 - HW / 2, 7.52 - HW / 2].forEach((sx) => {
+      [4.86 - HW / 2, 7.64 - HW / 2].forEach((sx) => {
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.24, 12), matBlackFrame);
         body.position.set(sx, 1.76, wz + 0.14); body.castShadow = true; wallsGroup.add(body);
         const capT = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.02, 12), matSconceGlow);
@@ -1861,7 +2098,7 @@
     // =========================================================================
     const houseRoofGroup = new THREE.Group();
     houseRoofGroup.position.y = FLOOR_Y + currentWallH;
-    houseRoofGroup.visible = false; // Mặc định Ẩn để xem nội thất, bấm nút để bật Mái Nhật!
+    houseRoofGroup.visible = true; // Mặc định Bật Mái Nhật theo cấu hình chốt!
     houseGroup.add(houseRoofGroup);
 
     (function buildJapaneseRoof() {
@@ -1894,30 +2131,9 @@
         return m;
       }
 
-      // [BẢN FULL] Mái chính phủ trọn 18m (tôn/ngói)
-      const fullMainRoofGrp = new THREE.Group();
-      houseRoofGroup.add(fullMainRoofGrp);
-      fullMainRoofGrp.add(eave);
-      fullMainRoofGrp.add(makeHippedRoof(rW + 0.15, rL + 0.15, 2.45, 9.6, 0, 0.28, rCenterZ, matTile));
-
-      // [GĐ 1 — 1,3 TỶ] Mái tôn giả ngói phủ nhà chính 16,2m + mái tôn giả ngói lợp dốc riêng cho khu rửa sau 1,8m (không đổ trần bê tông!)
-      const p1RoofGrp = new THREE.Group();
-      houseRoofGroup.add(p1RoofGrp);
-      const p1Eave = new THREE.Mesh(new THREE.BoxGeometry(rW, 0.18, 17.40), matFascia);
-      p1Eave.position.set(0, 0.09, 8.10); p1Eave.castShadow = true; p1RoofGrp.add(p1Eave);
-      p1RoofGrp.add(makeHippedRoof(rW + 0.15, 17.55, 2.35, 8.2, 0, 0.22, 8.10, matTile));
-      // Mái tôn giả ngói dốc nối tiếp che khu rửa sau (lz = -2.05 .. +0.05, không đổ sàn mái bê tông!)
-      const washTinRoof = new THREE.Mesh(new THREE.BoxGeometry(8.60, 0.07, 2.25), matTile);
-      washTinRoof.position.set(0, -0.58, -1.00);
-      washTinRoof.rotation.x = -0.18; // Dốc nhẹ thoát nước ra phía sau
-      washTinRoof.castShadow = true; washTinRoof.receiveShadow = true;
-      p1RoofGrp.add(washTinRoof);
-      // 3 xà gồ thép hộp đỡ mái tôn khu rửa
-      [-0.25, -1.00, -1.75].forEach((pz, pi) => {
-        const pur = new THREE.Mesh(new THREE.BoxGeometry(8.40, 0.07, 0.06), matStoneDark);
-        pur.position.set(0, -0.45 - pi * 0.14, pz);
-        p1RoofGrp.add(pur);
-      });
+      // Mái chính phủ trọn 18m (giữ nguyên dáng & cao độ cân đối cho cả GĐ 1 tôn giả ngói lẫn bản Hoàn thiện ngói Nhật!)
+      houseRoofGroup.add(eave);
+      houseRoofGroup.add(makeHippedRoof(rW + 0.15, rL + 0.15, 2.45, 9.6, 0, 0.28, rCenterZ, matTile));
 
       // Mái phụ cấp 2 bên phải căn ĐÚNG TÂM KHỐI PHÒNG THỜ (lx = 6.25 -> cx = +2.25, rộng gọn 3,85m không tràn lẹm sang sảnh!)
       const rightRoofEave = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.16, 3.80), matFascia);
@@ -1928,8 +2144,7 @@
         finial.position.set(fx, fy + 0.22, fz); houseRoofGroup.add(finial);
       });
 
-      window._fullMainRoofGrp = fullMainRoofGrp;
-      window._p1RoofGrp = p1RoofGrp;
+
     })();
 
     // =========================================================================
@@ -2073,17 +2288,150 @@
     chillItems.add(koiGroup);
 
     const moundGroup = new THREE.Group();
-    const moundGeo = new THREE.SphereGeometry(1.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+    const moundGeo = new THREE.SphereGeometry(1.42, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2);
     const moundMesh = new THREE.Mesh(moundGeo, matGrassChill);
-    moundMesh.scale.set(1.0, 0.42, 1.15); moundMesh.position.set(22.65, 0.02, 10.45); moundMesh.receiveShadow = true; moundGroup.add(moundMesh);
-    const mTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 1.8, 10), matWoodDark);
-    mTrunk.position.set(22.65, 1.28, 10.45); mTrunk.castShadow = true; moundGroup.add(mTrunk);
-    const mCanopy = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.88 }));
-    mCanopy.position.set(22.65, 2.33, 10.45); mCanopy.castShadow = true; moundGroup.add(mCanopy);
-    [[21.8, 10.9], [23.4, 10.2], [22.2, 11.4]].forEach(([rx, rz]) => {
-      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.9 }));
-      r.position.set(rx, 0.22, rz); moundGroup.add(r);
+    moundMesh.scale.set(1.0, 0.42, 1.16); moundMesh.position.set(22.65, 0.02, 10.45); moundMesh.receiveShadow = true; moundGroup.add(moundMesh);
+
+    // Đá cuội lớn xếp tự nhiên chân cồn đất
+    const matMoundRock = new THREE.MeshStandardMaterial({ color: 0x7e8896, roughness: 0.90 });
+    [[21.75, 10.85, 0.28], [23.45, 10.15, 0.26], [22.20, 11.45, 0.30], [21.90, 9.75, 0.22], [23.25, 11.35, 0.24]].forEach(([rx, rz, rad]) => {
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), matMoundRock);
+      r.scale.set(1.25, 0.72, 1.05);
+      r.position.set(rx, rad * 0.58, rz); r.castShadow = true; moundGroup.add(r);
     });
+
+    // CỒN CÂY NHIỆT ĐỚI (CHUỐI RỪNG / CHUỐI MỎ KÉT + DỨA VẠN PHÁT LÁ DÀI NHỌN + LƯỠI HỔ + DƯƠNG XỈ)
+    (function buildMoundTropicalPlants() {
+      const matBLeaf1 = new THREE.MeshStandardMaterial({ color: 0x2a7a3b, roughness: 0.50, side: THREE.DoubleSide });
+      const matBLeaf2 = new THREE.MeshStandardMaterial({ color: 0x3f9649, roughness: 0.48, side: THREE.DoubleSide });
+      const matBStem  = new THREE.MeshStandardMaterial({ color: 0x4d7c2b, roughness: 0.65 });
+      const matFlower = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.40, emissive: 0x9a3412, emissiveIntensity: 0.14 });
+      const matFTip   = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42 });
+      const matSpike1 = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.54, side: THREE.DoubleSide });
+      const matSpike2 = new THREE.MeshStandardMaterial({ color: 0xbef264, roughness: 0.50, side: THREE.DoubleSide });
+      const matSwordG = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.48, side: THREE.DoubleSide });
+      const matSwordY = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.48, side: THREE.DoubleSide });
+      const matFern   = new THREE.MeshStandardMaterial({ color: 0x4d9e45, roughness: 0.60, side: THREE.DoubleSide });
+
+      // Hình lá Chuối rừng / Chuối Mỏ Két bản rộng
+      const banSh = new THREE.Shape();
+      banSh.moveTo(0, 0);
+      banSh.quadraticCurveTo(0.16, 0.24, 0.15, 0.58);
+      banSh.quadraticCurveTo(0.10, 0.84, 0, 0.98);
+      banSh.quadraticCurveTo(-0.10, 0.84, -0.15, 0.58);
+      banSh.quadraticCurveTo(-0.16, 0.24, 0, 0);
+      const banGeo = new THREE.ShapeGeometry(banSh, 8);
+      banGeo.rotateX(Math.PI * 0.34);
+
+      // Hình lá dài nhọn xòe (Dứa Vạn Phát)
+      const spSh = new THREE.Shape();
+      spSh.moveTo(0, 0);
+      spSh.quadraticCurveTo(0.038, 0.24, 0.022, 0.56);
+      spSh.lineTo(0, 0.78);
+      spSh.lineTo(-0.022, 0.56);
+      spSh.quadraticCurveTo(-0.038, 0.24, 0, 0);
+      const spGeo = new THREE.ShapeGeometry(spSh, 6);
+      spGeo.rotateX(Math.PI * 0.28);
+
+      // Hình lá kiếm thẳng (Lưỡi Hổ)
+      const swSh = new THREE.Shape();
+      swSh.moveTo(-0.024, 0); swSh.lineTo(0.024, 0);
+      swSh.quadraticCurveTo(0.040, 0.36, 0.025, 0.58);
+      swSh.lineTo(0, 0.74);
+      swSh.lineTo(-0.025, 0.58);
+      swSh.quadraticCurveTo(-0.040, 0.36, -0.024, 0);
+      const swGeo = new THREE.ShapeGeometry(swSh, 6);
+
+      const stGeo = new THREE.CylinderGeometry(0.020, 0.028, 1, 6);
+
+      // Helper tính độ cao mặt cồn đất tại (x, z)
+      function moundSurfaceY(x, z) {
+        const nx = (x - 22.65) / 1.42;
+        const nz = (z - 10.45) / (1.42 * 1.16);
+        const r2 = nx * nx + nz * nz;
+        return r2 < 1 ? 0.02 + 1.42 * 0.42 * Math.sqrt(1 - r2) : 0.02;
+      }
+
+      // 1) Đỉnh & sườn sau cồn: 3 bụi CHUỐI RỪNG / CHUỐI MỎ KÉT cao tán xòe + hoa cam-vàng
+      [[22.72, 10.22, 1.18], [23.12, 10.65, 1.02], [22.35, 9.95, 0.96]].forEach(([cx, cz, sc], ci) => {
+        const cl = new THREE.Group();
+        cl.position.set(cx, moundSurfaceY(cx, cz) - 0.04, cz);
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + ci * 0.8;
+          const h = (1.18 + ((i * 23 + ci * 11) % 7) * 0.13) * sc;
+          const sg = new THREE.Group();
+          sg.rotation.y = ang;
+          const st = new THREE.Mesh(stGeo, matBStem);
+          st.scale.set(1, h, 1); st.position.set(0, h / 2, 0.07); st.rotation.x = 0.15; st.castShadow = true; sg.add(st);
+          const lf = new THREE.Mesh(banGeo, (i + ci) % 2 === 0 ? matBLeaf1 : matBLeaf2);
+          lf.position.set(0, h * 0.92, 0.15); lf.scale.set(sc * 0.96, sc * 0.96, sc * 1.04); lf.castShadow = true; sg.add(lf);
+          cl.add(sg);
+        }
+        // Hoa cam-vàng nổi bật
+        for (let f = 0; f < 2; f++) {
+          const fa = f * 2.6 + ci;
+          const fh = 1.45 * sc;
+          const fs = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.015, fh, 5), matBStem);
+          fs.position.set(Math.cos(fa) * 0.14, fh / 2, Math.sin(fa) * 0.14); cl.add(fs);
+          const br = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.25, 5), matFlower);
+          br.position.set(Math.cos(fa) * 0.17, fh + 0.09, Math.sin(fa) * 0.17); br.rotation.set(0.35, fa, 0.24); cl.add(br);
+          const tp = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.12, 5), matFTip);
+          tp.position.set(Math.cos(fa) * 0.20, fh + 0.17, Math.sin(fa) * 0.20); tp.rotation.set(0.45, fa, 0.28); cl.add(tp);
+        }
+        moundGroup.add(cl);
+      });
+
+      // 2) Sườn giữa cồn: 3 khóm DỨA VẠN PHÁT lá dài nhọn sọc vàng-xanh xòe tròn
+      [[22.10, 10.42, 0.96], [22.65, 11.05, 1.04], [23.22, 10.12, 0.90]].forEach(([px, pz, sc], pi) => {
+        const ros = new THREE.Group();
+        ros.position.set(px, moundSurfaceY(px, pz) - 0.03, pz);
+        for (let ring = 0; ring < 2; ring++) {
+          const n = ring === 0 ? 12 : 8;
+          for (let i = 0; i < n; i++) {
+            const ang = (i / n) * Math.PI * 2 + ring * 0.32 + pi;
+            const bl = new THREE.Mesh(spGeo, (i % 3 === 0) ? matSpike2 : matSpike1);
+            bl.rotation.y = ang;
+            bl.rotation.x = ring === 0 ? 0.44 : 0.14;
+            const s = (ring === 0 ? 1.04 : 0.84) * sc;
+            bl.scale.set(s, s, s); bl.castShadow = true;
+            ros.add(bl);
+          }
+        }
+        moundGroup.add(ros);
+      });
+
+      // 3) Xen kẽ bên các tảng đá: 3 khóm CÂY LƯỠI HỔ lá kiếm dài nhọn dựng thẳng
+      [[21.95, 11.05], [23.02, 11.20], [22.42, 10.65]].forEach(([sx, sz], si) => {
+        const grp = new THREE.Group();
+        grp.position.set(sx, moundSurfaceY(sx, sz) - 0.03, sz);
+        for (let i = 0; i < 11; i++) {
+          const ang = (i / 11) * Math.PI * 2 + si * 0.5;
+          const r = 0.04 + (i % 3) * 0.055;
+          const b = new THREE.Mesh(swGeo, (i % 3 === 0) ? matSwordY : matSwordG);
+          b.position.set(Math.cos(ang) * r, 0, Math.sin(ang) * r);
+          b.rotation.set(((i % 3) - 1) * 0.07, ang, ((i % 2) ? 0.06 : -0.06));
+          const hSc = 0.78 + ((i * 19 + si * 7) % 5) * 0.10;
+          b.scale.set(1.0, hSc, 1.0); b.castShadow = true;
+          grp.add(b);
+        }
+        moundGroup.add(grp);
+      });
+
+      // 4) Dương xỉ xanh mềm ôm sát chân đá quanh cồn
+      [[21.78, 10.55], [22.05, 11.35], [22.78, 11.42], [23.40, 10.62]].forEach(([fx, fz]) => {
+        const fern = new THREE.Group();
+        fern.position.set(fx, moundSurfaceY(fx, fz), fz);
+        for (let k = 0; k < 7; k++) {
+          const fl = new THREE.Mesh(spGeo, matFern);
+          fl.rotation.y = (k / 7) * Math.PI * 2;
+          fl.rotation.x = 0.58;
+          fl.scale.set(0.45, 0.45, 0.45);
+          fern.add(fl);
+        }
+        moundGroup.add(fern);
+      });
+    })();
+
     koiGroup.visible = false;
     moundGroup.visible = true;
     chillItems.add(moundGroup);
@@ -2867,13 +3215,13 @@
     const altarDoorBtn = document.getElementById('toggle-altar-door-btn');
     const phaseBtn = document.getElementById('toggle-phase-btn');
     const altarWinBtn = document.getElementById('toggle-altar-win-btn');
-    let showRoof = false;
-    let isPhase1 = true; // Mặc định GĐ 1 (1,3 tỷ Hà Tĩnh): vườn chill đắp đất, bỏ carport, khu rửa lợp tôn giả ngói, sân gạch giả đá
-    let isOption2 = false;
-    let circleWorldSide = 'off'; // 'off' (mặc định cân đối) | 'left' | 'right'
-    let sideDoorEnabled = true;
-    let altarFromLiving = true; // true = Từ P.Khách (tối ưu trong nhà), false = Từ Thềm sảnh
-    let altarWinRound = false;  // false = Chữ nhật, true = Tròn
+    let showRoof = true;           // Mặc định bật Mái Nhật
+    let isPhase1 = false;          // Mặc định Hoàn thiện Full
+    let isOption2 = true;          // Mặc định PA 2: Khách phải
+    let circleWorldSide = 'right'; // Mặc định Lỗ tròn: Bên phải
+    let sideDoorEnabled = false;   // Mặc định Cửa hông: Tắt
+    let altarFromLiving = true;    // Mặc định Cửa P.Thờ: Từ P.Khách
+    let altarWinRound = true;      // Mặc định Sổ P.Thờ: Tròn CNC Ø1,60m
 
     function syncAllOptions() {
       houseGroup.scale.x = isOption2 ? -1 : 1;
@@ -2924,16 +3272,16 @@
       // 3C) Đồng bộ Giai đoạn 1 (1,3 tỷ) vs Hoàn thiện Full
       chillItems.visible = !isPhase1;
       phase2GardenExtras.visible = !isPhase1;
-      if (window._p1RoofGrp && window._fullMainRoofGrp) {
-        window._p1RoofGrp.visible = isPhase1;
-        window._fullMainRoofGrp.visible = !isPhase1;
-      }
+      // Giữ nguyên dáng mái cân đối — chỉ đổi độ bóng vật liệu giữa Tôn giả ngói (GĐ 1) và Ngói Nhật (Full)
+      matRoofTile.roughness = isPhase1 ? 0.34 : 0.62;
+      matRoofTile.metalness = isPhase1 ? 0.28 : 0.08;
+      matRoofTile.needsUpdate = true;
       carportGroup.visible = showRoof && !isPhase1;
       phaseBtn.textContent = isPhase1 ? 'Giai đoạn: GĐ 1 (1,3 tỷ)' : 'Giai đoạn: Hoàn thiện Full';
-      phaseBtn.classList.toggle('active', isPhase1);
+      phaseBtn.classList.toggle('active', !isPhase1);
       if (isPhase1) {
         updateTileTexture(paverTex, '#aba69c', '#7c776e');
-      } else if (typeof COLOR_PALETTES !== 'undefined' && typeof paletteSelect !== 'undefined') {
+      } else if (COLOR_PALETTES && paletteSelect) {
         const curPal = COLOR_PALETTES[paletteSelect.value] || COLOR_PALETTES.warm_recommended;
         updateYardPaverTexture(paverTex, curPal.yardBase, curPal.yardLine);
       }
@@ -2990,7 +3338,6 @@
       altarWinRound = !altarWinRound;
       syncAllOptions();
     });
-    syncAllOptions();
 
     const roofBtn = document.getElementById('toggle-roof-btn');
     roofBtn.addEventListener('click', () => {
@@ -3079,7 +3426,7 @@
     // =========================================================================
     // 10B. BẢNG PHỐI MÀU SƠN TƯỜNG, GẠCH NỀN NHÀ, GẠCH SÂN & MÁI NHẬT
     // =========================================================================
-    const COLOR_PALETTES = {
+    var COLOR_PALETTES = {
       warm_recommended: {
         wall: '#f4efe6',
         boundary: '#e6e1d8',
@@ -3220,7 +3567,7 @@
       },
     };
 
-    const paletteSelect = document.getElementById('color-palette-select');
+    var paletteSelect = document.getElementById('color-palette-select');
     const swWall = document.getElementById('sw-wall');
     const swFloor = document.getElementById('sw-floor');
     const swYard = document.getElementById('sw-yard');
@@ -3256,7 +3603,9 @@
     }
 
     paletteSelect.addEventListener('change', () => applyColorPalette(paletteSelect.value));
-    applyColorPalette('warm_recommended');
+    paletteSelect.value = 'modern_cool';
+    applyColorPalette('modern_cool');
+    syncAllOptions();
 
     const dockPanel = document.getElementById('controls-dock-panel');
     const toggleDockBtn = document.getElementById('toggle-dock-btn');
