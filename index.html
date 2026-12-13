@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v68) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v71) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v68</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v71</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -157,6 +157,18 @@
 
       <button id="toggle-altar-win-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Sổ P.Thờ: Chữ nhật
+      </button>
+
+      <button id="toggle-altar-dir-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Ban thờ: Đông Nam
+      </button>
+
+      <button id="toggle-altar-entry-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Lối P.Thờ: Rèm hạt
+      </button>
+
+      <button id="toggle-altar-blind-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
+        Rèm sổ tròn: Sáo gỗ
       </button>
 
       <button id="toggle-roof-btn" class="btn-pill active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
@@ -1510,6 +1522,64 @@
     const headFrame = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.07, 1.28), matWoodDark);
     headFrame.position.set(4.50 - HW / 2, 2.28, 14.15); altarLivingGrp.add(headFrame);
 
+    // v70: Tùy chọn Lối vào Phòng Thờ từ P.Khách (Rèm hạt gỗ / Cửa 2 cánh gỗ-kính / Mở trống)
+    const altarBeadCurtainGrp = new THREE.Group(); altarLivingGrp.add(altarBeadCurtainGrp);
+    const altarTwoLeafDoorGrp = new THREE.Group(); altarTwoLeafDoorGrp.visible = false; altarLivingGrp.add(altarTwoLeafDoorGrp);
+    (function buildAltarEntryOptions() {
+      const ex = 4.50 - HW / 2;
+      const matBeadWood = new THREE.MeshStandardMaterial({ color: 0x5c3620, roughness: 0.45 });
+      const matBeadAccent = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.42 });
+      const matDoorGlass = new THREE.MeshStandardMaterial({ color: 0xefe3ce, transparent: true, opacity: 0.52, roughness: 0.28, metalness: 0.08 });
+      const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a348, roughness: 0.25, metalness: 0.85 });
+
+      // (A) Rèm hạt gỗ thả dài kín đáo (31 dây đan dày, cách sàn 14cm — v71)
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 1.18), matWoodDark);
+      rail.position.set(ex, 2.23, 14.15); altarBeadCurtainGrp.add(rail);
+      const nStrands = 31;
+      for (let i = 0; i < nStrands; i++) {
+        const t = i / (nStrands - 1); // 0..1
+        const sz = 13.58 + t * 1.14;
+        const botY = 0.14; // Cách mặt sàn 14cm, che kín tầm nhìn đứng & ngồi
+        const len = 2.21 - botY;
+        const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, len, 6), i % 4 === 0 ? matBeadAccent : matBeadWood);
+        strand.position.set(ex, botY + len / 2, sz);
+        altarBeadCurtainGrp.add(strand);
+        // Hạt gỗ điểm nhấn tạo nhịp ngang nhẹ & đầu dưới
+        [botY, 0.72, 1.48].forEach((by, bi) => {
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(bi === 0 ? 0.015 : 0.013, 6, 6), matBeadAccent);
+          bead.position.set(ex, by, sz);
+          altarBeadCurtainGrp.add(bead);
+        });
+      }
+
+      // (B) Cửa gỗ-kính 2 cánh mở quay (60 + 60 cm, mở hé nhẹ 16° để nhìn thoáng vào P.Thờ)
+      [
+        { zPivot: 13.56, dir: 1, ang: -0.26 },
+        { zPivot: 14.74, dir: -1, ang: 0.26 }
+      ].forEach(({ zPivot, dir, ang }) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(ex, 0, zPivot);
+        pivot.rotation.y = ang;
+        const lw = 0.58, lh = 2.23, lt = 0.045;
+        // Khung gỗ cánh
+        const stileOut = new THREE.Mesh(new THREE.BoxGeometry(lt, lh, 0.07), matWoodDark);
+        stileOut.position.set(0, lh / 2, dir * 0.035); pivot.add(stileOut);
+        const stileIn = new THREE.Mesh(new THREE.BoxGeometry(lt, lh, 0.07), matWoodDark);
+        stileIn.position.set(0, lh / 2, dir * (lw - 0.035)); pivot.add(stileIn);
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(lt, 0.10, lw), matWoodDark);
+        topRail.position.set(0, lh - 0.05, dir * (lw / 2)); pivot.add(topRail);
+        const botPanel = new THREE.Mesh(new THREE.BoxGeometry(lt, 0.62, lw - 0.04), matWoodDark);
+        botPanel.position.set(0, 0.31, dir * (lw / 2)); pivot.add(botPanel);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(0.015, lh - 0.72, lw - 0.12), matDoorGlass);
+        glass.position.set(0, 0.62 + (lh - 0.72) / 2, dir * (lw / 2)); pivot.add(glass);
+        // Tay nắm đồng
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.24, 8), matBrass);
+        handle.position.set(0.035, 1.05, dir * (lw - 0.06)); pivot.add(handle);
+        const handleBack = handle.clone(); handleBack.position.x = -0.035; pivot.add(handleBack);
+        altarTwoLeafDoorGrp.add(pivot);
+      });
+    })();
+
     // [PA B: VÀO P.THỜ TỪ THỀM / SẢNH CHÍNH]
     addWallSegment(0, 14.40, 1.00, 14.40, 0.20, 0, null, matWall, altarPorchGrp);
     addLintelWall(1.00, 14.40, 3.50, 14.40, 2.65, 0.20, altarPorchGrp);
@@ -1561,13 +1631,13 @@
       midMullion.position.set(wcx, (wy0 + 2.16) / 2, wz); altarWinRectGrp.add(midMullion);
 
       // [2] CỬA SỔ LỖ TRÒN PHÒNG THỜ MỞ RỘNG (ĐƯỜNG KÍNH 1,60m, TÂM TẠI lx = 6.25, y = 1.78 — SANG TRỌNG, CÂN ĐỐI!)
-      const awW = 3.50, awH = 3.30, awThick = 0.20, rHole = 0.80;
+      const awW = 3.50, awH = 3.30, awThick = 0.20, rHole = 0.60;
       const awShape = new THREE.Shape();
       awShape.moveTo(-awW / 2, 0); awShape.lineTo(awW / 2, 0);
       awShape.lineTo(awW / 2, awH); awShape.lineTo(-awW / 2, awH);
       awShape.closePath();
       const cHole = new THREE.Path();
-      cHole.absarc(0, 1.78, rHole, 0, Math.PI * 2, false);
+      cHole.absarc(0, 1.85, rHole, 0, Math.PI * 2, false);
       awShape.holes.push(cHole);
       const awGeo = new THREE.ExtrudeGeometry(awShape, { depth: awThick, bevelEnabled: false });
       awGeo.translate(0, 0, -awThick / 2);
@@ -1576,28 +1646,65 @@
       roundWallMesh.castShadow = true; roundWallMesh.receiveShadow = true;
       altarWinRoundGrp.add(roundWallMesh);
 
-      // CỬA SỔ TRÒN PHÒNG THỜ TRUYỀN THỐNG: Khung gỗ gụ tròn + Kính mờ vàng ấm + Hoa văn CNC chữ Thọ / đồng tiền cổ!
-      const rcx = 6.25 - HW / 2, rcy = 1.78;
-      const matAltarWarmGlass = new THREE.MeshStandardMaterial({ color: 0xf7e7c4, transparent: true, opacity: 0.78, roughness: 0.42, emissive: 0xffd27d, emissiveIntensity: 0.18 });
-      const rRing = new THREE.Mesh(new THREE.TorusGeometry(rHole, 0.055, 12, 36), matWoodDark);
-      rRing.position.set(rcx, rcy, wz + 0.055); altarWinRoundGrp.add(rRing);
-      const rRingBack = rRing.clone(); rRingBack.position.z = wz - 0.055; altarWinRoundGrp.add(rRingBack);
-      const rGlass = new THREE.Mesh(new THREE.CylinderGeometry(rHole - 0.02, rHole - 0.02, 0.035, 32), matAltarWarmGlass);
+      // v70: CỬA SỔ TRÒN NHÔM HỆ VÂN GỖ 1 CÁNH MỞ HẤT Ø1,20m + KÍNH TRÀ NGUYÊN TẤM & RÈM TRONG NHÀ!
+      const rcx = 6.25 - HW / 2, rcy = 1.85;
+      const matTeaGlass = new THREE.MeshStandardMaterial({ color: 0xdcb889, transparent: true, opacity: 0.56, roughness: 0.18, metalness: 0.12, emissive: 0xffcf82, emissiveIntensity: 0.10 });
+      const matAlumWood = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.38, metalness: 0.18 });
+      // Khung bao nhôm uốn tròn ngoài & trong + khung cánh mở hất đồng tâm (không nan rối)
+      const rRing = new THREE.Mesh(new THREE.TorusGeometry(rHole, 0.048, 12, 40), matAlumWood);
+      rRing.position.set(rcx, rcy, wz + 0.052); altarWinRoundGrp.add(rRing);
+      const rRingBack = rRing.clone(); rRingBack.position.z = wz - 0.052; altarWinRoundGrp.add(rRingBack);
+      const sashRing = new THREE.Mesh(new THREE.TorusGeometry(rHole - 0.055, 0.026, 10, 36), matAlumWood);
+      sashRing.position.set(rcx, rcy, wz + 0.018); altarWinRoundGrp.add(sashRing);
+      const rGlass = new THREE.Mesh(new THREE.CylinderGeometry(rHole - 0.06, rHole - 0.06, 0.025, 36), matTeaGlass);
       rGlass.rotation.x = Math.PI / 2; rGlass.position.set(rcx, rcy, wz);
       altarWinRoundGrp.add(rGlass);
-      // Vòng tròn gỗ đồng tâm & hoa văn chữ Thọ / song gỗ trang nghiêm bên trong
-      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(rHole * 0.62, 0.022, 8, 28), matWoodDark);
-      innerRing.position.set(rcx, rcy, wz + 0.025); altarWinRoundGrp.add(innerRing);
-      const centerSquare = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.045), matWoodDark);
-      centerSquare.position.set(rcx, rcy, wz); centerSquare.rotation.z = Math.PI / 4; altarWinRoundGrp.add(centerSquare);
-      const centerCore = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.055), matAltarWarmGlass);
-      centerCore.position.set(rcx, rcy, wz); centerCore.rotation.z = Math.PI / 4; altarWinRoundGrp.add(centerCore);
-      // 4 nan chữ thập + 4 nan chéo tạo khung hoa văn phòng thờ cân xứng
-      [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((ang) => {
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(rHole * 1.90, 0.032, 0.048), matWoodDark);
-        spoke.position.set(rcx, rcy, wz); spoke.rotation.z = ang;
-        altarWinRoundGrp.add(spoke);
+
+      // Rèm cửa sổ tròn lắp phủ bì mặt tường trong (z = wz - 0.135)
+      window.altarBlindWoodGrp = new THREE.Group(); altarWinRoundGrp.add(window.altarBlindWoodGrp);
+      window.altarBlindLotusGrp = new THREE.Group(); window.altarBlindLotusGrp.visible = false; altarWinRoundGrp.add(window.altarBlindLotusGrp);
+
+      // (1) Rèm sáo gỗ lật lá ngang (phủ bì 1,40 × 1,42 m)
+      const bValence = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.075, 0.06), matWoodDark);
+      bValence.position.set(rcx, 2.57, wz - 0.145); window.altarBlindWoodGrp.add(bValence);
+      for (let sy = 1.24; sy <= 2.48; sy += 0.072) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.036, 0.012), matBlindWood);
+        slat.position.set(rcx, sy, wz - 0.14);
+        slat.rotation.x = 0.38;
+        window.altarBlindWoodGrp.add(slat);
+      }
+      [-0.42, 0.42].forEach((tx) => {
+        const tape = new THREE.Mesh(new THREE.BoxGeometry(0.024, 1.32, 0.022), matWoodDark);
+        tape.position.set(rcx + tx, 1.88, wz - 0.14);
+        window.altarBlindWoodGrp.add(tape);
       });
+      const bBotBar = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.032, 0.035), matWoodDark);
+      bBotBar.position.set(rcx, 1.19, wz - 0.14); window.altarBlindWoodGrp.add(bBotBar);
+
+      // (2) Rèm cuốn in tranh hoa sen nền nâu trầm
+      const lCan = document.createElement('canvas'); lCan.width = 256; lCan.height = 256;
+      const lCtx = lCan.getContext('2d');
+      lCtx.fillStyle = '#7c6252'; lCtx.fillRect(0, 0, 256, 256);
+      lCtx.strokeStyle = '#d8c3a5'; lCtx.lineWidth = 4; lCtx.strokeRect(10, 10, 236, 236);
+      // Vẽ hoa sen cách điệu nhẹ nhàng
+      lCtx.fillStyle = '#efe2d0';
+      for (let p = -2; p <= 2; p++) {
+        lCtx.save(); lCtx.translate(128, 138); lCtx.rotate(p * 0.32);
+        lCtx.beginPath(); lCtx.ellipse(0, -34, 16, 40, 0, 0, Math.PI * 2); lCtx.fill();
+        lCtx.restore();
+      }
+      lCtx.fillStyle = '#a38970';
+      lCtx.beginPath(); lCtx.ellipse(128, 170, 56, 14, 0, 0, Math.PI * 2); lCtx.fill();
+      lCtx.strokeStyle = '#c8b39a'; lCtx.lineWidth = 3;
+      lCtx.beginPath(); lCtx.moveTo(128, 168); lCtx.lineTo(128, 224); lCtx.stroke();
+      const lotusTex = new THREE.CanvasTexture(lCan);
+      const matLotusBlind = new THREE.MeshStandardMaterial({ map: lotusTex, roughness: 0.75 });
+      const rBox = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.075, 0.065), matWoodDark);
+      rBox.position.set(rcx, 2.57, wz - 0.145); window.altarBlindLotusGrp.add(rBox);
+      const rSheet = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.35, 0.015), matLotusBlind);
+      rSheet.position.set(rcx, 1.88, wz - 0.14); window.altarBlindLotusGrp.add(rSheet);
+      const rBar = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.028, 0.028), matWoodDark);
+      rBar.position.set(rcx, 1.20, wz - 0.14); window.altarBlindLotusGrp.add(rBar);
 
       // 2 đèn hắt tường 2 đầu màu đen mờ đối xứng hai bên cửa sổ Phòng Thờ (dùng chung cho cả Chữ nhật & Tròn!)
       [4.86 - HW / 2, 7.64 - HW / 2].forEach((sx) => {
@@ -2038,10 +2145,37 @@
     houseGroup.add(hBox(4.60, 10.68, 0.28, 1.68, 0.24, FLOOR_Y + 0.34, matWoodMed)); // Kệ tivi treo gọn
     houseGroup.add(hBox(4.60, 10.88, 0.06, 1.28, 0.74, FLOOR_Y + 0.92, matScreen));  // Tivi 55 inch đối diện giường
 
-    // P. Thờ (z=13.40..16.20 — giữ nguyên 2,80m): Ban thờ hướng ra ngoài sân chính!
-    houseGroup.add(hBox(5.45, 13.52, 1.75, 0.88, 1.24, FLOOR_Y, matWoodDark));
-    houseGroup.add(hBox(5.85, 13.62, 0.95, 0.55, 0.14, FLOOR_Y + 1.24, matWoodMed));
-    houseGroup.add(hBox(5.50, 14.52, 1.65, 1.35, 0.02, FLOOR_Y + 0.03, new THREE.MeshStandardMaterial({ color: 0x9b2c2c, roughness: 0.9 }), false));
+    // P. Thờ (z=13.40..16.20 — 3,50×2,80m): Tùy chọn hướng Ban Thờ Tây Nam (tựa tường sau) vs Đông Nam (tựa tường trái, vuông góc cửa sổ!)
+    const altarSouthWestGrp = new THREE.Group(); houseGroup.add(altarSouthWestGrp);
+    const altarSouthEastGrp = new THREE.Group(); houseGroup.add(altarSouthEastGrp);
+    (function buildAltarOrientations() {
+      const matAltarMat = new THREE.MeshStandardMaterial({ color: 0xb89668, roughness: 0.88 });
+      const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a348, roughness: 0.28, metalness: 0.82 });
+      const matLampGlow = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffb84d, emissiveIntensity: 0.95 });
+      const matCeramic = new THREE.MeshStandardMaterial({ color: 0xede3d2, roughness: 0.35 });
+
+      // (1) PA Tây Nam: Tựa tường ngăn PN1 (z=13.52), quay mặt tiền
+      altarSouthWestGrp.add(hBox(5.35, 13.48, 1.95, 0.06, 2.75, FLOOR_Y, matWoodMed)); // Vách ốp gỗ sau bàn thờ
+      altarSouthWestGrp.add(hBox(5.45, 13.54, 1.75, 0.86, 1.24, FLOOR_Y, matWoodDark));
+      altarSouthWestGrp.add(hBox(5.85, 13.62, 0.95, 0.50, 0.14, FLOOR_Y + 1.24, matWoodMed));
+      altarSouthWestGrp.add(hBox(6.22, 13.98, 0.20, 0.20, 0.24, FLOOR_Y + 1.24, matBrass)); // Đỉnh đồng
+      altarSouthWestGrp.add(hBox(5.62, 13.85, 0.14, 0.14, 0.32, FLOOR_Y + 1.24, matCeramic)); // Lọ hoa
+      altarSouthWestGrp.add(hBox(6.88, 13.85, 0.14, 0.14, 0.32, FLOOR_Y + 1.24, matCeramic));
+      altarSouthWestGrp.add(hBox(5.88, 13.95, 0.09, 0.09, 0.22, FLOOR_Y + 1.24, matLampGlow)); // Đèn thờ
+      altarSouthWestGrp.add(hBox(6.65, 13.95, 0.09, 0.09, 0.22, FLOOR_Y + 1.24, matLampGlow));
+      altarSouthWestGrp.add(hBox(5.65, 14.55, 1.35, 0.88, 0.02, FLOOR_Y + 0.03, matAltarMat, false));
+
+      // (2) PA Đông Nam (v70): Tựa tường bao trái (x_local=7.88), vuông góc cửa sổ tròn, nhìn sang cửa vòm P.Khách
+      altarSouthEastGrp.add(hBox(7.84, 13.82, 0.06, 1.96, 2.78, FLOOR_Y, matWoodMed)); // Vách lam gỗ ốp tường trái
+      altarSouthEastGrp.add(hBox(7.00, 13.92, 0.86, 1.75, 1.24, FLOOR_Y, matWoodDark)); // Bàn thờ đứng 1,75m
+      altarSouthEastGrp.add(hBox(7.32, 14.32, 0.50, 0.95, 0.14, FLOOR_Y + 1.24, matWoodMed)); // Cấp thờ trên
+      altarSouthEastGrp.add(hBox(7.24, 14.70, 0.20, 0.20, 0.24, FLOOR_Y + 1.24, matBrass)); // Đỉnh đồng
+      altarSouthEastGrp.add(hBox(7.36, 14.08, 0.14, 0.14, 0.32, FLOOR_Y + 1.24, matCeramic)); // Lọ hoa trái
+      altarSouthEastGrp.add(hBox(7.36, 15.36, 0.14, 0.14, 0.32, FLOOR_Y + 1.24, matCeramic)); // Lọ hoa phải
+      altarSouthEastGrp.add(hBox(7.26, 14.36, 0.09, 0.09, 0.22, FLOOR_Y + 1.24, matLampGlow)); // Đèn thờ
+      altarSouthEastGrp.add(hBox(7.26, 15.12, 0.09, 0.09, 0.22, FLOOR_Y + 1.24, matLampGlow));
+      altarSouthEastGrp.add(hBox(5.96, 14.18, 0.88, 1.24, 0.02, FLOOR_Y + 0.03, matAltarMat, false)); // Chiếu hành lễ
+    })();
 
     // P. BẾP & ĂN (z=3.60..8.80 — 5,20m): QUY TRÌNH 1 CHIỀU CHUẨN:
     // 1) LẤY ĐỒ (Tủ lạnh ngoài cùng) -> 2) RỬA ĐỒ (Bồn rửa dưới cửa sổ) -> 3) SƠ CHẾ (Góc chữ L rộng 1,3m) -> 4) NẤU (Bếp từ & Hút mùi tường kín)!
@@ -3449,7 +3583,13 @@
     let circleWorldSide = 'right'; // Mặc định Lỗ tròn: Bên phải
     let sideDoorEnabled = false;   // Mặc định Cửa hông: Tắt
     let altarFromLiving = true;    // Mặc định Cửa P.Thờ: Từ P.Khách
-    let altarWinRound = true;      // Mặc định Sổ P.Thờ: Tròn CNC Ø1,60m
+    let altarWinRound = true;      // Mặc định Sổ P.Thờ: Tròn CNC Ø1,20m
+    const altarDirBtn = document.getElementById('toggle-altar-dir-btn');
+    const altarEntryBtn = document.getElementById('toggle-altar-entry-btn');
+    const altarBlindBtn = document.getElementById('toggle-altar-blind-btn');
+    let altarFacingSE = true;        // Mặc định Ban thờ: Đông Nam (tựa tường trái)
+    let altarEntryMode = 'beads';    // 'beads' | 'door' | 'open'
+    let altarBlindMode = 'wood';     // 'wood' | 'lotus' | 'off' 
 
     function syncAllOptions() {
       houseGroup.scale.x = isOption2 ? -1 : 1;
@@ -3526,6 +3666,20 @@
       altarDoorBtn.classList.toggle('active', altarFromLiving);
       altarWinBtn.textContent = altarWinRound ? 'Sổ P.Thờ: Tròn' : 'Sổ P.Thờ: Chữ nhật';
       altarWinBtn.classList.toggle('active', altarWinRound);
+      altarSouthEastGrp.visible = altarFacingSE;
+      altarSouthWestGrp.visible = !altarFacingSE;
+      altarDirBtn.textContent = altarFacingSE ? 'Ban thờ: Đông Nam' : 'Ban thờ: Tây Nam';
+      altarDirBtn.classList.toggle('active', altarFacingSE);
+
+      altarBeadCurtainGrp.visible = (altarEntryMode === 'beads');
+      altarTwoLeafDoorGrp.visible = (altarEntryMode === 'door');
+      altarEntryBtn.textContent = altarEntryMode === 'beads' ? 'Lối P.Thờ: Rèm hạt' : (altarEntryMode === 'door' ? 'Lối P.Thờ: Cửa 2 cánh' : 'Lối P.Thờ: Mở trống');
+      altarEntryBtn.classList.toggle('active', altarEntryMode !== 'open');
+
+      if (window.altarBlindWoodGrp) window.altarBlindWoodGrp.visible = (altarBlindMode === 'wood');
+      if (window.altarBlindLotusGrp) window.altarBlindLotusGrp.visible = (altarBlindMode === 'lotus');
+      altarBlindBtn.textContent = altarBlindMode === 'wood' ? 'Rèm sổ tròn: Sáo gỗ' : (altarBlindMode === 'lotus' ? 'Rèm sổ tròn: Cuốn sen' : 'Rèm sổ tròn: Tắt');
+      altarBlindBtn.classList.toggle('active', altarBlindMode !== 'off');
 
       // 5) Lật nhãn phòng & preset camera
       const cx = HX + HW / 2;
@@ -3564,6 +3718,18 @@
     });
     altarWinBtn.addEventListener('click', () => {
       altarWinRound = !altarWinRound;
+      syncAllOptions();
+    });
+    altarDirBtn.addEventListener('click', () => {
+      altarFacingSE = !altarFacingSE;
+      syncAllOptions();
+    });
+    altarEntryBtn.addEventListener('click', () => {
+      altarEntryMode = altarEntryMode === 'beads' ? 'door' : (altarEntryMode === 'door' ? 'open' : 'beads');
+      syncAllOptions();
+    });
+    altarBlindBtn.addEventListener('click', () => {
+      altarBlindMode = altarBlindMode === 'wood' ? 'lotus' : (altarBlindMode === 'lotus' ? 'off' : 'wood');
       syncAllOptions();
     });
 
