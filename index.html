@@ -1692,7 +1692,51 @@
     //        + Vách ngăn kín giữa 2 buồng tại z = 2.10m
     //        + Buồng Toilet (z = 2.10..3.00): 1,75×0,90m (rộng 90cm), cửa mở từ hành lang (x=4.50, z=2.20..2.88)
     //    - Bên phải (WC Master sát tường ngoài, x = 6.25..8.00): cửa mở thẳng từ P. Ngủ 3 (z=3.00, x=6.45..7.25)
-    addWallSegment(6.25, 0.00, 6.25, 3.00, 0.14);  // Vách ngăn dọc chia đôi VS Chung & WC Master
+    // VÁCH NGĂN DÀY 22cm (TƯỜNG 20) GIỮA WC CHUNG & WC MASTER — MỖI BÊN TRỪ 1 HỘC ÂM TƯỜNG ĐỂ DẦU GỘI/SỮA TẮM!
+    (function buildThickWcWallWithNiches() {
+      // Hai hộc đặt SO LE ngay TRONG BUỒNG TẮM KÍNH của mỗi phòng (cách nhau 20cm gạch đặc, mỗi hộc sâu 11cm + hậu đặc 11cm!):
+      //   - Hộc WC Master (mở sang +X, ngay trong cabin tắm Master): z = 0.25..0.95, y = 1.12..1.54
+      //   - Hộc Phòng Tắm chung (mở sang -X, ngay trong cabin tắm chung): z = 1.15..1.85, y = 1.12..1.54
+      addWallSegment(6.25, 0.00, 6.25, 0.25, 0.22); // Đoạn đặc sau cùng
+      addWallSegment(6.25, 0.95, 6.25, 1.15, 0.22); // Trụ đặc 20cm ngăn giữa 2 hộc
+      addWallSegment(6.25, 1.85, 6.25, 3.00, 0.22); // Đoạn đặc phía trước (khu lavabo)
+      // Tường dưới bệ hộc & trên đỉnh hộc dày đủ 22cm
+      addWallSegment(6.25, 0.25, 6.25, 0.95, 0.22, 0, 1.12);
+      addLintelWall(6.25, 0.25, 6.25, 0.95, 1.54, 0.22);
+      addWallSegment(6.25, 1.15, 6.25, 1.85, 0.22, 0, 1.12);
+      addLintelWall(6.25, 1.15, 6.25, 1.85, 1.54, 0.22);
+      // Tấm hậu đặc dày 11cm phía sau mỗi hộc
+      addWallSegment(6.195, 0.25, 6.195, 0.95, 0.11, 1.12, 0.42); // Hậu hộc WC Master
+      addWallSegment(6.305, 1.15, 6.305, 1.85, 0.11, 1.12, 0.42); // Hậu hộc P.Tắm chung
+
+      // Trang trí 2 hộc âm tường: khung ốp đá sáng + đèn LED hắt ấm + chai dầu gội/sữa tắm
+      const matNicheTile = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
+      const matNicheLed  = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xfbbf24, emissiveIntensity: 1.1 });
+      const bottleCols   = [0x0ea5e9, 0xf59e0b, 0x10b981];
+      [
+        { z0: 0.25, z1: 0.95, openDir: +1 }, // WC Master (+X, trong cabin sen tắm)
+        { z0: 1.15, z1: 1.85, openDir: -1 }  // Phòng Tắm chung (-X, trong cabin sen tắm)
+      ].forEach(({ z0, z1, openDir }) => {
+        const zc = (z0 + z1) / 2, w = z1 - z0;
+        const cx = (6.25 + openDir * 0.055) - HW / 2;
+        // Bệ đá dưới hộc & dải đèn LED âm mép trên hộc
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, w - 0.02), matNicheTile);
+        shelf.position.set(cx, 1.132, zc); wallsGroup.add(shelf);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.014, w - 0.06), matNicheLed);
+        led.position.set(cx + openDir * 0.02, 1.528, zc); wallsGroup.add(led);
+        // 3 chai dầu gội / sữa tắm đặt gọn trong hộc
+        [-0.20, 0.0, 0.20].forEach((dz, bi) => {
+          const bH = 0.17 + bi * 0.025;
+          const bMat = new THREE.MeshStandardMaterial({ color: bottleCols[bi], roughness: 0.35 });
+          const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, bH, 10), bMat);
+          bottle.position.set(cx + openDir * 0.01, 1.145 + bH / 2, zc + dz);
+          wallsGroup.add(bottle);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), matCeramic);
+          cap.position.set(cx + openDir * 0.01, 1.145 + bH + 0.015, zc + dz);
+          wallsGroup.add(cap);
+        });
+      });
+    })();
     // Tường hành lang bên trái (x = 4.50) với 2 CỬA RIÊNG TÁCH BẠCH (đưa TOILET 0,9m ra sau, PHÒNG TẮM 2,1m ở trước!):
     addWallSegment(4.50, 0.00, 4.50, 0.12, 0.14);
     addDoorLeaf(4.50, 0.12, 0.66, -Math.PI * 0.26); // Cửa 1: Buồng Toilet 90cm ở phía sau (z=0.12..0.78)
@@ -1855,30 +1899,89 @@
     }
 
     function addSideBySideWC(xLeft, isMasterRight) {
-      if (isMasterRight) {
-        // Shower glass cabin at back for Master WC (z = 0.10..1.10)
-        houseGroup.add(hBox(xLeft + 0.10, 0.10, 1.55, 1.00, 0.05, FLOOR_Y, matCeramic, false));
-        const gDiv = new THREE.Mesh(new THREE.BoxGeometry(1.10, 1.95, 0.04), matGlass);
-        gDiv.position.set(xLeft - HW / 2 + 1.15, FLOOR_Y + 0.98, 1.10);
-        houseGroup.add(gDiv);
+      const matBlackMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.55 });
+      const matMirror     = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.08, metalness: 0.85 });
+      const matMirrorGlow = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xfde68a, emissiveIntensity: 0.85 });
+      const matFlutedDiv  = new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.55, roughness: 0.35 });
+
+      function addToiletUnit(cx, cz, faceDirX) {
+        // Bồn cầu 1 khối bo gọn: két nước sát tường + thân bồn cầu + nắp sứ
+        const tankX = cx - faceDirX * 0.22;
+        const bowlX = cx + faceDirX * 0.06;
+        const tank = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.74, 0.38), matCeramic);
+        tank.position.set(tankX - HW / 2, FLOOR_Y + 0.37, cz); tank.castShadow = true; houseGroup.add(tank);
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.39, 14), matCeramic);
+        bowl.scale.set(1.22, 1.0, 0.98);
+        bowl.position.set(bowlX - HW / 2, FLOOR_Y + 0.195, cz); bowl.castShadow = true; houseGroup.add(bowl);
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.03, 14), matCeramic);
+        seat.scale.set(1.20, 1.0, 0.96);
+        seat.position.set(bowlX - HW / 2, FLOOR_Y + 0.405, cz); houseGroup.add(seat);
       }
+
+      function addShowerSet(wx, wz, dirX) {
+        // Cây sen tắm đứng đen mờ + bát sen mưa trên cao + bộ trộn nóng lạnh
+        const xW = wx - HW / 2;
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.25, 8), matBlackMetal);
+        pipe.position.set(xW + dirX * 0.05, FLOOR_Y + 1.52, wz); houseGroup.add(pipe);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.022), matBlackMetal);
+        arm.position.set(xW + dirX * 0.19, FLOOR_Y + 2.14, wz); houseGroup.add(arm);
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.022, 14), matBlackMetal);
+        head.position.set(xW + dirX * 0.32, FLOOR_Y + 2.11, wz); houseGroup.add(head);
+        const mixer = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.18), matBlackMetal);
+        mixer.position.set(xW + dirX * 0.05, FLOOR_Y + 0.96, wz); houseGroup.add(mixer);
+      }
+
+      function addVanityMirror(wx, z0, lenZ, dirX) {
+        // Tủ Lavabo treo tường mặt đá trắng + chậu dương vành + gương LED tròn sang trọng
+        const d = 0.46;
+        const boxX = dirX > 0 ? wx : (wx - d);
+        houseGroup.add(hBox(boxX, z0, d, lenZ, 0.44, FLOOR_Y + 0.34, matWoodLight)); // Tủ treo sạch sàn
+        houseGroup.add(hBox(boxX - 0.01, z0 - 0.01, d + 0.02, lenZ + 0.02, 0.04, FLOOR_Y + 0.78, matCeramic)); // Mặt đá trắng
+        const basinX = dirX > 0 ? (wx + 0.24) : (wx - 0.24);
+        const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.12, 16), matCeramic);
+        basin.scale.set(0.95, 1.0, 1.25);
+        basin.position.set(basinX - HW / 2, FLOOR_Y + 0.87, z0 + lenZ / 2); houseGroup.add(basin);
+        // Gương tròn viền đèn LED hắt tường
+        const mirX = (wx + dirX * 0.03) - HW / 2;
+        const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.015, 24), matMirrorGlow);
+        glow.rotation.z = Math.PI / 2; glow.position.set(mirX, FLOOR_Y + 1.48, z0 + lenZ / 2); houseGroup.add(glow);
+        const mir = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.024, 24), matMirror);
+        mir.rotation.z = Math.PI / 2; mir.position.set(mirX + dirX * 0.008, FLOOR_Y + 1.48, z0 + lenZ / 2); houseGroup.add(mir);
+      }
+
       if (isMasterRight) {
-        // Right WC (Master): Toilet along right outer wall, Vanity along middle wall
-        houseGroup.add(hBox(xLeft + 1.15, 1.45, 0.45, 0.40, 0.40, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 1.45, 1.45, 0.18, 0.42, 0.75, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 0.10, 1.40, 0.46, 0.85, 0.78, FLOOR_Y, matWoodLight));
-        houseGroup.add(hBox(xLeft + 0.16, 1.60, 0.34, 0.46, 0.12, FLOOR_Y + 0.78, matCeramic));
+        // === WC MASTER (x = 6.36..7.88, z = 0.10..2.93) — BỐ TRÍ 3 VÙNG CHUẨN RESORT & GIẤU BỒN CẦU! ===
+        // 1) KHU KHÔ ĐẸP NGAY CỬA (z = 1.92..2.84): Tủ Lavabo treo + Gương LED áp tường phải (mở cửa thấy ngay lavabo & kính tắm!)
+        addVanityMirror(7.88, 1.94, 0.88, -1);
+
+        // 2) GIẤU BỒN CẦU (z = 1.25..1.80): Tựa tường ngoài phải, ẩn gọn sau vách kính sọc mờ cạnh tủ Lavabo (không nhìn thẳng từ cửa!)
+        const hideScreen = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.85, 0.04), matFlutedDiv);
+        hideScreen.position.set(7.58 - HW / 2, FLOOR_Y + 0.93, 1.86); houseGroup.add(hideScreen);
+        addToiletUnit(7.54, 1.48, -1);
+
+        // 3) KHU ƯỚT — CABIN TẮM KÍNH TRONG CÙNG (z = 0.10..1.08): Sen cây gắn ngay trên vách 20 bên cạnh hộc âm tường (z = 0.25..0.95)!
+        houseGroup.add(hBox(6.36, 0.10, 1.52, 0.98, 0.04, FLOOR_Y, matCeramic, false));
+        const gDivM = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.98, 0.035), matGlass);
+        gDivM.position.set(7.40 - HW / 2, FLOOR_Y + 1.00, 1.08); houseGroup.add(gDivM);
+        const gFrameM = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.035, 0.045), matBlackMetal);
+        gFrameM.position.set(7.40 - HW / 2, FLOOR_Y + 1.99, 1.08); houseGroup.add(gFrameM);
+        addShowerSet(6.36, 0.60, +1);
       } else {
-        // Left Shared Area (đổi vị trí: Toilet 0,9m ra sau z=0..0.90; Phòng Tắm 2,1m ở trước z=0.90..3.00):
-        // 1) Buồng Toilet riêng phía sau (z=0.08..0.86): bồn cầu áp vách x=6.25 + chậu rửa tay mini
-        houseGroup.add(hBox(xLeft + 1.12, 0.26, 0.44, 0.38, 0.40, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 1.44, 0.25, 0.18, 0.40, 0.75, FLOOR_Y, matCeramic));
-        houseGroup.add(hBox(xLeft + 0.55, 0.58, 0.38, 0.24, 0.76, FLOOR_Y, matCeramic));
-        // 2) Phòng Tắm riêng phía trước (z=0.96..2.94): tắm đứng góc trên + lavabo bên dưới sát vách giữa
-        houseGroup.add(hBox(xLeft + 0.12, 0.98, 1.50, 1.00, 0.04, FLOOR_Y, matCeramic, false));
-        houseGroup.add(hBox(xLeft + 1.48, 1.38, 0.10, 0.12, 1.95, FLOOR_Y, matStoneDark)); // Cây sen tắm đứng
-        houseGroup.add(hBox(xLeft + 1.16, 2.08, 0.48, 0.80, 0.78, FLOOR_Y, matWoodLight)); // Lavabo trong phòng tắm
-        houseGroup.add(hBox(xLeft + 1.22, 2.25, 0.34, 0.44, 0.12, FLOOR_Y + 0.78, matCeramic));
+        // === KHU VS CHUNG (x = 4.58..6.14, z = 0.10..2.93) — TÁCH 2 BUỒNG KHÔ/ƯỚT KHOA HỌC ===
+        // 1) BUỒNG TOILET RIÊNG PHÍA SAU (z = 0.08..0.84): Bồn cầu giấu sâu góc phải áp vách 20 + Lavabo rửa tay mini gần cửa
+        addToiletUnit(5.80, 0.44, -1);
+        houseGroup.add(hBox(4.92, 0.58, 0.42, 0.24, 0.26, FLOOR_Y + 0.56, matCeramic)); // Chậu rửa tay mini gần cửa
+
+        // 2) PHÒNG TẮM RIÊNG PHÍA TRƯỚC (z = 0.96..2.93):
+        //    - Khu Khô ngay cửa (z = 1.98..2.86): Tủ Lavabo treo + Gương LED tròn áp vách 20 (x = 6.14)
+        addVanityMirror(6.14, 2.04, 0.82, -1);
+        //    - Khu Ướt — Cabin Sen Tắm Kính (z = 0.96..1.92): Vách kính ngăn bắn nước + Sen cây gắn ngay trên vách 20 cạnh hộc âm tường (z = 1.15..1.85)!
+        houseGroup.add(hBox(4.62, 0.98, 1.50, 0.94, 0.04, FLOOR_Y, matCeramic, false));
+        const gDivS = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.98, 0.035), matGlass);
+        gDivS.position.set(5.68 - HW / 2, FLOOR_Y + 1.00, 1.92); houseGroup.add(gDivS);
+        const gFrameS = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.035, 0.045), matBlackMetal);
+        gFrameS.position.set(5.68 - HW / 2, FLOOR_Y + 1.99, 1.92); houseGroup.add(gFrameS);
+        addShowerSet(6.14, 1.50, -1);
       }
     }
 
@@ -2067,6 +2170,90 @@
       addElectricalPoint(2.15, 0.55, 0.14, 0, false);             // Đầu giường P. Ngủ 4 (phải)
       addElectricalPoint(5.42, 1.05, -1.68, 0, false);            // Máy giặt (Khu rửa sau)
       addElectricalPoint(6.18, 1.05, -1.68, 0, false);            // Máy sấy (Khu rửa sau)
+
+      // =======================================================================
+      // ĐƯỜNG ĐIỆN & ĐƯỜNG NƯỚC 3D HIỂN THỊ RÕ NÉT (ĐỎ: ĐIỆN | XANH DƯƠNG: NƯỚC LẠNH | CAM: NƯỚC NÓNG | NÂU: THOÁT PHÂN | XANH LÁ: NƯỚC XÁM)
+      // =======================================================================
+      const matElecLine  = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.35, roughness: 0.35 });
+      const matColdPipe  = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.25, roughness: 0.30 });
+      const matHotPipe   = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.30, roughness: 0.30 });
+      const matBlackPipe = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.48 });
+      const matGreyPipe  = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.22, roughness: 0.35 });
+      const matHeaterBox = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.12 });
+
+      function addPipe3D(pts, radius, mat) {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, y1, z1] = pts[i], [x2, y2, z2] = pts[i + 1];
+          const p1 = new THREE.Vector3(x1 - HW / 2, FLOOR_Y + y1, z1);
+          const p2 = new THREE.Vector3(x2 - HW / 2, FLOOR_Y + y2, z2);
+          const dist = p1.distanceTo(p2);
+          if (dist < 0.01) continue;
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dist, 8), mat);
+          cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
+          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+          mepGroup.add(cyl);
+          // Khớp co nối góc tròn gọn
+          const joint = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.18, 8, 8), mat);
+          joint.position.copy(p2);
+          mepGroup.add(joint);
+        }
+      }
+
+      // 1) ĐƯỜNG ĐIỆN CHÍNH (MÀU ĐỎ) — ĐI ÂM SÁT DỌC CÁC BỨC TƯỜNG & VÁCH NGĂN (TUYỆT ĐỐI KHÔNG BĂNG NGANG GIỮA LÒNG PHÒNG!)
+      // Trục dọc chính bám sát tường giữa (x = 4.40) từ mặt tiền xuống tường hậu (z = 14.80 -> 0.12)
+      addPipe3D([[4.40, 1.78, 13.25], [4.40, 2.85, 13.25], [4.40, 2.85, 14.80]], 0.017, matElecLine); // Lên trục trần tường giữa -> mặt tiền
+      addPipe3D([[4.40, 2.85, 13.25], [4.40, 2.85, 0.12], [6.15, 2.85, 0.12], [6.15, 2.85, -1.68], [5.80, 2.85, -1.68], [5.80, 1.05, -1.68]], 0.017, matElecLine); // Dọc tường giữa -> tường hậu -> Máy giặt/sấy
+      // Nhánh trái (P.Khách -> Bếp -> P.Ngủ 4): men sát tường mặt tiền (z=14.80) sang tường bao trái (x=0.14) rồi chạy dọc tường bao trái!
+      addPipe3D([[4.40, 2.85, 14.80], [0.14, 2.85, 14.80], [0.14, 2.85, 0.14], [2.15, 2.85, 0.14], [2.15, 0.55, 0.14]], 0.015, matElecLine);
+      addPipe3D([[3.72, 2.85, 14.80], [3.72, 1.25, 14.80]], 0.013, matElecLine); // Xuống công tắc P.Khách
+      addPipe3D([[4.40, 2.85, 11.45], [4.40, 0.45, 11.45]], 0.013, matElecLine); // Xuống ổ TV P.Khách
+      addPipe3D([[0.14, 2.85, 11.15], [0.14, 0.35, 11.15]], 0.013, matElecLine); // Xuống ổ Sofa P.Khách
+      addPipe3D([[0.14, 2.85, 6.85], [0.14, 0.65, 6.85]], 0.013, matElecLine);   // Xuống ổ Tủ lạnh
+      addPipe3D([[0.14, 2.85, 3.68], [1.95, 2.85, 3.68], [1.95, 1.12, 3.68]], 0.015, matElecLine); // Bám sát vách ngăn Bếp/PN4 -> Bếp từ & Hút mùi
+      // Nhánh phải (P.Thờ, P.Ngủ 1, P.Ngủ 3): men sát vách ngăn phòng (z=13.36 & z=7.76) ra tường bao phải (x=7.86)!
+      addPipe3D([[4.58, 2.85, 13.36], [7.86, 2.85, 13.36], [7.86, 2.85, 7.76], [4.58, 2.85, 7.76]], 0.015, matElecLine);
+      addPipe3D([[7.86, 2.85, 12.55], [7.86, 0.55, 12.55]], 0.013, matElecLine); // Xuống đầu giường P.Ngủ 1
+      addPipe3D([[7.86, 2.85, 10.45], [7.86, 0.55, 10.45]], 0.013, matElecLine); // Xuống đầu giường P.Ngủ 1 (trái)
+      addPipe3D([[4.58, 2.85, 7.15], [4.58, 0.55, 7.15]], 0.013, matElecLine);   // Xuống đầu giường P.Ngủ 3
+      addPipe3D([[7.05, 2.85, 7.76], [7.05, 0.85, 7.76]], 0.013, matElecLine);   // Xuống bàn làm việc P.Ngủ 3
+
+      // 2) ĐƯỜNG CẤP NƯỚC LẠNH PPR (MÀU XANH DƯƠNG) — BÁM SÁT VÁCH TƯỜNG 20 & CHÂN TƯỜNG BẾP (KHÔNG BĂNG GIỮA SÀN!)
+      addPipe3D([[6.25, 3.25, 0.14], [6.25, 0.35, 0.14], [6.25, 0.35, 2.45]], 0.022, matColdPipe); // Trục đứng D32 trong vách 20
+      addPipe3D([[6.25, 0.35, 0.14], [7.86, 0.35, 0.14], [7.86, 0.35, 2.38], [7.86, 0.65, 2.38]], 0.018, matColdPipe); // Men tường ngoài sang Lavabo & Xí WC Master
+      addPipe3D([[6.25, 0.35, 0.14], [6.25, 0.30, -1.66], [2.15, 0.30, -1.66], [2.15, 0.72, -1.66]], 0.018, matColdPipe); // Bám tường khu rửa sau
+      addPipe3D([[6.25, 0.35, 2.92], [3.35, 0.35, 2.92], [3.35, 0.35, 3.66], [0.16, 0.35, 3.66], [0.16, 0.35, 5.35], [0.16, 0.80, 5.35]], 0.018, matColdPipe); // Men chân tường vách PN4 sang chậu rửa Bếp
+
+      // 3) 2 BÌNH NÓNG LẠNH RIÊNG TỪNG WC + ĐƯỜNG CẤP NƯỚC NÓNG PPR (MÀU CAM) — NỐI ĐÚNG VÀO 2 CÂY SEN TRÊN VÁCH 20!
+      [
+        { bx: 5.45, bz: 1.04, rot: 0, sx: 6.10, sz: 1.50 }, // P.Tắm chung -> Sen tắm trên vách 20
+        { bx: 7.12, bz: 0.18, rot: 0, sx: 6.40, sz: 0.60 }  // WC Master -> Sen tắm trên vách 20
+      ].forEach(({ bx, bz, sx, sz }) => {
+        const bnl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.26), matHeaterBox);
+        bnl.position.set(bx - HW / 2, FLOOR_Y + 2.32, bz);
+        mepGroup.add(bnl);
+        const ledDot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.02), matHotPipe);
+        ledDot.position.set(bx - HW / 2, FLOOR_Y + 2.26, bz + 0.135);
+        mepGroup.add(ledDot);
+        addPipe3D([[bx, 2.15, bz], [bx, 1.35, bz], [sx, 1.35, bz], [sx, 1.35, sz], [sx, 1.05, sz]], 0.017, matHotPipe);
+      });
+
+      // 4) ĐƯỜNG THOÁT PHÂN D110 (MÀU NÂU ĐẬM) -> BỂ PHỐT 3 NGĂN SAU NHÀ GẦN 2 WC
+      addPipe3D([[5.80, 0.10, 0.44], [5.80, -0.25, 0.44], [5.80, -0.35, -2.05]], 0.055, matBlackPipe); // Bồn cầu Toilet chung
+      addPipe3D([[7.54, 0.10, 1.48], [7.54, -0.25, 1.48], [7.54, -0.35, -2.05]], 0.055, matBlackPipe); // Bồn cầu WC Master (giấu sau vách kính)
+      // Bể phốt 3 ngăn 3D bán trong suốt ngay sau nhà (2.5m × 1.1m) để nhìn rõ vị trí
+      const matSeptic = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.52, roughness: 0.6 });
+      const septicBox = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.72, 1.05), matSeptic);
+      septicBox.position.set(6.25 - HW / 2, FLOOR_Y - 0.62, -2.42);
+      mepGroup.add(septicBox);
+
+      // 5) ĐƯỜNG THOÁT NƯỚC XÁM D90 (MÀU XANH LÁ) -> HỐ GA SAU NHÀ (HG)
+      addPipe3D([[0.28, 0.55, 5.35], [0.28, -0.22, 5.35], [0.28, -0.28, -1.25], [3.50, -0.35, -2.30]], 0.036, matGreyPipe); // Bếp + Chậu sau
+      addPipe3D([[5.25, 0.05, 2.15], [4.72, -0.22, 2.15], [4.72, -0.30, -1.80], [3.50, -0.35, -2.30]], 0.036, matGreyPipe); // P.Tắm chung
+      addPipe3D([[5.42, 0.15, -1.45], [3.50, -0.35, -2.30]], 0.032, matGreyPipe); // Máy giặt
+      const matManhole = new THREE.MeshStandardMaterial({ color: 0x059669, transparent: true, opacity: 0.65, roughness: 0.5 });
+      const manholeBox = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.55, 0.60), matManhole);
+      manholeBox.position.set(3.50 - HW / 2, FLOOR_Y - 0.52, -2.35);
+      mepGroup.add(manholeBox);
     })();
 
     // PHÒNG KHÁCH (z=8.80..14.40 — 5,60m): TV trên tường kín P. Ngủ 1 + SOFA CHỮ L TỰA KỆ LAM PHÍA TRONG + CHẬU CÂY GÓC!
