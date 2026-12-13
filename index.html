@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v67) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v68) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v67</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v68</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -2272,16 +2272,16 @@
         addPipe3D([[4.60, 3.54, 3.20], [4.60, 3.36, 3.20], [6.25, 3.36, 3.20], [6.25, 3.36, 0.14], [6.25, 3.25, 0.14]], 0.024, matColdPipe);
       })();
 
-      // 5) ĐƯỜNG THOÁT PHÂN D110 (MÀU NÂU ĐẬM) -> BỂ PHỐT 3 NGĂN NẰM NGAY DƯỚI MÓNG KHU 2 WC!
-      addPipe3D([[5.80, 0.10, 0.44], [5.80, -0.42, 0.44], [5.80, -0.42, 0.95]], 0.055, matBlackPipe); // Bồn cầu Toilet chung đổ thẳng xuống bể phốt dưới móng
-      addPipe3D([[7.54, 0.10, 1.48], [7.54, -0.42, 1.48], [6.95, -0.42, 1.48], [6.95, -0.42, 1.15]], 0.055, matBlackPipe); // Bồn cầu WC Master đổ thẳng xuống bể phốt dưới móng
-      // Bể phốt 3 ngăn 3D bán trong suốt nằm gọn NGAY DƯỚI MÓNG KHU WC (2.60m × 1.30m × cao 0.95m, trong lòng đài móng!)
+      // 5) ĐƯỜNG THOÁT PHÂN D110 (MÀU NÂU ĐẬM) -> BỂ PHỐT 3 NGĂN NẰM TRỌN DƯỚI WC MASTER (GÓC BẮC - HỌA HẠI, TRÁNH CUNG ĐÔNG BẮC!)
+      addPipe3D([[5.80, 0.10, 0.44], [5.80, -0.38, 0.44], [6.55, -0.44, 0.72]], 0.055, matBlackPipe); // Bồn cầu Toilet chung đổ dốc sang bể phốt dưới WC Master
+      addPipe3D([[7.54, 0.10, 1.48], [7.54, -0.42, 1.48], [7.15, -0.44, 1.48]], 0.055, matBlackPipe); // Bồn cầu WC Master đổ thẳng xuống bể phốt dưới móng
+      // Bể phốt 3 ngăn 3D bán trong suốt nằm gọn DƯỚI MÓNG WC MASTER (1.42m × 2.30m × cao 0.95m ~ 3.1 m³, tâm góc Bắc ~15.7°!)
       const matSeptic = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.50, roughness: 0.6 });
-      const septicBox = new THREE.Mesh(new THREE.BoxGeometry(2.60, 0.95, 1.30), matSeptic);
-      septicBox.position.set(6.25 - HW / 2, FLOOR_Y - 0.88, 0.95);
+      const septicBox = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.95, 2.30), matSeptic);
+      septicBox.position.set(7.15 - HW / 2, FLOOR_Y - 0.88, 1.55);
       mepGroup.add(septicBox);
-      // Ống nước đã lọc tràn từ bể phốt dưới móng ra Hố ga sau nhà
-      addPipe3D([[5.05, -0.50, 0.50], [3.50, -0.50, 0.50], [3.50, -0.50, -2.30]], 0.042, matBlackPipe);
+      // Ống nước đã lọc tràn từ bể phốt dưới WC Master ra Hố ga sau nhà
+      addPipe3D([[6.65, -0.50, 0.40], [6.65, -0.52, -1.65], [3.50, -0.55, -2.30]], 0.042, matBlackPipe);
 
       // 5) ĐƯỜNG THOÁT NƯỚC XÁM D90 (MÀU XANH LÁ) -> HỐ GA SAU NHÀ (HG)
       addPipe3D([[0.28, 0.55, 5.35], [0.28, -0.22, 5.35], [0.28, -0.28, -1.25], [3.50, -0.35, -2.30]], 0.036, matGreyPipe); // Bếp + Chậu sau
