@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Chính Xác — Nhà 8×18m & Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v67) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v53</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v67</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -1918,17 +1918,17 @@
         seat.position.set(bowlX - HW / 2, FLOOR_Y + 0.405, cz); houseGroup.add(seat);
       }
 
-      function addShowerSet(wx, wz, dirX) {
-        // Cây sen tắm đứng đen mờ + bát sen mưa trên cao + bộ trộn nóng lạnh
+      function addShowerSetBackWall(wx, wz) {
+        // Cây sen tắm đứng đen mờ gắn trên TƯỜNG NGANG PHÍA SAU (cùng bức tường với Bình nóng lạnh, vuông góc hộc âm tường 20!)
         const xW = wx - HW / 2;
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.25, 8), matBlackMetal);
-        pipe.position.set(xW + dirX * 0.05, FLOOR_Y + 1.52, wz); houseGroup.add(pipe);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.022), matBlackMetal);
-        arm.position.set(xW + dirX * 0.19, FLOOR_Y + 2.14, wz); houseGroup.add(arm);
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.22, 8), matBlackMetal);
+        pipe.position.set(xW, FLOOR_Y + 1.50, wz + 0.05); houseGroup.add(pipe);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.34), matBlackMetal);
+        arm.position.set(xW, FLOOR_Y + 2.10, wz + 0.20); houseGroup.add(arm);
         const head = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.022, 14), matBlackMetal);
-        head.position.set(xW + dirX * 0.32, FLOOR_Y + 2.11, wz); houseGroup.add(head);
-        const mixer = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.18), matBlackMetal);
-        mixer.position.set(xW + dirX * 0.05, FLOOR_Y + 0.96, wz); houseGroup.add(mixer);
+        head.position.set(xW, FLOOR_Y + 2.07, wz + 0.34); houseGroup.add(head);
+        const mixer = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.08), matBlackMetal);
+        mixer.position.set(xW, FLOOR_Y + 0.96, wz + 0.05); houseGroup.add(mixer);
       }
 
       function addVanityMirror(wx, z0, lenZ, dirX) {
@@ -1965,7 +1965,7 @@
         gDivM.position.set(7.40 - HW / 2, FLOOR_Y + 1.00, 1.08); houseGroup.add(gDivM);
         const gFrameM = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.035, 0.045), matBlackMetal);
         gFrameM.position.set(7.40 - HW / 2, FLOOR_Y + 1.99, 1.08); houseGroup.add(gFrameM);
-        addShowerSet(6.36, 0.60, +1);
+        addShowerSetBackWall(7.12, 0.12); // Sen cây trên tường hậu cùng BNL, hộc âm tường 20 ngay tầm tay trái!
       } else {
         // === KHU VS CHUNG (x = 4.58..6.14, z = 0.10..2.93) — TÁCH 2 BUỒNG KHÔ/ƯỚT KHOA HỌC ===
         // 1) BUỒNG TOILET RIÊNG PHÍA SAU (z = 0.08..0.84): Bồn cầu giấu sâu góc phải áp vách 20 + Lavabo rửa tay mini gần cửa
@@ -1981,7 +1981,7 @@
         gDivS.position.set(5.68 - HW / 2, FLOOR_Y + 1.00, 1.92); houseGroup.add(gDivS);
         const gFrameS = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.035, 0.045), matBlackMetal);
         gFrameS.position.set(5.68 - HW / 2, FLOOR_Y + 1.99, 1.92); houseGroup.add(gFrameS);
-        addShowerSet(6.14, 1.50, -1);
+        addShowerSetBackWall(5.45, 0.98); // Sen cây trên vách ngăn sau cùng BNL, hộc âm tường 20 ngay tầm tay phải!
       }
     }
 
@@ -2223,37 +2223,78 @@
       addPipe3D([[6.25, 0.35, 0.14], [6.25, 0.30, -1.66], [2.15, 0.30, -1.66], [2.15, 0.72, -1.66]], 0.018, matColdPipe); // Bám tường khu rửa sau
       addPipe3D([[6.25, 0.35, 2.92], [3.35, 0.35, 2.92], [3.35, 0.35, 3.66], [0.16, 0.35, 3.66], [0.16, 0.35, 5.35], [0.16, 0.80, 5.35]], 0.018, matColdPipe); // Men chân tường vách PN4 sang chậu rửa Bếp
 
-      // 3) 2 BÌNH NÓNG LẠNH RIÊNG TỪNG WC + ĐƯỜNG CẤP NƯỚC NÓNG PPR (MÀU CAM) — NỐI ĐÚNG VÀO 2 CÂY SEN TRÊN VÁCH 20!
+      // 3) 2 BÌNH NÓNG LẠNH & VÒI HOA SEN CÙNG TRÊN BỨC TƯỜNG NGANG PHÍA SAU (VUÔNG GÓC HỘC ÂM TƯỜNG 20 — KHÔNG BẮN NƯỚC VÀO HỘC!)
       [
-        { bx: 5.45, bz: 1.04, rot: 0, sx: 6.10, sz: 1.50 }, // P.Tắm chung -> Sen tắm trên vách 20
-        { bx: 7.12, bz: 0.18, rot: 0, sx: 6.40, sz: 0.60 }  // WC Master -> Sen tắm trên vách 20
-      ].forEach(({ bx, bz, sx, sz }) => {
-        const bnl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.26), matHeaterBox);
-        bnl.position.set(bx - HW / 2, FLOOR_Y + 2.32, bz);
+        { bx: 5.45, wallZ: 0.98 }, // P.Tắm chung: BNL + Sen cây cùng trên vách z = 0.90
+        { bx: 7.12, wallZ: 0.12 }  // WC Master:   BNL + Sen cây cùng trên tường hậu z = 0.00
+      ].forEach(({ bx, wallZ }) => {
+        const bnl = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.32, 0.26), matHeaterBox);
+        bnl.position.set(bx - HW / 2, FLOOR_Y + 2.52, wallZ + 0.13);
         mepGroup.add(bnl);
         const ledDot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.02), matHotPipe);
-        ledDot.position.set(bx - HW / 2, FLOOR_Y + 2.26, bz + 0.135);
+        ledDot.position.set(bx - HW / 2, FLOOR_Y + 2.46, wallZ + 0.265);
         mepGroup.add(ledDot);
-        addPipe3D([[bx, 2.15, bz], [bx, 1.35, bz], [sx, 1.35, bz], [sx, 1.35, sz], [sx, 1.05, sz]], 0.017, matHotPipe);
+        // Ống nóng (cam) & lạnh (xanh) đi thẳng đứng gọn gàng trên cùng bức tường từ bình xuống củ sen (y = 2.36 -> 0.96)
+        addPipe3D([[bx + 0.06, 2.36, wallZ + 0.02], [bx + 0.06, 0.96, wallZ + 0.02]], 0.016, matHotPipe);
+        addPipe3D([[6.25, 0.35, wallZ + 0.02], [bx - 0.06, 0.35, wallZ + 0.02], [bx - 0.06, 2.36, wallZ + 0.02]], 0.016, matColdPipe);
       });
 
-      // 4) ĐƯỜNG THOÁT PHÂN D110 (MÀU NÂU ĐẬM) -> BỂ PHỐT 3 NGĂN SAU NHÀ GẦN 2 WC
-      addPipe3D([[5.80, 0.10, 0.44], [5.80, -0.25, 0.44], [5.80, -0.35, -2.05]], 0.055, matBlackPipe); // Bồn cầu Toilet chung
-      addPipe3D([[7.54, 0.10, 1.48], [7.54, -0.25, 1.48], [7.54, -0.35, -2.05]], 0.055, matBlackPipe); // Bồn cầu WC Master (giấu sau vách kính)
-      // Bể phốt 3 ngăn 3D bán trong suốt ngay sau nhà (2.5m × 1.1m) để nhìn rõ vị trí
-      const matSeptic = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.52, roughness: 0.6 });
-      const septicBox = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.72, 1.05), matSeptic);
-      septicBox.position.set(6.25 - HW / 2, FLOOR_Y - 0.62, -2.42);
+      // 4) BỒN CHỨA NƯỚC INOX 1500L ĐẶT GỌN TRONG KHOANG MÁI NHẬT (GIỮA ĐỈNH MÁI, TUYỆT ĐỐI KHÔNG LÒI RA NGOÀI!)
+      (function addRooftopWaterTank() {
+        const tankGrp = new THREE.Group();
+        const tx = 4.60 - HW / 2, ty = FLOOR_Y + 3.30, tz = 3.20;
+        tankGrp.position.set(tx, ty, tz);
+        const matInox = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.80 });
+        const matStand = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.60 });
+        // Chân đế thấp gọn trên sàn bê tông khoang mái (cao 0.24m -> tổng đỉnh bồn ~1.18m, nằm lọt thỏm dưới đỉnh mái Nhật 2.45m!)
+        [[-0.45, -0.34], [0.45, -0.34], [-0.45, 0.34], [0.45, 0.34]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.05), matStand);
+          leg.position.set(lx, 0.12, lz); tankGrp.add(leg);
+        });
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.04, 0.78), matStand);
+        frame.position.set(0, 0.24, 0); tankGrp.add(frame);
+        // Thân bồn Inox nằm ngang 1500L (dài 1.46m, đường kính 0.90m)
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.40, 20), matInox);
+        body.rotation.z = Math.PI / 2;
+        body.position.set(0, 0.70, 0);
+        body.castShadow = true;
+        tankGrp.add(body);
+        [-0.70, 0.70].forEach((ex) => {
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), matInox);
+          cap.scale.set(0.32, 1, 1);
+          cap.position.set(ex, 0.70, 0);
+          tankGrp.add(cap);
+        });
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 14), matInox);
+        lid.position.set(0, 1.17, 0); tankGrp.add(lid);
+        mepGroup.add(tankGrp);
+        // Ống cấp D32 từ đáy bồn trên sàn khoang mái chạy sát sàn mái ra trục đứng kỹ thuật tại (x=6.25, z=0.14)
+        addPipe3D([[4.60, 3.54, 3.20], [4.60, 3.36, 3.20], [6.25, 3.36, 3.20], [6.25, 3.36, 0.14], [6.25, 3.25, 0.14]], 0.024, matColdPipe);
+      })();
+
+      // 5) ĐƯỜNG THOÁT PHÂN D110 (MÀU NÂU ĐẬM) -> BỂ PHỐT 3 NGĂN NẰM NGAY DƯỚI MÓNG KHU 2 WC!
+      addPipe3D([[5.80, 0.10, 0.44], [5.80, -0.42, 0.44], [5.80, -0.42, 0.95]], 0.055, matBlackPipe); // Bồn cầu Toilet chung đổ thẳng xuống bể phốt dưới móng
+      addPipe3D([[7.54, 0.10, 1.48], [7.54, -0.42, 1.48], [6.95, -0.42, 1.48], [6.95, -0.42, 1.15]], 0.055, matBlackPipe); // Bồn cầu WC Master đổ thẳng xuống bể phốt dưới móng
+      // Bể phốt 3 ngăn 3D bán trong suốt nằm gọn NGAY DƯỚI MÓNG KHU WC (2.60m × 1.30m × cao 0.95m, trong lòng đài móng!)
+      const matSeptic = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.50, roughness: 0.6 });
+      const septicBox = new THREE.Mesh(new THREE.BoxGeometry(2.60, 0.95, 1.30), matSeptic);
+      septicBox.position.set(6.25 - HW / 2, FLOOR_Y - 0.88, 0.95);
       mepGroup.add(septicBox);
+      // Ống nước đã lọc tràn từ bể phốt dưới móng ra Hố ga sau nhà
+      addPipe3D([[5.05, -0.50, 0.50], [3.50, -0.50, 0.50], [3.50, -0.50, -2.30]], 0.042, matBlackPipe);
 
       // 5) ĐƯỜNG THOÁT NƯỚC XÁM D90 (MÀU XANH LÁ) -> HỐ GA SAU NHÀ (HG)
       addPipe3D([[0.28, 0.55, 5.35], [0.28, -0.22, 5.35], [0.28, -0.28, -1.25], [3.50, -0.35, -2.30]], 0.036, matGreyPipe); // Bếp + Chậu sau
       addPipe3D([[5.25, 0.05, 2.15], [4.72, -0.22, 2.15], [4.72, -0.30, -1.80], [3.50, -0.35, -2.30]], 0.036, matGreyPipe); // P.Tắm chung
       addPipe3D([[5.42, 0.15, -1.45], [3.50, -0.35, -2.30]], 0.032, matGreyPipe); // Máy giặt
-      const matManhole = new THREE.MeshStandardMaterial({ color: 0x059669, transparent: true, opacity: 0.65, roughness: 0.5 });
-      const manholeBox = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.55, 0.60), matManhole);
-      manholeBox.position.set(3.50 - HW / 2, FLOOR_Y - 0.52, -2.35);
-      mepGroup.add(manholeBox);
+      // Hố ga thu nước xám đặt chìm sát mặt đất phía sau nhà (nắp bê tông xám gọn gàng, không lơ lửng!)
+      const matManholeLid = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+      const manholeBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.45, 0.56), new THREE.MeshStandardMaterial({ color: 0x059669, transparent: true, opacity: 0.45, roughness: 0.6 }));
+      manholeBody.position.set(3.50 - HW / 2, 0.22, -2.28);
+      mepGroup.add(manholeBody);
+      const manholeLid = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.05, 0.60), matManholeLid);
+      manholeLid.position.set(3.50 - HW / 2, 0.47, -2.28);
+      mepGroup.add(manholeLid);
     })();
 
     // PHÒNG KHÁCH (z=8.80..14.40 — 5,60m): TV trên tường kín P. Ngủ 1 + SOFA CHỮ L TỰA KỆ LAM PHÍA TRONG + CHẬU CÂY GÓC!
