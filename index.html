@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v71) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v74) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,11 +56,14 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v71</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v74</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
         Bảng DT
+      </button>
+      <button id="toggle-budget-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer">
+        Dự toán
       </button>
     </div>
 
@@ -104,6 +107,208 @@
       <li class="flex justify-between text-blue-800 font-semibold"><span>Cốt sân chính (cao hơn đường)</span><span>+0,75 m (có dốc cổng)</span></li>
     </ul>
   </aside>
+
+  <!-- Collapsible Cost Estimate Modal (Móng băng + Cọc tre + Expandable Details — v74) -->
+  <div id="budget-panel" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-emerald-950 text-white">
+        <div>
+          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v74 (Hà Tĩnh)</h2>
+          <p class="text-[11px] text-emerald-200 leading-tight mt-0.5">Móng băng + Cọc tre • Tôn giả ngói • Sân &amp; Cổng làm luôn • Mái chữ L &amp; Vườn chill làm sau</p>
+        </div>
+        <button id="close-budget-btn" class="text-sm font-bold text-emerald-100 hover:text-white px-2 py-1 rounded-lg hover:bg-emerald-900 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-700">
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Móng băng + Cọc tre</div>
+            <div class="text-base font-extrabold text-emerald-950 mt-0.5">175 – 215 triệu</div>
+            <div class="text-[10px] text-slate-600 mt-0.5">~1.500 cọc tre + giằng móng + bể phốt</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-amber-800">GĐ 1 (Nhà + Sân &amp; Cổng)</div>
+            <div class="text-base font-extrabold text-amber-950 mt-0.5">1,24 – 1,38 tỷ</div>
+            <div class="text-[10px] text-slate-600 mt-0.5">Vào ở hoàn chỉnh (đã gồm tôn giả ngói, sân, rào)</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-700">GĐ 2 + Hoàn thiện Full</div>
+            <div class="text-base font-extrabold text-slate-900 mt-0.5">1,30 – 1,46 tỷ</div>
+            <div class="text-[10px] text-slate-600 mt-0.5">Làm thêm mái chữ L &amp; vườn chill (+55–82 tr)</div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-500 flex items-center justify-between px-1">
+          <span>Bấm vào từng hạng mục để mở rộng chi tiết khối lượng &amp; đơn giá:</span>
+          <span class="font-semibold text-emerald-800">ĐVT: VNĐ (tham khảo 2026)</span>
+        </div>
+
+        <!-- Expandable Accordion Items (collapsed by default) -->
+        <div class="space-y-1.5">
+          <!-- 1 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">1. Đóng cọc tre gia cố nền móng</div>
+                  <div class="text-[10.5px] text-slate-500">~1.400–1.800 cây tre già (2,5–3m) dưới toàn bộ băng móng</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">32 – 42 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Mua tre già đặc ruột (1.500 cây × 15–18k/cây)</span><span class="font-semibold">22 – 27 tr</span></div>
+              <div class="flex justify-between"><span>• Nhân công / máy ép cọc tre (25 cây/m² móng)</span><span class="font-semibold">10 – 15 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 2 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">2. Móng băng + Bể phốt + Nâng cốt nền +1,50m</div>
+                  <div class="text-[10.5px] text-slate-500">Móng băng 2 phương chờ tầng 2, bể phốt 3,1m³ dưới WC Master</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">143 – 173 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Đào đất, bê tông lót đá 4×6, cát đệm lót đáy móng</span><span class="font-semibold">18 – 22 tr</span></div>
+              <div class="flex justify-between"><span>• Cốt thép (Ø14–Ø16 chịu lực) + bê tông M250 dầm &amp; bản móng băng</span><span class="font-semibold">85 – 102 tr</span></div>
+              <div class="flex justify-between"><span>• Xây bể phốt 3 ngăn (1,42×2,30m) + hố ga chìm sau nhà</span><span class="font-semibold">16 – 20 tr</span></div>
+              <div class="flex justify-between"><span>• Xây tường cổ móng + đắp cát đầm chặt nâng nền +1,50m</span><span class="font-semibold">24 – 29 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 3 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">3. Phần thô thân nhà &amp; Sàn mái BTCT chờ tầng 2 (144 m²)</div>
+                  <div class="text-[10.5px] text-slate-500">129,6m² nhà chính + 14,4m² khu rửa; tường 20 bao che &amp; giữa 2 WC</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">445 – 495 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Cốt thép, cốp pha, bê tông cột + dầm + sàn mái BTCT M250 (135m²)</span><span class="font-semibold">195 – 215 tr</span></div>
+              <div class="flex justify-between"><span>• Xây tường bao 220mm, tường ngăn 110mm &amp; vách 20 giữa 2 WC (2 hộc âm)</span><span class="font-semibold">95 – 108 tr</span></div>
+              <div class="flex justify-between"><span>• Đổ bản cầu thang chữ U (chờ tầng 2) + ô-văng sảnh + 5 bậc tam cấp</span><span class="font-semibold">28 – 34 tr</span></div>
+              <div class="flex justify-between"><span>• Tô trát trong ngoài + khu rửa sau nhà (14,4m²) + nhân công phần thô</span><span class="font-semibold">127 – 138 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 4 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">4. Hệ mái Nhật 2 phần — Tôn giả ngói (Chốt)</div>
+                  <div class="text-[10.5px] text-slate-500">Khung kèo thép hộp mạ kẽm + tôn xốp PU giả ngói màu ghi xám</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">75 – 90 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Hệ vì kèo, xà gồ thép hộp mạ kẽm (Hòa Phát) ~175m² mái dốc</span><span class="font-semibold">34 – 40 tr</span></div>
+              <div class="flex justify-between"><span>• Tôn sóng giả ngói cách nhiệt PU 3 lớp + úp nóc, máng xối, thu nước</span><span class="font-semibold">31 – 38 tr</span></div>
+              <div class="flex justify-between"><span>• Bịt đầu hồi, diềm trần sảnh gỗ nhựa &amp; nhân công lợp hoàn thiện</span><span class="font-semibold">10 – 12 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 5 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">5. Hoàn thiện trong nhà &amp; Điện – Nước (ME)</div>
+                  <div class="text-[10.5px] text-slate-500">Ốp lát, chống thấm, trần thạch cao, sơn, điện Cadivi, nước &amp; thiết bị WC</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">215 – 250 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Gạch lát nền 80×80 (P.Khách/Bếp), giả gỗ (3 PN/Thờ), ốp 2 WC + keo chà ron</span><span class="font-semibold">68 – 80 tr</span></div>
+              <div class="flex justify-between"><span>• Chống thấm Sika 2 WC, bồn cây, sân thượng + trần thạch cao giật cấp</span><span class="font-semibold">42 – 50 tr</span></div>
+              <div class="flex justify-between"><span>• Sơn bả ngoại &amp; nội thất chống mốc (Jotun/Dulux) cả công thợ</span><span class="font-semibold">40 – 46 tr</span></div>
+              <div class="flex justify-between"><span>• Điện âm tường Cadivi, tủ DB, CB chống giật, LED + Nước Tiền Phong, 2 BNL, Bồn 1500L</span><span class="font-semibold">65 – 74 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 6 -->
+          <details class="group border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-slate-50">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-[11.5px]">6. Hệ cửa &amp; Cửa sổ tròn Phòng Thờ Ø1,20m</div>
+                  <div class="text-[10.5px] text-slate-500">Xingfa cửa chính/sổ, 3 cửa Composite, cửa tròn kính trà + rèm sáo gỗ + rèm hạt</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">92 – 115 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 bg-slate-50/70 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Cửa chính 4 cánh (2,5×2,65m) + các cửa sổ nhôm Xingfa kính an toàn</span><span class="font-semibold">56 – 68 tr</span></div>
+              <div class="flex justify-between"><span>• 3 cửa phòng ngủ + 3 cửa WC nhựa gỗ Composite chống ẩm</span><span class="font-semibold">22 – 28 tr</span></div>
+              <div class="flex justify-between"><span>• Cửa tròn P.Thờ Ø1,2m nhôm vân gỗ 1 cánh mở hất kính trà 8mm + Rèm sáo gỗ + Rèm hạt dài</span><span class="font-semibold">14 – 19 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 7 -->
+          <details class="group border border-emerald-200 rounded-xl bg-emerald-50/30 overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-emerald-50/60">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-emerald-700 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-emerald-950 text-[11.5px]">7. Sân +0,75m, Dốc xe, Tường rào &amp; Cổng kéo (Làm luôn GĐ 1)</div>
+                  <div class="text-[10.5px] text-slate-600">Lát sân 178m², dốc xe 4,3m, kè đá ghi xám, 2 trụ cổng &amp; cổng kéo sắt</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-emerald-900 text-xs whitespace-nowrap ml-2">115 – 145 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-emerald-100 bg-white/80 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• San nền sân +0,75m, đổ bê tông lót + lát gạch block/terrazzo 178m²</span><span class="font-semibold">48 – 60 tr</span></div>
+              <div class="flex justify-between"><span>• Đổ dốc xe chống trượt 4,3m + bồn trúc/bonsai mặt tiền + tam cấp đá granite</span><span class="font-semibold">22 – 28 tr</span></div>
+              <div class="flex justify-between"><span>• Xây tường rào kè đá ghi xám + lam sắt ngang + 2 trụ cổng ốp đá + cổng kéo sắt</span><span class="font-semibold">45 – 57 tr</span></div>
+            </div>
+          </details>
+
+          <!-- 8 -->
+          <details class="group border border-amber-200 rounded-xl bg-amber-50/40 overflow-hidden">
+            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-amber-50/80">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-amber-700 group-open:rotate-90 transition-transform">▶</span>
+                <div>
+                  <div class="font-bold text-amber-950 text-[11.5px]">8. Mái che tôn hiện đại chữ L (48m²) &amp; Vườn chill (Làm sau GĐ 2)</div>
+                  <div class="text-[10.5px] text-slate-600">4 cột thép + dầm xương sống chữ L + giàn pergola &amp; cây cao góc phải</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-amber-900 text-xs whitespace-nowrap ml-2">55 – 82 tr</span>
+            </summary>
+            <div class="px-3 pb-2.5 pt-1.5 border-t border-amber-100 bg-white/80 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>• Mái chữ L gói tiết kiệm (khung thép sơn đen, tôn xốp PU, diềm 18cm, chưa ốp trần)</span><span class="font-semibold">36 – 43 tr</span></div>
+              <div class="flex justify-between"><span>• Nâng cấp ốp trần nhựa Nano/tôn vân gỗ + 7 đèn LED âm trần (tùy chọn thêm)</span><span class="font-semibold">+14 – 15 tr</span></div>
+              <div class="flex justify-between"><span>• Giàn pergola sắt giả gỗ vườn chill + lát sân vườn + chuối rẻ quạt &amp; cau cảnh</span><span class="font-semibold">19 – 24 tr</span></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700 space-y-1">
+          <div class="font-bold text-emerald-950">Ghi chú chốt phương án:</div>
+          <p>• <b>Cọc tre chỉ dùng khi đất nền ẩm/ngập nước ngầm</b> — nếu đào thấy đất đồi khô cứng hoàn toàn thì bỏ cọc tre, mở rộng bản móng băng là đủ chắc và giảm ngay ~35 triệu.</p>
+          <p>• <b>Chưa gồm nội thất rời</b> (sofa, tủ bếp trên dưới, bàn thờ gỗ, giường tủ, điều hòa, máy giặt — dự trù riêng khoảng <b>120–180 triệu</b> tùy mức sắm).</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Walk Mode Hint & On-screen Pad -->
   <div id="walk-hud" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-xl px-3.5 py-2 hidden items-center gap-3">
@@ -174,6 +379,8 @@
       <button id="toggle-roof-btn" class="btn-pill active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800">
         Mái Nhật: Đang bật
       </button>
+
+
 
       <button id="toggle-labels-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Nhãn phòng
@@ -2510,42 +2717,91 @@
     })();
 
     // =========================================================================
-    // 6C. MÁI CHE Ô TÔ (CARPORT) Ở BÊN PHẢI SÂN CHÍNH (BẬT/TẮT CÙNG MÁI NHẬT!)
+    // 6C. v74 CHỐT CUỐI: MÁI CHE TÔN HIỆN ĐẠI CHỮ L (4 CỘT + DẦM XƯƠNG SỐNG CUA CHỮ L)
     // =========================================================================
-    const carportGroup = new THREE.Group();
-    carportGroup.visible = false;
-    scene.add(carportGroup);
+    const modernYardCanopyGroup = new THREE.Group();
+    scene.add(modernYardCanopyGroup);
+    (function buildFinalLCanopy() {
+      const matFascia = new THREE.MeshStandardMaterial({ color: 0x262c34, roughness: 0.38, metalness: 0.55 });
+      const matRoof   = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.45, metalness: 0.42 });
+      const matSoffit = new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.62 });
+      const matLed    = new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd27d, emissiveIntensity: 0.95 });
 
-    (function buildCarport() {
-      const matSteel = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.35, metalness: 0.62 });
-      const matPolyRoof = new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.48, roughness: 0.15, metalness: 0.2 });
-      // MÁI CHE CÔNG-XÔN (CANTILEVER) 3,4m × 6,4m: CHỈ CÓ 3 CỘT ÁP SÁT TƯỜNG RÀO PHẢI (x=24.25) → KHÔNG CÓ CỘT NÀO CHẮN CỔNG VÀO!
-      const cpW = 3.4, cz0 = 21.0, cz1 = 27.4, cpH = 2.75;
-      const hx = cpW / 2;
-      // 3 cột thép hộp lớn áp sát tường rào bên phải (+hx) + tay đòn vươn ngang sang trái + thanh chống chéo
-      [cz0 + 0.3, (cz0 + cz1) / 2, cz1 - 0.3].forEach((pz) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.16, cpH, 0.16), matSteel);
-        col.position.set(hx, YARD_TOP_Y + cpH / 2, pz); col.castShadow = true; carportGroup.add(col);
-        // Tay đòn công-xôn vươn ngang 3,4m
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(cpW + 0.16, 0.14, 0.12), matSteel);
-        arm.position.set(0, YARD_TOP_Y + cpH, pz); arm.castShadow = true; carportGroup.add(arm);
-        // Thanh chống chéo tăng cứng sát cột
-        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.09, 0.09), matSteel);
-        brace.position.set(hx - 0.32, YARD_TOP_Y + cpH - 0.32, pz);
-        brace.rotation.z = Math.PI / 4; carportGroup.add(brace);
-      });
-      // Xà gồ dọc đỡ mái kính/poly
-      for (let rx = -hx; rx <= hx + 0.05; rx += 0.85) {
-        const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.08, cz1 - cz0 + 0.35), matSteel);
-        purlin.position.set(rx, YARD_TOP_Y + cpH + 0.06, (cz0 + cz1) / 2);
-        purlin.castShadow = true; carportGroup.add(purlin);
+      const x0 = 12.25, xSplit = 20.50, x1 = 24.30;
+      const z0 = 18.75, z1Front = z0 + 3.40, z1Car = z0 + 5.40; // Trước nhà 3,4m + Khoang xe 5,4m (~49m²)
+      const yBot = FLOOR_Y + 3.22; // +4,72m (cách mặt sân +0,75m đúng 3,97m)
+      const fasciaH = 0.18;
+      const colH = yBot - YARD_TOP_Y;
+
+      const addBeam = (bx, bz, bw, bd) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, fasciaH, bd), matFascia);
+        m.position.set(bx, yBot + fasciaH / 2, bz);
+        m.castShadow = true;
+        modernYardCanopyGroup.add(m);
+      };
+      const addDeck = (ax0, ax1, az0, az1) => {
+        const dw = ax1 - ax0, dd = az1 - az0;
+        const dcx = (ax0 + ax1) / 2, dcz = (az0 + az1) / 2;
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(dw, 0.045, dd), matRoof);
+        roof.position.set(dcx, yBot + fasciaH - 0.03, dcz);
+        roof.castShadow = true; roof.receiveShadow = true;
+        modernYardCanopyGroup.add(roof);
+        const soffit = new THREE.Mesh(new THREE.BoxGeometry(dw, 0.025, dd), matSoffit);
+        soffit.position.set(dcx, yBot + 0.015, dcz);
+        soffit.receiveShadow = true;
+        modernYardCanopyGroup.add(soffit);
+      };
+      const addCol = (px, pz) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.13, colH, 0.13), matFascia);
+        col.position.set(px, YARD_TOP_Y + colH / 2, pz);
+        col.castShadow = true; col.receiveShadow = true;
+        modernYardCanopyGroup.add(col);
+      };
+      const addLed = (lx, lz) => {
+        const led = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.012, 12), matLed);
+        led.position.set(lx, yBot, lz);
+        modernYardCanopyGroup.add(led);
+      };
+
+      // Mái & trần giả gỗ liền khối chữ L
+      addDeck(x0 + 0.06, xSplit, z0 + 0.06, z1Front - 0.06);
+      addDeck(xSplit, x1 - 0.06, z0 + 0.06, z1Car - 0.06);
+
+      // Diềm hộp mảnh 18cm viền chữ L + dầm xương sống dọc xSplit neo vào dầm trụ đá sảnh
+      addBeam((x0 + xSplit) / 2, z1Front - 0.04, xSplit - x0 + 0.04, 0.08);
+      addBeam(xSplit + 0.04, (z0 + z1Car) / 2, 0.10, z1Car - z0); // Dầm xương sống 5,4m gia cố góc cua chữ L
+      addBeam((xSplit + x1) / 2, z1Car - 0.04, x1 - xSplit + 0.04, 0.08);
+      addBeam((x0 + x1) / 2, z0 + 0.04, x1 - x0, 0.08);
+      addBeam(x0 + 0.04, (z0 + z1Front) / 2, 0.08, z1Front - z0);
+      addBeam(x1 - 0.04, (z0 + z1Car) / 2, 0.08, z1Car - z0);
+
+      // 7 đèn LED âm trần chạy đều hai nhánh
+      for (let i = 0; i < 4; i++) {
+        addLed(x0 + 1.05 + i * ((xSplit - x0 - 2.10) / 3), z0 + 2.10);
       }
-      // Tấm mái kính cường lực / poly khói nhẹ
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(cpW + 0.30, 0.035, cz1 - cz0 + 0.45), matPolyRoof);
-      canopy.position.set(0, YARD_TOP_Y + cpH + 0.11, (cz0 + cz1) / 2);
-      canopy.castShadow = true; canopy.receiveShadow = true;
-      carportGroup.add(canopy);
-      carportGroup.position.x = 22.55; // Cột đặt gọn tại x = 24.25 sát tường rào phải, lối vào cổng thoáng 100%!
+      [1.50, 3.25, 4.65].forEach((dz) => addLed((xSplit + x1) / 2, z0 + dz));
+
+      // Đúng 4 cột chốt cuối: Tường rào trái + Góc bồn bonsai (thẳng vách P.Thờ/P.Khách) + 2 cột sát tường rào phải
+      addCol(x0 + 0.10, z1Front - 0.12); // Cột 1: tường rào trái
+      addCol(16.00, z1Front - 0.12);     // Cột 2: mép phải bồn bonsai / mép trái tam cấp (0% vướng!)
+      addCol(x1 - 0.10, z1Car - 0.12);   // Cột 3: tường rào phải trước
+      addCol(x1 - 0.10, z0 + 0.25);      // Cột 4: tường rào phải sau
+
+      // Khóm cây cao góc vườn chill bên phải (chuối rẻ quạt / cau cảnh) cân bằng khối nhà lệch trái
+      const matTrunk = new THREE.MeshStandardMaterial({ color: 0x6b705c, roughness: 0.85 });
+      const matPalmLeaf = new THREE.MeshStandardMaterial({ color: 0x3b7a3e, roughness: 0.65, side: THREE.DoubleSide });
+      const palmGrp = new THREE.Group();
+      palmGrp.position.set(23.15, 1.00, 12.20);
+      const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 3.80, 10), matTrunk);
+      tMesh.position.y = 1.90; tMesh.castShadow = true; palmGrp.add(tMesh);
+      for (let a = -5; a <= 5; a++) {
+        const fan = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.75, 0.03), matPalmLeaf);
+        fan.position.set(a * 0.16, 3.85 + (5 - Math.abs(a)) * 0.09, 0);
+        fan.rotation.z = -a * 0.17;
+        fan.castShadow = true;
+        palmGrp.add(fan);
+      }
+      modernYardCanopyGroup.add(palmGrp);
     })();
 
     // =========================================================================
@@ -3591,6 +3847,7 @@
     let altarEntryMode = 'beads';    // 'beads' | 'door' | 'open'
     let altarBlindMode = 'wood';     // 'wood' | 'lotus' | 'off' 
 
+
     function syncAllOptions() {
       houseGroup.scale.x = isOption2 ? -1 : 1;
 
@@ -3644,7 +3901,7 @@
       matRoofTile.roughness = isPhase1 ? 0.34 : 0.62;
       matRoofTile.metalness = isPhase1 ? 0.28 : 0.08;
       matRoofTile.needsUpdate = true;
-      carportGroup.visible = showRoof && !isPhase1;
+      modernYardCanopyGroup.visible = showRoof && !isPhase1;
       phaseBtn.textContent = isPhase1 ? 'Giai đoạn: GĐ 1 (1,3 tỷ)' : 'Giai đoạn: Hoàn thiện Full';
       phaseBtn.classList.toggle('active', !isPhase1);
       if (isPhase1) {
@@ -3733,11 +3990,12 @@
       syncAllOptions();
     });
 
+
     const roofBtn = document.getElementById('toggle-roof-btn');
     roofBtn.addEventListener('click', () => {
       showRoof = !showRoof;
       houseRoofGroup.visible = showRoof;
-      carportGroup.visible = showRoof && !isPhase1;
+      modernYardCanopyGroup.visible = showRoof && !isPhase1;
       roofBtn.textContent = showRoof ? 'Mái Nhật: Đang bật' : 'Mái Nhật: Ẩn';
       roofBtn.classList.toggle('active', showRoof);
       if (showRoof && currentWallH < 3.0) {
@@ -4021,6 +4279,22 @@
     const infoPanel = document.getElementById('info-panel');
     document.getElementById('toggle-info-btn').addEventListener('click', () => infoPanel.classList.toggle('hidden'));
     document.getElementById('close-info-btn').addEventListener('click', () => infoPanel.classList.add('hidden'));
+    const budgetPanel = document.getElementById('budget-panel');
+    document.getElementById('toggle-budget-btn').addEventListener('click', () => {
+      const isHidden = budgetPanel.classList.contains('hidden');
+      budgetPanel.classList.toggle('hidden', !isHidden);
+      budgetPanel.classList.toggle('flex', isHidden);
+    });
+    document.getElementById('close-budget-btn').addEventListener('click', () => {
+      budgetPanel.classList.add('hidden');
+      budgetPanel.classList.remove('flex');
+    });
+    budgetPanel.addEventListener('click', (e) => {
+      if (e.target === budgetPanel) {
+        budgetPanel.classList.add('hidden');
+        budgetPanel.classList.remove('flex');
+      }
+    });
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
