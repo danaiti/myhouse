@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v74) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v83) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v74</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v83</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -113,7 +113,7 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-emerald-950 text-white">
         <div>
-          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v74 (Hà Tĩnh)</h2>
+          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v83 (Hà Tĩnh)</h2>
           <p class="text-[11px] text-emerald-200 leading-tight mt-0.5">Móng băng + Cọc tre • Tôn giả ngói • Sân &amp; Cổng làm luôn • Mái chữ L &amp; Vườn chill làm sau</p>
         </div>
         <button id="close-budget-btn" class="text-sm font-bold text-emerald-100 hover:text-white px-2 py-1 rounded-lg hover:bg-emerald-900 cursor-pointer">✕</button>
@@ -398,9 +398,19 @@
         Ánh sáng: Ban ngày
       </button>
 
+      <button id="toggle-pan-mode-btn" class="btn-pill text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700" title="Chuyển giữa Xoay quanh tâm và Kéo di chuyển tự do">
+        Kéo: Xoay
+      </button>
+
       <button id="toggle-mep-btn" class="btn-pill active text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700">
         Điện &amp; Cam: Bật
       </button>
+      <div id="mep-legend" class="hidden lg:flex items-center gap-2 text-[10px] text-slate-600 bg-slate-50/90 border border-slate-200 rounded-lg px-2 py-1">
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>Công tắc / 2 chiều</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>Ổ cắm</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span>Chống ẩm / Chờ (MRB, RO, EV)</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>LAN / Chờ T2</span>
+      </div>
 
       <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
 
@@ -422,7 +432,7 @@
         </div>
       </div>
 
-      <span class="text-[10px] text-slate-500 hidden md:inline">Kéo trái: Xoay • Cuộn: Phóng to • Nhấp đúp: Zoom tới điểm</span>
+      <span class="text-[10px] text-slate-500 hidden md:inline">Kéo trái: Xoay • Cuộn: Zoom theo con trỏ • Nhấp đúp: Đưa điểm vào tâm • Chuột phải: Di chuyển</span>
     </div>
   </footer>
 
@@ -1678,7 +1688,7 @@
     addWallSegment(0, 0, 0, 1.00, 0.20);
     addWindowSegment(0, 1.00, 0, 2.50);
     addWallSegment(0, 2.50, 0, 4.70, 0.20);
-    addWindowSegment(0, 4.70, 0, 6.00);
+    addWindowSegment(0, 4.70, 0, 6.00, 1.20, 2.20, false); // v75: Cửa sổ bếp S4 bệ +1,20m (thoát vòi rửa & bàn bếp 90cm), đỉnh +2,20m đồng cốt, bỏ rèm vải
     const pa1DoorOpenGrp = new THREE.Group(); wallsGroup.add(pa1DoorOpenGrp);
     const pa1DoorSolidGrp = new THREE.Group(); pa1DoorSolidGrp.visible = false; wallsGroup.add(pa1DoorSolidGrp);
     const pa2DoorOpenGrp = new THREE.Group(); pa2DoorOpenGrp.visible = false; wallsGroup.add(pa2DoorOpenGrp);
@@ -2395,14 +2405,18 @@
     houseGroup.add(hBox(0.90, 6.89, 0.03, 0.02, 0.65, FLOOR_Y + 0.82, matStainless)); // Tay nắm tủ lạnh
     houseGroup.add(hBox(0.90, 6.95, 0.03, 0.02, 0.65, FLOOR_Y + 0.82, matStainless));
 
-    // 2) Hệ tủ bếp dưới chữ L (dài 3,02m tường trên + 2,12m tường trái)
-    houseGroup.add(hBox(0.14, 3.72, 3.02, 0.64, 0.85, FLOOR_Y, matWoodDark));
-    houseGroup.add(hBox(0.14, 3.72, 3.04, 0.66, 0.05, FLOOR_Y + 0.85, matStoneDark));
-    houseGroup.add(hBox(0.14, 4.36, 0.64, 2.12, 0.85, FLOOR_Y, matWoodDark));
-    houseGroup.add(hBox(0.14, 4.36, 0.66, 2.12, 0.05, FLOOR_Y + 0.85, matStoneDark));
+    // 2) Hệ tủ bếp dưới chữ L — v75 chuẩn cao 90 cm (thân tủ 86cm + mặt đá 4cm = 0,90m, lọt gọn máy rửa bát 85cm!)
+    houseGroup.add(hBox(0.14, 3.72, 3.02, 0.64, 0.86, FLOOR_Y, matWoodDark));
+    houseGroup.add(hBox(0.14, 3.72, 3.04, 0.66, 0.04, FLOOR_Y + 0.86, matStoneDark));
+    houseGroup.add(hBox(0.14, 4.36, 0.64, 2.12, 0.86, FLOOR_Y, matWoodDark));
+    houseGroup.add(hBox(0.14, 4.36, 0.66, 2.12, 0.04, FLOOR_Y + 0.86, matStoneDark));
 
-    // Chậu rửa đôi + vòi inox đặt ngay dưới cửa sổ bếp (z = 5.05..5.95)
-    houseGroup.add(hBox(0.22, 5.05, 0.46, 0.90, 0.04, FLOOR_Y + 0.88, matStainless));
+    // Khoang Máy rửa bát âm tủ (60×60×85cm) đặt ngay cạnh chậu rửa dưới mặt đá 90cm (z = 4.40..5.00)
+    houseGroup.add(hBox(0.77, 4.42, 0.025, 0.58, 0.82, FLOOR_Y + 0.02, matStainless)); // Mặt cánh inox máy rửa bát
+    houseGroup.add(hBox(0.79, 4.50, 0.015, 0.42, 0.06, FLOOR_Y + 0.75, matScreen));    // Bảng điều khiển LED MRB
+
+    // Chậu rửa đôi + vòi inox đặt ngay dưới cửa sổ bếp S4 (bệ cửa sổ +1,20m, thoát vòi rửa +1,18m)
+    houseGroup.add(hBox(0.22, 5.05, 0.46, 0.90, 0.03, FLOOR_Y + 0.885, matStainless));
     houseGroup.add(hBox(0.26, 5.11, 0.36, 0.36, 0.02, FLOOR_Y + 0.90, matStoneDark));
     houseGroup.add(hBox(0.26, 5.53, 0.36, 0.36, 0.02, FLOOR_Y + 0.90, matStoneDark));
     houseGroup.add(hBox(0.18, 5.47, 0.04, 0.04, 0.28, FLOOR_Y + 0.90, matStainless));
@@ -2411,12 +2425,12 @@
     // 3) Khu sơ chế mặt đá rộng thoáng ngay góc chữ L (z = 3.78..4.95 & x = 0.24..1.45) kèm thớt gỗ
     houseGroup.add(hBox(0.92, 3.90, 0.42, 0.30, 0.025, FLOOR_Y + 0.90, matWoodLight)); // Thớt gỗ khu sơ chế
 
-    // 4) Bếp từ đôi + Máy hút mùi ống khói đúng chuẩn 1,62m + Tủ bếp trên (trên tường kín z=3.72)
-    houseGroup.add(hBox(1.56, 3.80, 0.78, 0.46, 0.03, FLOOR_Y + 0.90, matScreen)); // Mặt kính bếp từ đôi
-    houseGroup.add(hBox(1.50, 3.74, 0.90, 0.50, 0.08, FLOOR_Y + 1.62, matStainless)); // Hút mùi
-    houseGroup.add(hBox(1.80, 3.74, 0.30, 0.28, 0.85, FLOOR_Y + 1.70, matStainless)); // Ống khói hút mùi
-    houseGroup.add(hBox(0.78, 3.72, 0.68, 0.36, 0.72, FLOOR_Y + 1.56, matWoodMed));   // Tủ bếp trên trái
-    houseGroup.add(hBox(2.42, 3.72, 0.74, 0.36, 0.72, FLOOR_Y + 1.56, matWoodMed));   // Tủ bếp trên phải
+    // 4) Bếp từ đôi + Máy hút mùi ống khói (+1,65m cách bếp 75cm) + Tủ bếp trên (+1,60m, khoảng kính bếp 70cm)
+    houseGroup.add(hBox(1.56, 3.80, 0.78, 0.46, 0.025, FLOOR_Y + 0.90, matScreen));   // Mặt kính bếp từ đôi
+    houseGroup.add(hBox(1.50, 3.74, 0.90, 0.50, 0.08, FLOOR_Y + 1.65, matStainless)); // Hút mùi
+    houseGroup.add(hBox(1.80, 3.74, 0.30, 0.28, 0.82, FLOOR_Y + 1.73, matStainless)); // Ống khói hút mùi
+    houseGroup.add(hBox(0.78, 3.72, 0.68, 0.36, 0.75, FLOOR_Y + 1.60, matWoodMed));   // Tủ bếp trên trái
+    houseGroup.add(hBox(2.42, 3.72, 0.74, 0.36, 0.75, FLOOR_Y + 1.60, matWoodMed));   // Tủ bếp trên phải
 
     // Bàn ăn 6 ghế giữ gọn trung tâm Bếp
     houseGroup.add(hBox(1.35, 5.75, 1.60, 1.00, 0.75, FLOOR_Y, matWoodLight));
@@ -2436,8 +2450,13 @@
       const matCamLed  = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.2 });
       const matSwitch  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
       const matSwDot   = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x38bdf8, emissiveIntensity: 0.9 }); // Công tắc (xanh dương)
+      const matSw2Dot  = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x22d3ee, emissiveIntensity: 1.0 }); // Công tắc 2 chiều (xanh ngọc)
       const matOutlet  = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.30 });
-      const matOutDot  = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xf59e0b, emissiveIntensity: 0.8 }); // Ổ cắm (vàng cam)
+      const matOutDot  = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xf59e0b, emissiveIntensity: 0.8 }); // Ổ cắm thường (vàng cam)
+      const matSpecPlt = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.2 });            // Hộp chống nước IP44 / Chờ đặc biệt
+      const matSpecDot = new THREE.MeshStandardMaterial({ color: 0x9333ea, emissive: 0xc084fc, emissiveIntensity: 0.95 });// Chấm tím (IP44 / MRB / RO / EV / Chờ)
+      const matLanPlt  = new THREE.MeshStandardMaterial({ color: 0xecfdf5, roughness: 0.28 });
+      const matLanDot  = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x34d399, emissiveIntensity: 0.9 }); // Mạng LAN / Wifi / Chờ T2 (xanh lá)
       const matPanelDB = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.40, metalness: 0.40 });
 
       function addCamera(lx, ly, lz, yaw, pitch) {
@@ -2464,15 +2483,28 @@
       // 2) Camera trong Phòng Khách (góc tường trên gần cửa chính, quét chéo toàn bộ Phòng Khách, Bếp & Cửa vào)
       addCamera(4.32, 2.95, 14.12, -2.55, 0.38);
 
-      // Helper đặt Công tắc đèn (cao 1,25m, chấm xanh) & Ổ cắm điện (chấm vàng cam)
-      function addElectricalPoint(lx, ly, lz, rotY, isSwitch) {
+      // Helper đặt Công tắc (xanh dương), Công tắc 2 chiều (2 chấm xanh ngọc), Ổ cắm (vàng cam), IP44/Chờ đặc biệt (tím), Mạng LAN/Wifi (xanh lá)
+      function addElectricalPoint(lx, ly, lz, rotY, kind) {
         const g = new THREE.Group();
         g.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
         g.rotation.y = rotY;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.025), isSwitch ? matSwitch : matOutlet);
+        const type = kind === true ? 'switch' : (kind === false ? 'outlet' : kind);
+        const pMat = (type === 'switch' || type === 'switch2way') ? matSwitch
+          : (type === 'special' ? matSpecPlt : (type === 'lan' ? matLanPlt : matOutlet));
+        const plateW = (type === 'special') ? 0.13 : 0.11;
+        const plateH = (type === 'special') ? 0.13 : 0.11;
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(plateW, plateH, type === 'special' ? 0.035 : 0.025), pMat);
         g.add(plate);
-        const dot = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.032), isSwitch ? matSwDot : matOutDot);
-        g.add(dot);
+        if (type === 'switch2way') {
+          [-0.024, 0.024].forEach((ox) => {
+            const d = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.052, 0.034), matSw2Dot);
+            d.position.x = ox; g.add(d);
+          });
+        } else {
+          const dMat = type === 'switch' ? matSwDot : (type === 'special' ? matSpecDot : (type === 'lan' ? matLanDot : matOutDot));
+          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.048, type === 'special' ? 0.042 : 0.032), dMat);
+          g.add(dot);
+        }
         mepGroup.add(g);
       }
 
@@ -2506,11 +2538,54 @@
       addElectricalPoint(7.88, 0.55, 12.55, -Math.PI / 2, false); // Đầu giường P. Ngủ 1 (phải)
       addElectricalPoint(4.62, 0.55, 4.95, Math.PI / 2, false);   // Đầu giường P. Ngủ 3 (trên)
       addElectricalPoint(4.62, 0.55, 7.15, Math.PI / 2, false);   // Đầu giường P. Ngủ 3 (dưới)
-      addElectricalPoint(7.05, 0.85, 7.68, Math.PI, false);       // Bàn làm việc P. Ngủ 3
+      addElectricalPoint(6.52, 0.90, 7.68, Math.PI, 'outlet');    // Ổ đôi trên mặt bàn làm việc PN3 Master (thoát màn hình)
       addElectricalPoint(0.18, 0.55, 0.14, 0, false);             // Đầu giường P. Ngủ 4 (trái)
       addElectricalPoint(2.15, 0.55, 0.14, 0, false);             // Đầu giường P. Ngủ 4 (phải)
       addElectricalPoint(5.42, 1.05, -1.68, 0, false);            // Máy giặt (Khu rửa sau)
       addElectricalPoint(6.18, 1.05, -1.68, 0, false);            // Máy sấy (Khu rửa sau)
+
+      // --- v75 BỔ SUNG ĐẦY ĐỦ Ổ CẮM, CÔNG TẮC 2 CHIỀU, MẠNG LAN & ĐƯỜNG CHỜ TƯƠNG LAI ---
+      // 1) BẾP & BÀN ĂN: Máy rửa bát, Máy lọc nước RO, thêm 2 cụm ổ đôi bàn bếp, ổ bàn ăn
+      addElectricalPoint(0.22, 0.50, 4.32, Math.PI / 2, 'special'); // Ổ chống ẩm Máy rửa bát (khoang cạnh chậu, không cấn lưng máy)
+      addElectricalPoint(0.22, 0.48, 5.55, Math.PI / 2, 'special'); // Ổ chống ẩm Máy lọc nước RO (gầm chậu rửa)
+      addElectricalPoint(0.95, 1.12, 3.82, 0, 'outlet');            // Ổ đôi mặt bếp #2 (nồi cơm, nồi chiên không dầu)
+      addElectricalPoint(2.72, 1.12, 3.82, 0, 'outlet');            // Ổ đôi mặt bếp #3 (lò vi sóng, máy xay)
+      addElectricalPoint(1.65, 0.42, 8.64, Math.PI, 'outlet');      // Ổ cắm cạnh bàn ăn (ăn lẩu / quạt cây, gắn chân kệ lam)
+
+      // 2) PHÒNG KHÁCH & PHÒNG THỜ: Đầu sofa còn lại, robot hút bụi, LAN/Wifi, chờ điều hòa, ổ phòng thờ
+      addElectricalPoint(0.22, 0.35, 13.35, Math.PI / 2, 'outlet'); // Đầu Sofa #2 (sạc điện thoại, đèn cây, quạt)
+      addElectricalPoint(0.22, 0.35, 9.40, Math.PI / 2, 'outlet');  // Góc kệ lam (robot hút bụi / máy lọc không khí)
+      addElectricalPoint(4.38, 0.45, 11.75, -Math.PI / 2, 'lan');   // Ổ mạng LAN + Wifi âm tường kệ TV
+      addElectricalPoint(0.22, 2.75, 13.85, Math.PI / 2, 'special');// Đầu dây chờ Điều hòa Phòng Khách (+2,75m)
+      addElectricalPoint(4.38, 1.25, 10.35, -Math.PI / 2, 'switch2way'); // Công tắc 2 chiều hành lang (đầu P.Khách)
+      addElectricalPoint(7.88, 0.40, 14.80, -Math.PI / 2, 'outlet');// Ổ đôi sau/dưới ban thờ Đông Nam (đèn thờ, hút ẩm)
+      addElectricalPoint(6.25, 0.40, 13.52, 0, 'outlet');           // Ổ đôi dự phòng tường sau P.Thờ
+      addElectricalPoint(4.62, 1.25, 14.95, Math.PI / 2, 'switch'); // Công tắc đèn & quạt riêng bên trong P.Thờ
+
+      // 3) 3 PHÒNG NGỦ & HÀNH LANG (v82 cân chỉnh chuẩn công năng PN1 gọn gàng, PN3 Master đủ điện bàn làm việc!)
+      addElectricalPoint(7.88, 0.72, 10.45, -Math.PI / 2, 'switch2way'); // Công tắc 2 chiều đầu giường PN1
+      addElectricalPoint(4.62, 1.05, 11.72, Math.PI / 2, 'lan');         // Ổ mạng LAN kèm cụm TV PN1
+      addElectricalPoint(4.62, 0.72, 7.15, Math.PI / 2, 'switch2way');   // Công tắc 2 chiều đầu giường PN3 Master
+      addElectricalPoint(6.68, 0.90, 7.68, Math.PI, 'lan');              // Ổ mạng LAN trên mặt bàn làm việc PN3 Master
+      addElectricalPoint(7.05, 0.35, 7.68, Math.PI, 'outlet');           // Ổ đôi dưới gầm bàn làm việc PN3 (PC / nguồn / UPS)
+      addElectricalPoint(7.88, 0.55, 3.65, -Math.PI / 2, 'outlet');      // Ổ cắm kệ TV / bàn trang điểm PN3 Master
+      addElectricalPoint(2.15, 0.72, 0.14, 0, 'switch2way');             // Công tắc 2 chiều đầu giường PN4 (Phòng Mẹ)
+      addElectricalPoint(3.18, 0.75, 1.35, -Math.PI / 2, 'outlet');      // Ổ cắm bàn/TV/máy sưởi PN4 (Phòng Mẹ)
+      addElectricalPoint(3.18, 0.75, 1.52, -Math.PI / 2, 'lan');         // Ổ mạng LAN PN4
+      addElectricalPoint(4.38, 1.25, 3.45, -Math.PI / 2, 'switch2way');  // Công tắc 2 chiều hành lang (cuối nhà)
+
+      // 4) 2 NHÀ VỆ SINH: Ổ chống nước IP44 cạnh lavabo, ổ chờ nắp bồn cầu điện, dây chờ quạt hút mùi
+      addElectricalPoint(7.86, 1.15, 2.76, -Math.PI / 2, 'special'); // IP44 cạnh gương lavabo WC Master (sấy tóc)
+      addElectricalPoint(7.86, 0.45, 1.22, -Math.PI / 2, 'special'); // IP44 chờ nắp bồn cầu thông minh WC Master
+      addElectricalPoint(7.86, 2.72, 0.55, -Math.PI / 2, 'special'); // Chờ quạt hút mùi WC Master
+      addElectricalPoint(4.62, 1.15, 2.68, Math.PI / 2, 'special');  // IP44 cạnh gương lavabo P.Tắm chung
+      addElectricalPoint(6.12, 0.45, 0.35, -Math.PI / 2, 'special'); // IP44 chờ nắp bồn cầu Toilet chung
+      addElectricalPoint(5.45, 2.72, 0.14, 0, 'special');            // Chờ quạt hút mùi Toilet / P.Tắm chung
+
+      // 5) NGOÀI TRỜI & ĐƯỜNG CHỜ GIAI ĐOẠN 2 / TƯƠNG LAI (Tự động lật chuẩn theo PA 2!)
+      addElectricalPoint(4.38, 0.45, 15.65, -Math.PI / 2, 'special'); // Ổ chống nước IP44 giấu gọn bên trong vách sảnh (rửa xe, hút bụi, đèn Tết — không lộ mặt tiền!)
+      addElectricalPoint(4.38, 2.92, 16.12, -Math.PI / 2, 'special'); // Đầu dây chờ đèn LED mái chữ L giấu kín mép trong trần sảnh
+      addElectricalPoint(-0.12, 0.55, 10.10, -Math.PI / 2, 'special');// Ổ cắm chống nước ngoài trời góc Vườn chill
 
       // =======================================================================
       // ĐƯỜNG ĐIỆN & ĐƯỜNG NƯỚC 3D HIỂN THỊ RÕ NÉT (ĐỎ: ĐIỆN | XANH DƯƠNG: NƯỚC LẠNH | CAM: NƯỚC NÓNG | NÂU: THOÁT PHÂN | XANH LÁ: NƯỚC XÁM)
@@ -2555,14 +2630,25 @@
       addPipe3D([[4.58, 2.85, 13.36], [7.86, 2.85, 13.36], [7.86, 2.85, 7.76], [4.58, 2.85, 7.76]], 0.015, matElecLine);
       addPipe3D([[7.86, 2.85, 12.55], [7.86, 0.55, 12.55]], 0.013, matElecLine); // Xuống đầu giường P.Ngủ 1
       addPipe3D([[7.86, 2.85, 10.45], [7.86, 0.55, 10.45]], 0.013, matElecLine); // Xuống đầu giường P.Ngủ 1 (trái)
-      addPipe3D([[4.58, 2.85, 7.15], [4.58, 0.55, 7.15]], 0.013, matElecLine);   // Xuống đầu giường P.Ngủ 3
-      addPipe3D([[7.05, 2.85, 7.76], [7.05, 0.85, 7.76]], 0.013, matElecLine);   // Xuống bàn làm việc P.Ngủ 3
+      addPipe3D([[4.58, 2.85, 7.15], [4.58, 0.55, 7.15]], 0.013, matElecLine);   // Xuống đầu giường P.Ngủ 3 (dưới)
+      addPipe3D([[4.58, 2.85, 4.95], [4.58, 0.55, 4.95]], 0.013, matElecLine);   // Xuống đầu giường P.Ngủ 3 (trên)
+      addPipe3D([[6.52, 2.85, 7.76], [6.52, 0.90, 7.76], [7.05, 0.90, 7.76], [7.05, 0.35, 7.76]], 0.013, matElecLine); // Xuống mặt bàn & gầm bàn làm việc PN3 Master
 
       // 2) ĐƯỜNG CẤP NƯỚC LẠNH PPR (MÀU XANH DƯƠNG) — BÁM SÁT VÁCH TƯỜNG 20 & CHÂN TƯỜNG BẾP (KHÔNG BĂNG GIỮA SÀN!)
       addPipe3D([[6.25, 3.25, 0.14], [6.25, 0.35, 0.14], [6.25, 0.35, 2.45]], 0.022, matColdPipe); // Trục đứng D32 trong vách 20
       addPipe3D([[6.25, 0.35, 0.14], [7.86, 0.35, 0.14], [7.86, 0.35, 2.38], [7.86, 0.65, 2.38]], 0.018, matColdPipe); // Men tường ngoài sang Lavabo & Xí WC Master
       addPipe3D([[6.25, 0.35, 0.14], [6.25, 0.30, -1.66], [2.15, 0.30, -1.66], [2.15, 0.72, -1.66]], 0.018, matColdPipe); // Bám tường khu rửa sau
       addPipe3D([[6.25, 0.35, 2.92], [3.35, 0.35, 2.92], [3.35, 0.35, 3.66], [0.16, 0.35, 3.66], [0.16, 0.35, 5.35], [0.16, 0.80, 5.35]], 0.018, matColdPipe); // Men chân tường vách PN4 sang chậu rửa Bếp
+      // v75: Đầu chờ cấp nước lạnh D20 + thoát nước riêng cho Máy rửa bát (z=4.70) & Tê chia Máy lọc nước RO (z=5.55)
+      addPipe3D([[0.16, 0.35, 4.70], [0.30, 0.48, 4.70]], 0.015, matColdPipe);   // Van góc cấp nước Máy rửa bát
+      addPipe3D([[0.28, 0.42, 4.70], [0.28, -0.22, 4.70]], 0.024, matGreyPipe);  // Đầu chờ thoát nước Máy rửa bát
+      addPipe3D([[0.16, 0.35, 5.35], [0.16, 0.35, 5.55], [0.30, 0.46, 5.55]], 0.013, matColdPipe); // Tê chia cấp nước Máy lọc RO
+
+      // v75: Đường ống điện bổ sung (Phòng thờ, Sạc xe điện EV, Vườn chill & Ống gen Ø32 chờ Tầng 2)
+      addPipe3D([[7.86, 2.85, 13.36], [7.86, 2.85, 14.80], [7.86, 0.40, 14.80]], 0.013, matElecLine); // Nhánh ổ cắm Phòng Thờ
+      addPipe3D([[0.14, 2.85, 10.10], [-0.12, 2.85, 10.10], [-0.12, 0.55, 10.10]], 0.014, matElecLine); // Nhánh Vườn chill
+      addPipe3D([[0.14, 2.85, 13.35], [0.14, 0.35, 13.35]], 0.013, matElecLine); // Nhánh đầu Sofa #2 & chờ Điều hòa PK
+      addPipe3D([[4.40, 2.85, 7.95], [4.58, 2.85, 7.95], [4.58, 3.35, 7.95]], 0.024, matLanDot); // Ống gen PVC Ø32 chờ kéo điện lên Tầng 2
 
       // 3) 2 BÌNH NÓNG LẠNH & VÒI HOA SEN CÙNG TRÊN BỨC TƯỜNG NGANG PHÍA SAU (VUÔNG GÓC HỘC ÂM TƯỜNG 20 — KHÔNG BẮN NƯỚC VÀO HỘC!)
       [
@@ -3717,68 +3803,265 @@
     dom.addEventListener('contextmenu', (e) => e.preventDefault());
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
-    dom.addEventListener('dblclick', (e) => {
-      if (mode !== 'orbit') return;
+    const fallbackPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_Y);
+    const planeHitPt = new THREE.Vector3();
+
+    // Vòng định vị tạm thời (0,6s) báo rõ điểm vừa đưa vào trung tâm
+    const focusRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.14, 0.22, 24),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0, depthTest: false })
+    );
+    focusRing.rotation.x = -Math.PI / 2;
+    focusRing.renderOrder = 999;
+    scene.add(focusRing);
+    let focusRingAlpha = 0;
+
+    function isActuallyVisible(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.visible === false) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+
+    // v77: Raycast chuẩn 100% kể cả khi houseGroup bị lật scale.x = -1 (PA 2)!
+    function pickVisiblePoint(clientX, clientY) {
       const rect = dom.getBoundingClientRect();
-      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      camera.updateMatrixWorld();
       raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
-      if (hits.length > 0) {
-        desiredTarget.copy(hits[0].point);
-        desRadius = Math.max(3.5, Math.min(desRadius, 10.0));
+
+      // Tạm bật DoubleSide khi raycast để Three.js r128 không bỏ qua mặt trước của houseGroup (scale.x = -1)
+      const savedSides = [];
+      scene.traverse((obj) => {
+        if (obj.isMesh && obj !== focusRing && obj.material && isActuallyVisible(obj)) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (let m = 0; m < mats.length; m++) {
+            if (mats[m].side !== THREE.DoubleSide) {
+              savedSides.push([mats[m], mats[m].side]);
+              mats[m].side = THREE.DoubleSide;
+            }
+          }
+        }
+      });
+
+      let picked = null;
+      try {
+        const hits = raycaster.intersectObjects(scene.children, true);
+        for (let i = 0; i < hits.length; i++) {
+          const h = hits[i];
+          if (!h.object || !h.object.isMesh || h.object === focusRing) continue;
+          if (!isActuallyVisible(h.object)) continue;
+          picked = h.point.clone();
+          break;
+        }
+      } finally {
+        for (let i = 0; i < savedSides.length; i++) {
+          savedSides[i][0].side = savedSides[i][1];
+        }
+      }
+
+      if (picked) return picked;
+      if (raycaster.ray.intersectPlane(fallbackPlane, planeHitPt)) {
+        return planeHitPt.clone();
+      }
+      return null;
+    }
+
+    function flashFocusRing(pt) {
+      focusRing.position.set(pt.x, pt.y + 0.04, pt.z);
+      focusRingAlpha = 1.0;
+    }
+
+    let panMode = false;
+    const panModeBtn = document.getElementById('toggle-pan-mode-btn');
+    if (panModeBtn) {
+      panModeBtn.addEventListener('click', () => {
+        panMode = !panMode;
+        panModeBtn.textContent = panMode ? 'Kéo: Di chuyển' : 'Kéo: Xoay';
+        panModeBtn.classList.toggle('active', panMode);
+        dom.style.cursor = panMode ? 'grab' : 'default';
+      });
+    }
+
+    function panByPixels(dx, dy) {
+      const panSpeed = Math.max(0.003, desRadius * 0.0016);
+      const right = new THREE.Vector3(Math.cos(desTheta), 0, -Math.sin(desTheta));
+      const forward = new THREE.Vector3(Math.sin(desTheta), 0, Math.cos(desTheta));
+      desiredTarget.addScaledVector(right, -dx * panSpeed);
+      desiredTarget.addScaledVector(forward, -dy * panSpeed);
+    }
+
+    function centerOnPoint(clientX, clientY, zoomCloser) {
+      if (mode !== 'orbit') return;
+      const pt = pickVisiblePoint(clientX, clientY);
+      if (pt) {
+        desiredTarget.copy(pt);
+        if (zoomCloser) {
+          desRadius = Math.max(1.2, Math.min(desRadius * 0.52, 5.5));
+        }
+        wheelAnchorPt = null;
+        flashFocusRing(pt);
+      }
+    }
+
+    dom.style.touchAction = 'none';
+    const activePointers = new Map(); // pointerId -> { x, y, btn, type }
+    let wheelAnchorPt = null;
+    let wheelLastTime = 0;
+    let wheelLastX = -9999, wheelLastY = -9999;
+    let pinchMidX = 0, pinchMidY = 0, pinchAngle = 0;
+    let pinchAnchorPt = null;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    function clampTargetY() {
+      desiredTarget.y = Math.max(0.2, Math.min(4.2, desiredTarget.y));
+    }
+
+    function releasePointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        pinchDist = 0;
+        pinchAnchorPt = null;
+      }
+      if (activePointers.size === 0) {
+        isDragging = false;
+        dom.style.cursor = panMode ? 'grab' : 'default';
+      }
+      try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    dom.addEventListener('dblclick', (e) => {
+      centerOnPoint(e.clientX, e.clientY, true);
+      clampTargetY();
+    });
+
+    dom.addEventListener('pointerdown', (e) => {
+      wheelAnchorPt = null;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: e.button, type: e.pointerType });
+      isDragging = true;
+      if (panMode && e.button === 0) dom.style.cursor = 'grabbing';
+      try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+
+      if (activePointers.size === 1 && e.pointerType === 'touch') {
+        const now = performance.now();
+        if ((now - lastTapTime) < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28) {
+          centerOnPoint(e.clientX, e.clientY, true);
+          clampTargetY();
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+        }
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        pinchMidX = (pts[0].x + pts[1].x) * 0.5;
+        pinchMidY = (pts[0].y + pts[1].y) * 0.5;
+        pinchAnchorPt = pickVisiblePoint(pinchMidX, pinchMidY);
       }
     });
-    dom.addEventListener('pointerdown', (e) => {
-      isDragging = true; dragBtn = e.button; lastX = e.clientX; lastY = e.clientY;
-      dom.setPointerCapture(e.pointerId);
-    });
+
     dom.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
+      const rec = activePointers.get(e.pointerId);
+      if (!rec) return;
+      const dx = e.clientX - rec.x;
+      const dy = e.clientY - rec.y;
+      rec.x = e.clientX;
+      rec.y = e.clientY;
 
       if (mode === 'walk') {
-        walkYaw -= dx * 0.0045;
-        walkPitch = Math.max(-0.65, Math.min(0.65, walkPitch - dy * 0.004));
+        if (activePointers.size === 1) {
+          walkYaw -= dx * 0.0045;
+          walkPitch = Math.max(-0.65, Math.min(0.65, walkPitch - dy * 0.004));
+        }
         return;
       }
-      if (dragBtn === 2 || e.shiftKey) {
-        // Pan
-        const panSpeed = desRadius * 0.0014;
-        const right = new THREE.Vector3(Math.cos(desTheta), 0, -Math.sin(desTheta));
-        const forward = new THREE.Vector3(Math.sin(desTheta), 0, Math.cos(desTheta));
-        desiredTarget.addScaledVector(right, -dx * panSpeed);
-        desiredTarget.addScaledVector(forward, -dy * panSpeed);
-      } else {
-        // Orbit
-        desTheta -= dx * 0.0065;
-        desPhi = Math.max(0.14, Math.min(1.48, desPhi - dy * 0.0065));
+
+      if (activePointers.size === 2) {
+        // v80: 2 ngón đồng thời Zoom + Pan + Xoay 360° (xoay cổ tay 2 ngón ngay khi đang zoom!)
+        const pts = Array.from(activePointers.values());
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        panByPixels(midX - pinchMidX, midY - pinchMidY);
+        pinchMidX = midX; pinchMidY = midY;
+
+        let dAng = ang - pinchAngle;
+        if (dAng > Math.PI) dAng -= Math.PI * 2;
+        if (dAng < -Math.PI) dAng += Math.PI * 2;
+        if (Math.abs(dAng) > 0.002 && Math.abs(dAng) < 0.65) {
+          desTheta += dAng * 1.1;
+        }
+        pinchAngle = ang;
+
+        if (pinchDist > 0 && d > 0) {
+          const prevR = desRadius;
+          const nextR = Math.max(0.7, Math.min(95.0, prevR * (pinchDist / d)));
+          if (nextR < prevR && pinchAnchorPt) {
+            const k = nextR / prevR;
+            desiredTarget.lerp(pinchAnchorPt, Math.min(0.65, (1 - k) * 3.2));
+            clampTargetY();
+          }
+          desRadius = nextR;
+        }
+        pinchDist = d;
+        return;
+      }
+
+      if (activePointers.size === 1) {
+        if (panMode || rec.btn === 2 || rec.btn === 1 || e.shiftKey) {
+          panByPixels(dx, dy);
+        } else {
+          // Xoay 360° mượt quanh tâm nhìn hiện tại
+          desTheta -= dx * 0.0065;
+          desPhi = Math.max(0.14, Math.min(1.48, desPhi - dy * 0.0065));
+        }
       }
     });
-    dom.addEventListener('pointerup', (e) => {
+
+    dom.addEventListener('pointerup', releasePointer);
+    dom.addEventListener('pointercancel', releasePointer);
+    dom.addEventListener('lostpointercapture', releasePointer);
+    window.addEventListener('blur', () => {
+      activePointers.clear();
       isDragging = false;
-      try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+      pinchDist = 0;
+      pinchAnchorPt = null;
     });
+
     dom.addEventListener('wheel', (e) => {
       e.preventDefault();
       if (mode === 'walk') return;
-      desRadius = Math.max(2.0, Math.min(95.0, desRadius * (1 + e.deltaY * 0.001)));
-    }, { passive: false });
+      const prevRadius = desRadius;
+      const clampedDelta = Math.max(-160, Math.min(160, e.deltaY));
+      const scale = 1 + clampedDelta * 0.0013;
+      const nextRadius = Math.max(0.7, Math.min(95.0, prevRadius * scale));
 
-    dom.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (nextRadius < prevRadius) {
+        const now = performance.now();
+        const moved = Math.hypot(e.clientX - wheelLastX, e.clientY - wheelLastY);
+        if (!wheelAnchorPt || (now - wheelLastTime) > 350 || moved > 28) {
+          wheelAnchorPt = pickVisiblePoint(e.clientX, e.clientY);
+        }
+        wheelLastTime = now;
+        wheelLastX = e.clientX;
+        wheelLastY = e.clientY;
+
+        if (wheelAnchorPt) {
+          const k = nextRadius / prevRadius;
+          const pull = Math.min(0.65, (1 - k) * 3.2);
+          desiredTarget.lerp(wheelAnchorPt, pull);
+          clampTargetY();
+        }
+      } else {
+        wheelAnchorPt = null;
       }
-    }, { passive: true });
-    dom.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && mode === 'orbit') {
-        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        if (pinchDist > 0) desRadius = Math.max(2.0, Math.min(95.0, desRadius * (pinchDist / d)));
-        pinchDist = d;
-      }
-    }, { passive: true });
+      desRadius = nextRadius;
+    }, { passive: false });
 
     window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -4035,6 +4318,8 @@
     mepBtn.addEventListener('click', () => {
       showMep = !showMep;
       mepGroup.visible = showMep;
+      const mepLegendEl = document.getElementById('mep-legend');
+      if (mepLegendEl) mepLegendEl.style.opacity = showMep ? '1' : '0.35';
       mepBtn.textContent = showMep ? 'Điện & Cam: Bật' : 'Điện & Cam: Ẩn';
       mepBtn.classList.toggle('active', showMep);
     });
@@ -4310,10 +4595,10 @@
       requestAnimationFrame(animate);
 
       if (mode === 'orbit') {
-        target.lerp(desiredTarget, 0.12);
-        sphTheta += (desTheta - sphTheta) * 0.12;
-        sphPhi += (desPhi - sphPhi) * 0.12;
-        sphRadius += (desRadius - sphRadius) * 0.12;
+        target.lerp(desiredTarget, 0.22);
+        sphTheta += (desTheta - sphTheta) * 0.22;
+        sphPhi += (desPhi - sphPhi) * 0.22;
+        sphRadius += (desRadius - sphRadius) * 0.22;
 
         camera.position.set(
           target.x + sphRadius * Math.sin(sphPhi) * Math.sin(sphTheta),
@@ -4368,6 +4653,14 @@
         window._slidingGateGroup.position.z = m.closedZ - m.uz * m.slideDist * window._gateSlideT;
       }
 
+      if (focusRingAlpha > 0.01) {
+        focusRingAlpha *= 0.90;
+        focusRing.material.opacity = focusRingAlpha;
+        const sc = 1 + (1 - focusRingAlpha) * 0.8;
+        focusRing.scale.set(sc, sc, 1);
+      } else if (focusRing.material.opacity !== 0) {
+        focusRing.material.opacity = 0;
+      }
       renderer.render(scene, camera);
     }
     animate();
