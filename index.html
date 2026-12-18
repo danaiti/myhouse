@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v97) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v103) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v97</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v103</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -113,7 +113,7 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-emerald-950 text-white">
         <div>
-          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v97 (Hà Tĩnh)</h2>
+          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v103 (Hà Tĩnh)</h2>
           <p class="text-[11px] text-emerald-200 leading-tight mt-0.5">Móng băng + Cọc tre • Tôn giả ngói • Sân &amp; Cổng làm luôn • Mái chữ L &amp; Vườn chill làm sau</p>
         </div>
         <button id="close-budget-btn" class="text-sm font-bold text-emerald-100 hover:text-white px-2 py-1 rounded-lg hover:bg-emerald-900 cursor-pointer">✕</button>
@@ -2243,7 +2243,7 @@
     const dividerShelfGroup = new THREE.Group();
     wallsGroup.add(dividerShelfGroup);
     (function buildDecorativeDividerShelf() {
-      const x0 = 0.12, w = 1.92, d = 0.30, zPos = 8.80;
+      const x0 = 0.12, w = 1.92, d = 0.30, zPos = 8.80; // v103: Giữ nguyên vị trí gốc 8,80m để Phòng Khách rộng thoáng 6,10m!
       const baseH = 0.85, totalH = 3.25;
       const cols = 4, colW = w / cols;
 
@@ -2737,7 +2737,7 @@
     structGroup.position.y = FLOOR_Y;
     houseGroup.add(structGroup);
 
-    const matRcCol = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x0f172a, emissiveIntensity: 0.25, roughness: 0.55, metalness: 0.12 });
+    const matRcCol = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x0f172a, emissiveIntensity: 0.25, roughness: 0.55, metalness: 0.12, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const matRcBeam = new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0x1e293b, emissiveIntensity: 0.15, roughness: 0.65, metalness: 0.08 });
     const matRcCap = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.4 });
 
@@ -2753,10 +2753,7 @@
       col.castShadow = true;
       col.receiveShadow = true;
       parent.add(col);
-      // Viền cổ cột màu xanh lam nổi trên đỉnh tường (y = 3,12m) để nhận diện chính xác từng cây cột khi tường đang ĐẶC!
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.018, 0.045, sz + 0.018), matRcCap);
-      cap.position.set(lx - HW / 2, colH + 0.01, lz);
-      parent.add(cap);
+      // v102: Bỏ viền xanh loè loẹt trên đỉnh tường — chỉ hiện thân cột BTCT kiến trúc sạch sẽ khi bật chế độ soi kết cấu!
     }
 
     const beamsGrp = new THREE.Group();
@@ -2777,16 +2774,16 @@
       [0.00, 0.00], [0.00, 3.00], [0.00, 7.30], [0.00, 10.00], [0.00, 14.90],
       [8.00, 0.00], [8.00, 3.00], [8.00, 7.80], [8.00, 10.00], [8.00, 13.40], [8.00, 16.20],
     ];
-    outerCols.forEach(([cx, cz]) => addRcColumnRect(cx, cz, 0.215, 0.215, 3.12, -0.35, structGroup));
-    // 1 trụ góc sảnh chính 200×200mm căn thẳng trục A (x=0.00, z=16.20)
-    addRcColumnRect(0.00, 16.20, 0.205, 0.205, 3.12, -0.35, structGroup);
+    // v101: Khử triệt để lỗi nháy/loang mặt (Z-fighting) giữa cột & tường đặc — cột biên nằm gọn trong tường 200mm, chỉ nổi cổ cột xanh lam trên đỉnh tường!
+    outerCols.forEach(([cx, cz]) => addRcColumnRect(cx, cz, 0.19, 0.19, 3.115, -0.35, structGroup));
+    // (Trụ góc sảnh đã dựng sẵn bằng khối trụ ốp đá mặt tiền porchSlimCol2 — không vẽ chồng trùng khối!)
 
     // 2) 6 cột trục giữa B (x = 4.50 — vách hành lang dày 140–160mm):
     const midColZs = [0.00, 3.00, 7.80, 10.00, 13.40, 16.20];
-    // (2A) PHƯƠNG ÁN CỘT DẸT 150×300mm: nằm gọn PHẲNG LÌ 100% trong tường hành lang, không hề lồi ra lối đi hay phòng ngủ!
-    midColZs.forEach((cz) => addRcColumnRect(4.50, cz, 0.162, 0.30, 3.12, -0.35, midFlatColsGrp));
-    // (2B) PHƯƠNG ÁN CỘT VUÔNG 220×220mm (CĂN PHẲNG MẶT HÀNH LANG): mặt trái x=4.42 phẳng tắp với hành lang/TV, phần lồi ~7cm đẩy hết sang phải (+x)!
-    midColZs.forEach((cz) => addRcColumnRect(4.53, cz, 0.22, 0.22, 3.12, -0.35, midSqColsGrp));
+    // (2A) PHƯƠNG ÁN CỘT DẸT 150×300mm: nằm gọn phẳng lì 100% trong tường ngăn, không lộ nháy mặt tường!
+    midColZs.forEach((cz) => addRcColumnRect(4.50, cz, 0.142, 0.29, 3.115, -0.35, midFlatColsGrp));
+    // (2B) PHƯƠNG ÁN CỘT VUÔNG 220×220mm (CĂN PHẲNG MẶT HÀNH LANG): mặt trái x=4.422 phẳng tắp với hành lang/TV, phần lồi đẩy gọn sang phải (+x)!
+    midColZs.forEach((cz) => addRcColumnRect(4.532, cz, 0.22, 0.22, 3.115, -0.35, midSqColsGrp));
 
     // Hệ dầm sàn mái BTCT (y = +3,16m) & giằng móng (y = -0,20m) — 100% VUÔNG GÓC 90°, THẲNG TẮP KHÔNG LỆCH!
     [3.16, -0.20].forEach((by) => {
@@ -2996,6 +2993,7 @@
       // --- 1B. NHÁNH ÂM DƯỚI LỚP CÁN NỀN (+0,03m) TỪ TỦ ĐIỆN TỔNG DB (CHỈ ĐỤC DỌC LÊN Ổ CẮM!) ---
       addPipe3D([[4.40, 1.32, 13.25], [4.40, 0.03, 13.25], [4.40, 0.03, 11.45]], 0.017, matElecLine); // Từ DB đi dọc xuống nền -> trục kệ TV P.Khách
       addPipe3D([[4.40, 0.03, 11.45], [4.40, 1.15, 11.45]], 0.013, matElecLine);                      // Lên dọc ổ kệ TV (+0,45m) & TV treo (+1,15m)
+      addPipe3D([[4.44, 0.48, 11.72], [4.44, 1.18, 11.72]], 0.028, matLanDot);                        // v98: Ống chờ PVC Ø60 luồn giấu dây HDMI/loa/mạng từ sau TV xuống kệ treo!
       // Nhánh nền trái: P.Khách (Sofa, Vườn chill) -> Bếp (Tủ lạnh, Bếp từ riêng 4.0mm², MRB, ổ mặt bếp) -> PN4
       addPipe3D([[4.40, 0.03, 13.25], [0.22, 0.03, 13.25], [0.22, 0.03, 0.14], [2.15, 0.03, 0.14]], 0.015, matElecLine);
       addPipe3D([[0.22, 0.03, 13.35], [0.22, 0.35, 13.35]], 0.013, matElecLine);                      // Lên dọc đầu Sofa #2
@@ -3124,21 +3122,67 @@
       mepGroup.add(manholeLid);
     })();
 
-    // PHÒNG KHÁCH (z=8.80..14.40 — 5,60m): TV trên tường kín P. Ngủ 1 + SOFA CHỮ L TỰA KỆ LAM PHÍA TRONG + CHẬU CÂY GÓC!
-    houseGroup.add(hBox(3.98, 10.50, 0.46, 2.45, 0.48, FLOOR_Y, matWoodMed));
-    houseGroup.add(hBox(4.36, 10.90, 0.06, 1.65, 0.95, FLOOR_Y + 0.72, matScreen));
-    // Cạnh dài sofa dọc cửa sổ trái (z = 9.05..12.15)
-    houseGroup.add(hBox(0.32, 9.05, 0.88, 3.10, 0.42, FLOOR_Y, matSofa));
-    houseGroup.add(hBox(0.32, 9.05, 0.22, 3.10, 0.78, FLOOR_Y, matSofa));
-    // Cạnh ngang sofa quay vào trong áp sát Kệ lam gỗ (z = 9.05..9.90) — mở toang mặt trước đón khách từ cửa chính!
-    houseGroup.add(hBox(0.32, 9.05, 2.15, 0.85, 0.42, FLOOR_Y, matSofa));
-    houseGroup.add(hBox(0.32, 9.05, 2.15, 0.20, 0.78, FLOOR_Y, matSofa));
-    // Thảm & Bàn trà đặt cân giữa lòng chữ L
-    houseGroup.add(hBox(1.35, 10.15, 2.15, 2.25, 0.02, FLOOR_Y + 0.02, new THREE.MeshStandardMaterial({ color: 0xddd6ce, roughness: 0.95 }), false));
-    houseGroup.add(hBox(1.85, 10.65, 1.05, 1.15, 0.38, FLOOR_Y, matWoodLight));
-    // Chậu cây xanh trang trí đặt ngay góc cạnh ngang sofa & Kệ lam gỗ (x = 2.75, z = 9.32)
+    // PHÒNG KHÁCH (z=8.80..14.40 — 5,60m): v98 MẢNG SƠN GHI BE BO GÓC TRÊN + KỆ TV TREO TƯỜNG GỖ SỒI + LOA SOUNDBAR!
+    (function buildTvAccentWall() {
+      // v102: Dùng ShapeGeometry + DoubleSide để KHÔNG BAO GIỜ bị ngược sáng/tối mặt khi lật gương PA 2 (scale.x = -1)!
+      // Tông ghi be sáng ấm (#bdb5aa) y hệt ảnh mẫu: bám sát góc tường cầu thang (z=10,00), bo tròn mềm 1 góc trên phía cửa chính (z=13,16)!
+      const matGreige = new THREE.MeshStandardMaterial({ color: 0xbdb5aa, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
+      const matBaseboard = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.45 });
+      const matOakDoor = new THREE.MeshStandardMaterial({ color: 0xc2986b, roughness: 0.62 });
+      const matOakGap = new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.85 });
+      const matSoundbar = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.42, metalness: 0.25 });
+
+      const centerZ = 11.60; // Tâm chuẩn cho cả vách TV lẫn Sofa áp sát kệ lam!
+      const zStart = 10.00, wSpan = 3.16, hSpan = 2.62, rad = 0.48; // Bám khít mép tường trái (10,00), bo góc phải (13,16) chừa viền trắng 24cm
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0);
+      sh.lineTo(wSpan, 0);
+      sh.lineTo(wSpan, hSpan - rad);
+      sh.quadraticCurveTo(wSpan, hSpan, wSpan - rad, hSpan);
+      sh.lineTo(0, hSpan);
+      sh.closePath();
+      const accentGeo = new THREE.ShapeGeometry(sh, 24);
+      const accentMesh = new THREE.Mesh(accentGeo, matGreige);
+      accentMesh.rotation.y = -Math.PI / 2;
+      accentMesh.position.set(4.415 - HW / 2, FLOOR_Y + 0.14, zStart);
+      accentMesh.receiveShadow = true;
+      houseGroup.add(accentMesh);
+
+      // Len chân tường gạch xám sáng chạy dưới chân mảng sơn (cao 14cm)
+      houseGroup.add(hBox(4.405, 10.00, 0.016, 3.40, 0.14, FLOOR_Y, matBaseboard, false));
+
+      // Kệ TV treo tường gỗ sồi sáng (5 ngăn phẳng, mảnh hơn 28cm, cách sàn 32cm, căn đúng tâm z=11,70m!)
+      const cabL = 2.36, cabZ0 = centerZ - cabL / 2, cabH = 0.28, cabY = FLOOR_Y + 0.32;
+      houseGroup.add(hBox(4.06, cabZ0, 0.35, cabL, cabH, cabY, matOakDoor, true));
+      // Dải LED hắt ấm tinh tế dưới đáy kệ treo tường
+      houseGroup.add(hBox(4.28, cabZ0 + 0.10, 0.03, cabL - 0.20, 0.014, cabY - 0.014, new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffb347, emissiveIntensity: 0.9 }), false));
+      // 4 đường khe âm chia 5 cánh ngăn kéo cân đối
+      for (let k = 1; k < 5; k++) {
+        houseGroup.add(hBox(4.054, cabZ0 + (cabL / 5) * k - 0.005, 0.01, 0.01, cabH - 0.01, cabY + 0.005, matOakGap, false));
+      }
+      // Loa Soundbar căn đúng tâm TV + Sub đen bên trái + khung tranh decor bên phải cân xứng
+      const sbL = 1.16;
+      houseGroup.add(hBox(4.18, centerZ - sbL / 2, 0.11, sbL, 0.072, cabY + cabH, matSoundbar, true));
+      houseGroup.add(hBox(4.12, cabZ0 + 0.08, 0.24, 0.24, 0.24, cabY + cabH, matSoundbar, true));
+      houseGroup.add(hBox(4.24, cabZ0 + cabL - 0.38, 0.04, 0.30, 0.30, cabY + cabH, new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.55 }), false));
+
+      // Tivi 75 inch căn đúng tâm z=11,70m, hạ nhẹ xuống cốt +0,80m (cách Soundbar 12,8cm gọn mắt, đúng tầm mắt ngồi sofa!)
+      const tvW = 1.68;
+      houseGroup.add(hBox(4.365, centerZ - tvW / 2, 0.045, tvW, 0.95, FLOOR_Y + 0.80, matScreen, true));
+    })();
+    // v103: Sofa chữ L gọn (Băng dài 3,75m áp sát kệ lam z=9,05..12,80 + cạnh ngắn chỉ 1 KHỐI VUÔNG 85×85cm!)
+    // Giữ nguyên Phòng Khách rộng 6,10m, có điểm tựa khít kệ lam, lối đi cực thoáng (~2,7m) & tầm nhìn phủ trọn TV!
+    houseGroup.add(hBox(0.32, 9.05, 0.88, 3.75, 0.42, FLOOR_Y, matSofa));          // Nệm băng dài 3,75m (ngồi 4-5 người thoải mái)
+    houseGroup.add(hBox(0.32, 9.05, 0.22, 3.75, 0.78, FLOOR_Y, matSofa));          // Tựa lưng băng dài sát cửa sổ trái
+    // Cạnh ngắn chữ L: chỉ 1 khối vuông gọn 0,85 × 0,85m (nhô ra tổng 1,73m thay vì 2,15m) áp sát mặt kệ lam!
+    houseGroup.add(hBox(1.20, 9.05, 0.82, 0.85, 0.42, FLOOR_Y, matSofa));          // 1 khối đôn/nệm vuông ngắn
+    houseGroup.add(hBox(0.32, 9.05, 1.70, 0.20, 0.74, FLOOR_Y, matSofa));          // Tựa lưng gọn áp sát kệ lam gỗ
+    // Thảm (z = 10.05..12.85) & Bàn trà (z = 10.85..12.05) đặt cân đối giữa lòng sofa và thẳng trục TV!
+    houseGroup.add(hBox(1.38, 10.05, 2.25, 2.80, 0.02, FLOOR_Y + 0.02, new THREE.MeshStandardMaterial({ color: 0xddd6ce, roughness: 0.95 }), false));
+    houseGroup.add(hBox(1.85, 10.85, 1.05, 1.20, 0.38, FLOOR_Y, matWoodLight));
+    // Chậu cây xanh đặt gọn ngay mép ngoài khối vuông sofa & kệ lam (x = 2.30, z = 9.30)
     (function addSofaCornerPlant() {
-      const px = 2.75 - HW / 2, pz = 9.32;
+      const px = 2.30 - HW / 2, pz = 9.30;
       const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.42, 14), matPotWhite);
       pot.position.set(px, FLOOR_Y + 0.21, pz); pot.castShadow = true; houseGroup.add(pot);
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.55, 8), matWoodDark);
@@ -4917,7 +4961,7 @@
     });
 
     const structBtn = document.getElementById('toggle-struct-btn');
-    let structMode = 'solid_flat'; // 'solid_flat' | 'solid_sq' | 'xray' | 'off'
+    let structMode = 'off'; // v102: Mặc định ẩn cột cho mặt tường hoàn thiện sạch đẹp; bấm nút để soi Cột dẹt / Vuông / X-Ray!
     function syncStructView() {
       const visible = structMode !== 'off';
       const isXray = structMode === 'xray';
