@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v103) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v117) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v103</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v117</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -113,7 +113,7 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-emerald-950 text-white">
         <div>
-          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v103 (Hà Tĩnh)</h2>
+          <h2 class="text-sm font-bold leading-tight">Dự Toán Chi Phí Xây Dựng Chốt v117 (Hà Tĩnh)</h2>
           <p class="text-[11px] text-emerald-200 leading-tight mt-0.5">Móng băng + Cọc tre • Tôn giả ngói • Sân &amp; Cổng làm luôn • Mái chữ L &amp; Vườn chill làm sau</p>
         </div>
         <button id="close-budget-btn" class="text-sm font-bold text-emerald-100 hover:text-white px-2 py-1 rounded-lg hover:bg-emerald-900 cursor-pointer">✕</button>
@@ -413,11 +413,13 @@
         Cột &amp; Dầm BTCT: Bật
       </button>
       <div id="mep-legend" class="hidden lg:flex items-center gap-2 text-[10px] text-slate-600 bg-slate-50/90 border border-slate-200 rounded-lg px-2 py-1">
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-slate-700 inline-block"></span>17 Cột BTCT (vuông góc 90°)</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>Công tắc / 2 chiều</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>Ổ cắm</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span>Chống ẩm / Chờ (MRB, RO, EV)</span>
-        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>LAN / Chờ T2</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-1.5 rounded-full bg-red-600 inline-block"></span>Dây chính / Tải nặng (4-6mm²)</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-amber-400 inline-block"></span>Ổ cắm âm nền (2.5mm²)</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-green-500 inline-block"></span>Đèn &amp; Quạt âm trần (1.5mm²)</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span>Công tắc (1,25m)</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-1.5 rounded-full bg-orange-400 inline-block"></span>Ống đồng ĐH (4 máy)</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-1.5 rounded-full bg-slate-400 inline-block"></span>Hút mùi WC (Ø110)</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span>LAN / Ống chờ TV &amp; T2</span>
       </div>
 
       <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
@@ -1860,7 +1862,7 @@
     addLintelWall(8.00, 8.95, 8.00, 9.90, 1.90, 0.20, pa1DoorOpenGrp);
     addWallSegment(8.00, 8.95, 8.00, 9.90, 0.20, 0, null, matWall, pa1DoorSolidGrp);
     addWallSegment(8.00, 9.90, 8.00, 10.80, 0.20);
-    addWindowSegment(8.00, 10.80, 8.00, 12.40);
+    addWindowSegment(8.00, 10.80, 8.00, 12.40, 1.40, 2.20, false); // v117 Cửa sổ ngang bệ cao 1,60×0,80m (bệ +1,40m -> đỉnh +2,20m): tường đặc 1,40m sau đầu giường + cực thoáng sáng!
     addWallSegment(8.00, 12.40, 8.00, 16.20, 0.20); // Tường hông Phòng Thờ đóng kín (chỉ giữ 1 cửa sổ chính mặt tiền!)
 
     // --- 2 PHƯƠNG ÁN CỬA PHÒNG THỜ (ĐỒNG BỘ VÁCH MẶT TIỀN PHÒNG KHÁCH):
@@ -2470,17 +2472,17 @@
     houseGroup.add(hBox(0.14, 2.96, 1.85, 0.55, 2.15, FLOOR_Y, matWoodMed));  // Tủ quần áo
 
 
-    // P. Ngủ 3 MASTER (x=4.50..8.00, z=3.00..7.80 — 4,80m) — BỐ TRÍ CHUẨN MASTER:
+    // P. Ngủ 3 MASTER (x=4.50..8.00, z=3.00..7.80 — 4,80m) — v114 CHUẨN PHONG THỦY TUỔI 1995 (KHÔN - TÂY TỨ MỆNH):
+    // - Đầu giường tựa tường kín cầu thang (z=7,80): TỌA TÂY NAM (Phục Vị) — HƯỚNG ĐÔNG BẮC (Sinh Khí), chân né cửa WC Master!
     // - Tủ quần áo 1,72m giữ ở góc trên trái cạnh cửa WC Master
-    // - Giường Master quay đầu tựa TƯỜNG KÍN BÊN TRÁI (x=4.62), thoát hoàn toàn cửa sổ lớn & lối đi WC!
-    // - Bàn làm việc + màn hình kê góc dưới phải cạnh cửa sổ, thoáng sáng & rộng lối đi 1,26m dọc cửa sổ
-    houseGroup.add(hBox(4.62, 3.10, 1.72, 0.56, 2.20, FLOOR_Y, matWoodMed));  // Tủ quần áo Master
-    addBed(4.62, 5.15, 2.02, 1.80, 'left');
-    houseGroup.add(hBox(4.64, 7.04, 0.44, 0.44, 0.48, FLOOR_Y, matWoodDark)); // Táp đầu giường Master
-    houseGroup.add(hBox(6.35, 7.08, 1.45, 0.62, 0.74, FLOOR_Y, matWoodLight)); // Bàn làm việc
-    houseGroup.add(hBox(6.72, 7.50, 0.72, 0.08, 0.45, FLOOR_Y + 0.76, matScreen)); // Màn hình
-    houseGroup.add(hBox(6.85, 6.56, 0.46, 0.46, 0.46, FLOOR_Y, matStoneDark)); // Ghế xoay
-    houseGroup.add(hBox(6.85, 6.48, 0.44, 0.10, 0.92, FLOOR_Y, matStoneDark));
+    // - Bàn làm việc + màn hình xoay ra sát cửa sổ lớn (x=7,88), ngồi hướng Tây Bắc (Diên Niên) đón sáng tự nhiên!
+    houseGroup.add(hBox(4.62, 3.10, 1.72, 0.56, 2.20, FLOOR_Y, matWoodMed));   // Tủ quần áo Master
+    addBed(4.76, 5.70, 1.80, 2.02, 'bottom');
+    houseGroup.add(hBox(6.62, 7.26, 0.44, 0.44, 0.48, FLOOR_Y, matWoodDark));  // Táp đầu giường Master (bên phải)
+    houseGroup.add(hBox(7.26, 4.55, 0.62, 1.45, 0.74, FLOOR_Y, matWoodLight)); // Bàn làm việc sát cửa sổ lớn
+    houseGroup.add(hBox(7.72, 4.92, 0.08, 0.72, 0.45, FLOOR_Y + 0.76, matScreen)); // Màn hình
+    houseGroup.add(hBox(6.72, 5.05, 0.46, 0.46, 0.46, FLOOR_Y, matStoneDark)); // Ghế xoay
+    houseGroup.add(hBox(6.64, 5.05, 0.10, 0.44, 0.92, FLOOR_Y, matStoneDark));
 
     // Cầu thang chữ U gầm chuẩn (+2,05m tại chiếu nghỉ — 12 bậc × ~17cm dễ đi, cửa ra vườn cao 1,90m lọt gọn bên dưới!)
     const f1Count = 12;
@@ -2504,11 +2506,14 @@
     rail.rotation.z = Math.atan2(2.05, 2.50);
     houseGroup.add(rail);
 
-    // P. Ngủ 1 (z=10.00..13.40 — 3,40m): Tủ quần áo sát vách P. Thờ + Kệ treo & Tivi đối diện giường!
-    addBed(5.82, 10.65, 1.98, 1.75, 'right');
-    houseGroup.add(hBox(5.55, 12.76, 2.25, 0.54, 2.15, FLOOR_Y, matWoodMed));
-    houseGroup.add(hBox(4.60, 10.68, 0.28, 1.68, 0.24, FLOOR_Y + 0.34, matWoodMed)); // Kệ tivi treo gọn
-    houseGroup.add(hBox(4.60, 10.88, 0.06, 1.28, 0.74, FLOOR_Y + 0.92, matScreen));  // Tivi 55 inch đối diện giường
+    // P. Ngủ 1 (z=10.00..13.40 — 3,40m) — v117 CHUẨN HƯỚNG TUỔI EM TRAI 2014 (TỐN) + CỬA SỔ NGANG BỆ CAO 1,60×0,80m:
+    // - Đầu giường tựa mảng tường đặc cao 1,40m bên dưới cửa sổ ngang (x=7,88), mặt/chân giường hướng ĐÔNG NAM (Phục Vị)!
+    // - Kệ treo & TV 55" chính diện giường (tường x=4,60) + Tủ quần áo cánh lùa chắn kín hậu Ban Thờ!
+    addBed(5.82, 10.76, 1.98, 1.68, 'right');
+    houseGroup.add(hBox(7.34, 10.22, 0.44, 0.44, 0.48, FLOOR_Y, matWoodDark));        // Táp đầu giường PN1 bên cửa
+    houseGroup.add(hBox(5.55, 12.76, 2.25, 0.54, 2.15, FLOOR_Y, matWoodMed));         // Tủ quần áo cánh lùa chắn hậu Ban Thờ
+    houseGroup.add(hBox(4.60, 10.76, 0.28, 1.68, 0.24, FLOOR_Y + 0.34, matWoodMed));  // Kệ tivi treo chính diện giường
+    houseGroup.add(hBox(4.60, 10.96, 0.06, 1.28, 0.74, FLOOR_Y + 0.92, matScreen));   // Tivi 55 inch chính diện giường
 
     // P. Thờ (z=13.40..16.20 — 3,50×2,80m): Tùy chọn hướng Ban Thờ Tây Nam (tựa tường sau) vs Đông Nam (tựa tường trái, vuông góc cửa sổ!)
     const altarSouthWestGrp = new THREE.Group(); houseGroup.add(altarSouthWestGrp);
@@ -2661,9 +2666,25 @@
       const ceilY = FLOOR_Y + 3.24;
       const porchCeilY = FLOOR_Y + 3.06;
 
-      // 1) Phòng Khách (lưới 3x3 = 9 đèn ống bơ ốp nổi trên trần bê tông phẳng)
-      [0.75, 2.25, 3.75].forEach((lx) => {
-        [9.75, 11.75, 13.75].forEach((lz) => addDownlight(lx, lz, ceilY));
+      // 1) v106 Phòng Khách: 4 đèn ống bơ 4 góc + 2 đèn ống bơ ánh sáng VÀNG rọi vách TV + 1 Tuýp LED 1,2m gắn tường trên cửa sổ sofa!
+      [0.95, 3.55].forEach((lx) => {
+        [9.85, 13.65].forEach((lz) => addDownlight(lx, lz, ceilY));
+      });
+      // 2 đèn ống bơ rọi vách TV ánh sáng vàng ấm 3000K (cách tường TV 42cm, đối xứng hai bên tâm TV z=11,60m!)
+      const matWarmLens = new THREE.MeshStandardMaterial({ color: 0xffd580, emissive: 0xffa726, emissiveIntensity: 2.4, roughness: 0.2 });
+      [10.75, 12.45].forEach((lz) => {
+        const g = new THREE.Group();
+        g.position.set(4.00 - HW / 2, ceilY - 0.048, lz);
+        g.add(new THREE.Mesh(geoBody, matDownlightBody));
+        const lens = new THREE.Mesh(geoLens, matWarmLens);
+        lens.position.y = -0.046;
+        g.add(lens);
+        ceilingLightsGroup.add(g);
+        // Ánh sáng vàng ấm hắt nhẹ lên mảng tường sơn ghi be sau TV
+        const tvGlow = new THREE.PointLight(0xffb74d, 0.55, 3.4, 1.8);
+        tvGlow.position.set(4.12 - HW / 2, FLOOR_Y + 2.45, lz);
+        houseGroup.add(tvGlow);
+        housePointLights.push({ light: tvGlow, base: 0.55 });
       });
       // Quạt trần 5 cánh màu trắng trung tâm Phòng Khách (móc chôn sẵn trong sàn BTCT)
       const fanGrp = new THREE.Group();
@@ -2683,10 +2704,21 @@
       // 2) Hiên / Sảnh chính (3 đèn ống bơ chiếu sáng cửa chính & 5 bậc tam cấp)
       [1.05, 2.25, 3.45].forEach((lx) => addDownlight(lx, 15.55, porchCeilY));
 
-      // 3) Phòng Bếp & Bàn ăn (6 đèn ống bơ + 2 đèn thả bàn ăn ấm áp)
-      [0.85, 2.25].forEach((lx) => {
-        [4.45, 6.25, 7.95].forEach((lz) => addDownlight(lx, lz, ceilY));
-      });
+      // v105: Hàm dựng Đèn Tuýp LED bán nguyệt 1,2m GẮN ÁP TƯỜNG (+2,60m — dễ thay bóng, không chói mắt khi nằm!)
+      // rotY: 0 = mặt sáng hướng +Z, Math.PI = hướng -Z, Math.PI/2 = hướng +X, -Math.PI/2 = hướng -X
+      function addWallLedTube(lx, ly, lz, rotY = 0, len = 1.20) {
+        const tg = new THREE.Group();
+        tg.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
+        tg.rotation.y = rotY;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(len, 0.068, 0.028), matDownlightBody);
+        base.position.z = 0.014; tg.add(base);
+        const tube = new THREE.Mesh(new THREE.BoxGeometry(len - 0.04, 0.056, 0.032), matDownlightLens);
+        tube.position.z = 0.036; tg.add(tube);
+        ceilingLightsGroup.add(tg);
+      }
+
+      // 3) Phòng Bếp & Bàn ăn: 1 Đèn Tuýp LED 1,2m gắn tường trái trên cửa sổ bếp (+2,58m) + 2 đèn thả bàn ăn!
+      addWallLedTube(0.11, 2.58, 5.35, Math.PI / 2, 1.20);
       [1.82, 2.48].forEach((lx) => {
         const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.85, 8), matStoneDark);
         cord.position.set(lx - HW / 2, ceilY - 0.425, 6.23);
@@ -2707,10 +2739,16 @@
         [14.10, 15.45].forEach((lz) => addDownlight(lx, lz, ceilY));
       });
 
-      // 6) 3 Phòng ngủ (mỗi phòng 4 đèn ống bơ ở 4 góc tránh chiếu thẳng vào mắt)
-      [[5.25, 10.65], [7.25, 10.65], [5.25, 12.75], [7.25, 12.75]].forEach(([x, z]) => addDownlight(x, z, ceilY)); // PN1
-      [[5.25, 3.85],  [7.25, 3.85],  [5.25, 6.95],  [7.25, 6.95]].forEach(([x, z]) => addDownlight(x, z, ceilY));  // PN3 Master
-      [[0.85, 0.75],  [2.65, 0.75],  [0.85, 2.85],  [2.65, 2.85]].forEach(([x, z]) => addDownlight(x, z, ceilY));  // PN4 Mẹ
+      // 6) 3 Phòng ngủ + Khu rửa sau (v105: PN3 Master 4 đèn ống bơ; PN1, PN4 & Khu rửa gắn 1 Tuýp LED 1,2m ÁP TƯỜNG!)
+      addWallLedTube(4.58, 2.60, 11.75, Math.PI / 2, 1.20);                                                       // v115 PN1: gắn tường phía TV đối diện giường (+2,60m, không chói mắt!)
+      [[5.25, 3.85], [7.25, 3.85], [5.25, 6.95], [7.25, 6.95]].forEach(([x, z]) => addDownlight(x, z, ceilY));    // PN3 Master: 4 ống bơ trần
+      addWallLedTube(0.11, 2.58, 11.75, Math.PI / 2, 1.20);                                                       // v106 P.Khách: 1 Tuýp LED 1,2m gắn tường trên cửa sổ sau sofa (+2,58m)
+      addWallLedTube(3.21, 2.58, 1.35, -Math.PI / 2, 1.20);                                                       // v106 PN4 Mẹ: chuyển sang tường phải giáp hành lang (thoáng 100%, không bị vướng tủ quần áo!)
+      addWallLedTube(4.00, 2.45, -0.10, Math.PI, 1.20);                                                           // Khu rửa sau: gắn tường hậu (+2,45m)
+      // 7) 3 đèn ống bơ chống ẩm cho 2 khu vệ sinh (WC Master + Phòng Tắm chung + Buồng Toilet chung)
+      addDownlight(7.12, 1.65, ceilY);                                                                            // Đèn trần WC Master
+      addDownlight(5.36, 1.95, ceilY);                                                                            // Đèn trần Phòng Tắm chung
+      addDownlight(5.36, 0.45, ceilY);                                                                            // Đèn trần Buồng Toilet chung
 
       // PointLights chiếu sáng thực tế từng khu vực (gắn trong houseGroup để tự mirror theo PA1/PA2!)
       function addRoomPointLight(lx, ly, lz, baseIntensity, dist) {
@@ -2844,25 +2882,37 @@
       // 2) Camera trong Phòng Khách (góc tường trên gần cửa chính, quét chéo toàn bộ Phòng Khách, Bếp & Cửa vào)
       addCamera(4.32, 2.95, 14.12, -2.55, 0.38);
 
-      // Helper đặt Công tắc (xanh dương), Công tắc 2 chiều (2 chấm xanh ngọc), Ổ cắm (vàng cam), IP44/Chờ đặc biệt (tím), Mạng LAN/Wifi (xanh lá)
-      function addElectricalPoint(lx, ly, lz, rotY, kind) {
+      // Helper đặt Công tắc (xanh dương sáng nổi bật, rõ số hạt 1-3 nút), Công tắc 2 chiều (xanh ngọc), Ổ cắm (vàng cam), IP44/Chờ đặc biệt (tím), Mạng LAN/Wifi (xanh lá)
+      const matSwGlow = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.25 });
+      const matSwKey  = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22 });
+      const matSwBnl  = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.40, roughness: 0.28 });
+      function addElectricalPoint(lx, ly, lz, rotY, kind, gangs = 1, hasBnl = false) {
         const g = new THREE.Group();
         g.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
         g.rotation.y = rotY;
         const type = kind === true ? 'switch' : (kind === false ? 'outlet' : kind);
-        const pMat = (type === 'switch' || type === 'switch2way') ? matSwitch
-          : (type === 'special' ? matSpecPlt : (type === 'lan' ? matLanPlt : matOutlet));
-        const plateW = (type === 'special') ? 0.13 : 0.11;
-        const plateH = (type === 'special') ? 0.13 : 0.11;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(plateW, plateH, type === 'special' ? 0.035 : 0.025), pMat);
+        const isSw = (type === 'switch' || type === 'switch2way');
+        const pMat = isSw ? matSwGlow : (type === 'special' ? matSpecPlt : (type === 'lan' ? matLanPlt : matOutlet));
+        const plateW = isSw ? (gangs >= 3 ? 0.22 : (gangs === 2 ? 0.17 : 0.14)) : (type === 'special' ? 0.13 : 0.11);
+        const plateH = isSw ? 0.14 : (type === 'special' ? 0.13 : 0.11);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(plateW, plateH, isSw ? 0.042 : (type === 'special' ? 0.035 : 0.025)), pMat);
         g.add(plate);
         if (type === 'switch2way') {
-          [-0.024, 0.024].forEach((ox) => {
-            const d = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.052, 0.034), matSw2Dot);
+          [-0.028, 0.028].forEach((ox) => {
+            const d = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.064, 0.052), matSw2Dot);
             d.position.x = ox; g.add(d);
           });
+        } else if (type === 'switch') {
+          const n = Math.max(1, gangs);
+          const step = (plateW - 0.05) / n;
+          for (let i = 0; i < n; i++) {
+            const ox = -((n - 1) * step) / 2 + i * step;
+            const kMat = (hasBnl && i === n - 1) ? matSwBnl : matSwKey;
+            const key = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.036, step * 0.72), 0.072, 0.054), kMat);
+            key.position.x = ox; g.add(key);
+          }
         } else {
-          const dMat = type === 'switch' ? matSwDot : (type === 'special' ? matSpecDot : (type === 'lan' ? matLanDot : matOutDot));
+          const dMat = type === 'special' ? matSpecDot : (type === 'lan' ? matLanDot : matOutDot);
           const dot = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.048, type === 'special' ? 0.042 : 0.032), dMat);
           g.add(dot);
         }
@@ -2874,17 +2924,17 @@
       dbBox.position.set(4.38 - HW / 2, FLOOR_Y + 1.55, 13.25);
       mepGroup.add(dbBox);
 
-      // --- CÔNG TẮC ĐÈN (1,25m cạnh khóa cửa các phòng) ---
-      addElectricalPoint(3.72, 1.25, 14.78, Math.PI, true);      // P. Khách (cạnh cửa chính)
-      addElectricalPoint(4.40, 1.25, 14.95, -Math.PI / 2, true); // P. Thờ
-      addElectricalPoint(4.40, 1.25, 9.75, -Math.PI / 2, true);  // P. Ngủ 1 (cạnh cửa)
-      addElectricalPoint(4.40, 1.25, 5.10, -Math.PI / 2, true);  // P. Ngủ 3 Master
-      addElectricalPoint(6.32, 1.25, 3.12, 0, true);             // WC Master
-      addElectricalPoint(4.40, 1.25, 2.70, -Math.PI / 2, true);  // Phòng Tắm chung
-      addElectricalPoint(4.40, 1.25, 0.85, -Math.PI / 2, true);  // Toilet chung
-      addElectricalPoint(3.40, 1.25, 2.50, Math.PI / 2, true);   // P. Ngủ 4
-      addElectricalPoint(0.22, 1.25, 8.60, Math.PI / 2, true);   // P. Bếp
-      addElectricalPoint(4.42, 1.25, -0.12, Math.PI, true);      // Khu rửa sau
+      // --- v111 CÔNG TẮC ĐÈN, QUẠT HÚT MÙI & BÌNH NÓNG LẠNH (+1,25m ÁP SÁT TƯỜNG CẠNH CỬA — GƯƠNG LED DÙNG CẢM ỨNG TRÊN GƯƠNG!) ---
+      addElectricalPoint(3.72, 1.25, 14.78, Math.PI, true, 4);         // P. Khách (4 hạt: 4 ống bơ góc + 2 rọi TV + Tuýp sofa + Quạt trần/Sảnh)
+      addElectricalPoint(4.62, 1.25, 14.95, Math.PI / 2, true, 2);     // P. Thờ (2 hạt: Đèn ống bơ + Quạt, áp tường bên trong cửa P.Thờ)
+      addElectricalPoint(5.65, 1.25, 10.09, 0, 'switch2way');          // v113 P. Ngủ 1 (công tắc 2 chiều tại cửa <-> đầu giường)
+      addElectricalPoint(4.59, 1.25, 5.10, Math.PI / 2, 'switch2way'); // v113 P. Ngủ 3 Master (công tắc 2 chiều tại cửa <-> đầu giường)
+      addElectricalPoint(6.28, 1.25, 3.09, 0, true, 3, true);          // v111 WC Master (ngoài cửa khô ráo — 3 hạt: Đèn WC + Quạt hút mùi + BNL 20A đỏ; gương LED cấp nguồn trực tiếp!)
+      addElectricalPoint(4.41, 1.25, 2.78, -Math.PI / 2, true, 2, true); // v111 Phòng Tắm chung (ngoài cửa hành lang — 2 hạt: Đèn tắm + BNL 20A đỏ; gương LED cấp nguồn trực tiếp!)
+      addElectricalPoint(4.41, 1.25, 0.96, -Math.PI / 2, true, 2);     // Buồng Toilet chung (áp trụ tường ngoài cửa — 2 hạt: Đèn bồn cầu + Quạt hút mùi!)
+      addElectricalPoint(3.21, 1.25, 2.48, -Math.PI / 2, 'switch2way');// v113 P. Ngủ 4 Mẹ (công tắc 2 chiều tại cửa <-> đầu giường)
+      addElectricalPoint(0.12, 1.25, 8.60, Math.PI / 2, true, 3);      // P. Bếp & Bàn ăn (áp tường trái — 3 hạt: Tuýp LED bếp + 2 đèn thả bàn ăn + nguồn Hút mùi)
+      addElectricalPoint(4.42, 1.25, -0.12, Math.PI, true, 1);         // Khu rửa sau (cạnh cửa ra sân rửa: Tuýp LED khu rửa)
 
       // --- Ổ CẮM ĐIỆN (Bếp, TV, Giường ngủ, Bàn làm việc, Máy giặt) ---
       addElectricalPoint(4.38, 0.45, 11.45, -Math.PI / 2, false); // TV P. Khách (sau kệ)
@@ -2895,14 +2945,14 @@
       addElectricalPoint(0.22, 1.12, 6.15, Math.PI / 2, false);   // Ổ cắm khu sơ chế / ấm siêu tốc
       addElectricalPoint(1.95, 0.58, 3.82, 0, 'special');         // v89: Bếp từ (+0,58m dưới gầm bếp, dây riêng 4.0mm² + RCBO 32A)
       addElectricalPoint(1.95, 2.25, 3.82, 0, false);             // Máy hút mùi
-      addElectricalPoint(4.62, 1.05, 11.50, Math.PI / 2, false);  // Tivi P. Ngủ 1
-      addElectricalPoint(7.88, 0.68, 10.45, -Math.PI / 2, false); // v89: Đầu giường P. Ngủ 1 (trái, đồng cốt +0,68m trên tab)
-      addElectricalPoint(7.88, 0.68, 12.55, -Math.PI / 2, false); // v89: Đầu giường P. Ngủ 1 (phải, +0,68m)
-      addElectricalPoint(4.62, 0.68, 4.95, Math.PI / 2, false);   // v89: Đầu giường P. Ngủ 3 (trên, +0,68m)
-      addElectricalPoint(4.62, 0.68, 7.15, Math.PI / 2, false);   // v89: Đầu giường P. Ngủ 3 (dưới, +0,68m)
-      addElectricalPoint(6.52, 0.90, 7.68, Math.PI, 'outlet');    // Ổ đôi trên mặt bàn làm việc PN3 Master (thoát màn hình)
-      addElectricalPoint(0.18, 0.68, 0.14, 0, false);             // v89: Đầu giường P. Ngủ 4 (trái, +0,68m)
-      addElectricalPoint(2.15, 0.68, 0.14, 0, false);             // v89: Đầu giường P. Ngủ 4 (phải, +0,68m)
+      addElectricalPoint(4.62, 1.05, 11.50, Math.PI / 2, false);  // v115 Tivi P. Ngủ 1 (đối diện giường)
+      addElectricalPoint(7.88, 0.68, 10.42, -Math.PI / 2, false); // v117 Đầu giường PN1 (trên táp +0,68m, liền kề CT 2 chiều)
+      addElectricalPoint(7.88, 0.68, 12.56, -Math.PI / 2, false); // v117 Đầu giường PN1 (phía tủ áo +0,68m)
+      addElectricalPoint(4.59, 0.68, 7.45, Math.PI / 2, false);   // v114 Đầu giường PN3 Master (bên trái +0,68m)
+      addElectricalPoint(6.92, 0.68, 7.70, Math.PI, false);       // v114 Đầu giường PN3 Master (trên táp phải +0,68m, liền kề CT 2 chiều)
+      addElectricalPoint(7.88, 0.90, 4.68, -Math.PI / 2, 'outlet'); // v114 Ổ đôi mặt bàn làm việc PN3 Master (sát cửa sổ)
+      addElectricalPoint(0.18, 0.68, 0.14, 0, false);             // Đầu giường PN4 (trái +0,68m)
+      addElectricalPoint(2.26, 0.68, 0.14, 0, false);             // Đầu giường PN4 (trên táp +0,68m, liền kề công tắc 2 chiều)
       addElectricalPoint(5.42, 1.18, -1.68, 0, 'special');        // v89: Máy giặt IP44 (+1,18m thoát thân máy)
       addElectricalPoint(6.18, 1.18, -1.68, 0, 'special');        // v89: Máy sấy IP44 (+1,18m thoát thân máy)
 
@@ -2922,27 +2972,32 @@
       addElectricalPoint(4.38, 1.25, 10.35, -Math.PI / 2, 'switch2way'); // Công tắc 2 chiều hành lang (đầu P.Khách)
       addElectricalPoint(5.55, 0.40, 13.52, 0, 'outlet');           // v89: Ổ đôi trái tường hậu P.Thờ Tây Nam (+0,40m sau ban thờ)
       addElectricalPoint(7.05, 0.40, 13.52, 0, 'outlet');           // v89: Ổ đôi phải tường hậu P.Thờ Tây Nam (+0,40m đèn thờ/hút ẩm)
-      addElectricalPoint(4.62, 1.25, 14.95, Math.PI / 2, 'switch'); // Công tắc đèn & quạt riêng bên trong P.Thờ
+      // (Công tắc P.Thờ 2 hạt đã đặt đồng bộ ở cụm công tắc phía trên)
 
-      // 3) 3 PHÒNG NGỦ & HÀNH LANG (v82 cân chỉnh chuẩn công năng PN1 gọn gàng, PN3 Master đủ điện bàn làm việc!)
-      addElectricalPoint(7.88, 0.68, 10.58, -Math.PI / 2, 'switch2way'); // v89: Công tắc 2 chiều đầu giường PN1 (chung cốt +0,68m)
-      addElectricalPoint(4.62, 1.05, 11.72, Math.PI / 2, 'lan');         // Ổ mạng LAN kèm cụm TV PN1
-      addElectricalPoint(4.62, 0.68, 7.02, Math.PI / 2, 'switch2way');   // v89: Công tắc 2 chiều đầu giường PN3 Master (chung cốt +0,68m)
-      addElectricalPoint(6.68, 0.90, 7.68, Math.PI, 'lan');              // Ổ mạng LAN trên mặt bàn làm việc PN3 Master
-      addElectricalPoint(7.05, 0.35, 7.68, Math.PI, 'outlet');           // Ổ đôi dưới gầm bàn làm việc PN3 (PC / nguồn / UPS)
-      addElectricalPoint(7.88, 0.55, 3.65, -Math.PI / 2, 'outlet');      // Ổ cắm kệ TV / bàn trang điểm PN3 Master
-      addElectricalPoint(2.02, 0.68, 0.14, 0, 'switch2way');             // v89: Công tắc 2 chiều đầu giường PN4 (chung cốt +0,68m)
-      addElectricalPoint(3.18, 0.75, 1.35, -Math.PI / 2, 'outlet');      // Ổ cắm bàn/TV/máy sưởi PN4 (Phòng Mẹ)
-      addElectricalPoint(3.18, 0.75, 1.52, -Math.PI / 2, 'lan');         // Ổ mạng LAN PN4
-      addElectricalPoint(4.38, 1.25, 3.45, -Math.PI / 2, 'switch2way');  // Công tắc 2 chiều hành lang (cuối nhà)
+      // 3) 3 PHÒNG NGỦ & HÀNH LANG (v114 đồng bộ đầu giường hợp tuổi 3 thành viên + CT 2 chiều + ổ cắm quạt cây!)
+      addElectricalPoint(7.88, 0.68, 10.56, -Math.PI / 2, 'switch2way'); // v117 Công tắc 2 chiều đầu giường PN1 (trên táp, liền kề ổ cắm +0,68m)
+      addElectricalPoint(4.60, 0.35, 12.68, Math.PI / 2, 'outlet');      // v115 Ổ cắm QUẠT CÂY PN1 (+0,35m góc cuối giường cạnh kệ TV & tủ áo)
+      addElectricalPoint(4.62, 1.05, 11.72, Math.PI / 2, 'lan');         // v115 Ổ mạng LAN kèm cụm TV PN1
+      addElectricalPoint(6.76, 0.68, 7.70, Math.PI, 'switch2way');       // v114 Công tắc 2 chiều đầu giường PN3 Master (tường Tây Nam, trên táp +0,68m)
+      addElectricalPoint(4.59, 0.35, 5.60, Math.PI / 2, 'outlet');       // v114 Ổ cắm QUẠT CÂY PN3 Master (+0,35m chân tường hành lang cuối giường!)
+      addElectricalPoint(7.88, 0.90, 4.86, -Math.PI / 2, 'lan');         // v114 Ổ mạng LAN mặt bàn làm việc PN3 Master
+      addElectricalPoint(7.88, 0.35, 5.25, -Math.PI / 2, 'outlet');      // v114 Ổ đôi dưới gầm bàn làm việc PN3 (PC / nguồn / UPS)
+      addElectricalPoint(7.88, 0.55, 3.65, -Math.PI / 2, 'outlet');      // Ổ cắm kệ / bàn trang điểm PN3 Master
+      addElectricalPoint(2.10, 0.68, 0.14, 0, 'switch2way');             // v113 Công tắc 2 chiều đầu giường PN4 (trên táp, liền kề ổ cắm +0,68m)
+      addElectricalPoint(3.21, 0.35, 1.85, -Math.PI / 2, 'outlet');      // v113 Ổ cắm QUẠT CÂY PN4 (+0,35m chân tường hành lang cuối giường!)
+      addElectricalPoint(3.21, 0.75, 1.35, -Math.PI / 2, 'outlet');      // Ổ cắm bàn/TV/máy sưởi PN4 (Phòng Mẹ)
+      addElectricalPoint(3.21, 0.75, 1.52, -Math.PI / 2, 'lan');         // Ổ mạng LAN PN4
+      addElectricalPoint(4.41, 1.25, 3.45, -Math.PI / 2, 'switch2way');  // Công tắc 2 chiều hành lang (cuối nhà)
 
-      // 4) 2 NHÀ VỆ SINH: Ổ chống nước IP44 cạnh lavabo, ổ chờ nắp bồn cầu điện, dây chờ quạt hút mùi
+      // 4) 2 NHÀ VỆ SINH: Ổ chống nước IP44 cạnh lavabo, ĐẦU DÂY CHỜ GƯƠNG LED (+1,48m sau gương), ổ chờ nắp bồn cầu điện, dây chờ quạt hút mùi
       addElectricalPoint(7.86, 1.15, 2.76, -Math.PI / 2, 'special'); // IP44 cạnh gương lavabo WC Master (sấy tóc)
+      addElectricalPoint(7.86, 1.48, 2.38, -Math.PI / 2, 'special'); // v110 Đầu dây chờ GƯƠNG LED lavabo WC Master (giấu sau gương +1,48m)
       addElectricalPoint(7.86, 0.45, 1.22, -Math.PI / 2, 'special'); // IP44 chờ nắp bồn cầu thông minh WC Master
       addElectricalPoint(7.86, 2.72, 0.55, -Math.PI / 2, 'special'); // Chờ quạt hút mùi WC Master
-      addElectricalPoint(4.62, 1.15, 2.68, Math.PI / 2, 'special');  // IP44 cạnh gương lavabo P.Tắm chung
+      addElectricalPoint(6.12, 1.15, 2.86, -Math.PI / 2, 'special'); // IP44 cạnh gương lavabo P.Tắm chung (áp vách 20 cùng bên tủ lavabo)
+      addElectricalPoint(6.12, 1.48, 2.45, -Math.PI / 2, 'special'); // v110 Đầu dây chờ GƯƠNG LED lavabo P.Tắm chung (giấu sau gương +1,48m)
       addElectricalPoint(6.12, 0.45, 0.35, -Math.PI / 2, 'special'); // IP44 chờ nắp bồn cầu Toilet chung
-      addElectricalPoint(5.45, 2.72, 0.14, 0, 'special');            // Chờ quạt hút mùi Toilet / P.Tắm chung
+      addElectricalPoint(5.45, 2.72, 0.14, 0, 'special');            // Chờ quạt hút mùi Buồng Toilet chung
 
       // 5) NGOÀI TRỜI & ĐƯỜNG CHỜ GIAI ĐOẠN 2 / TƯƠNG LAI (Tự động lật chuẩn theo PA 2!)
       addElectricalPoint(4.38, 0.45, 15.65, -Math.PI / 2, 'special'); // Ổ chống nước IP44 giấu gọn bên trong vách sảnh (rửa xe, hút bụi, đèn Tết — không lộ mặt tiền!)
@@ -2977,46 +3032,192 @@
         }
       }
 
-      // 1) v89 ĐƯỜNG ĐIỆN CHUẨN KẾT CẤU (MÀU ĐỎ) — TUYỆT ĐỐI KHÔNG CẮT NGANG CỘT BTCT & KHÔNG CẮT NGANG TƯỜNG 110!
-      //    • Tầng trên (+3,26m — đi âm sàn mái giữa 2 lớp thép trước khi đổ BT): Chiếu sáng, công tắc cửa, điều hòa, hút mùi, BNL, máy giặt/sấy.
-      //    • Tầng dưới (+0,03m — đi âm dưới lớp vữa cán nền, ống PVC cứng dán keo): Toàn bộ ổ cắm thấp, LAN, bếp từ, MRB, sân vườn -> CHỈ ĐỤC DỌC LÊN!
-      // --- 1A. NHÁNH ÂM SÀN MÁI (+3,26m) TỪ TỦ ĐIỆN TỔNG DB ---
-      addPipe3D([[4.40, 1.78, 13.25], [4.40, 3.26, 13.25], [4.40, 3.26, 14.80]], 0.017, matElecLine); // Trục đứng từ DB lên sàn mái -> mặt tiền
-      addPipe3D([[4.40, 3.26, 13.25], [4.40, 3.26, 0.14], [5.80, 3.26, 0.14], [5.80, 0.03, 0.14], [5.80, 0.03, -1.68], [5.80, 1.18, -1.68]], 0.017, matElecLine); // v92: Sàn mái dừng ở tường hậu -> hạ âm nền ra Máy giặt/sấy (+1,18m)
-      addPipe3D([[4.40, 3.26, 14.80], [3.72, 3.26, 14.80], [3.72, 1.25, 14.80]], 0.013, matElecLine); // Sàn mái thả dọc xuống công tắc P.Khách
-      addPipe3D([[4.40, 3.26, 13.85], [0.14, 3.26, 13.85], [0.14, 2.75, 13.85]], 0.014, matElecLine); // Sàn mái -> dây chờ Điều hòa P.Khách (+2,75m)
-      addPipe3D([[4.40, 3.26, 3.82], [1.95, 3.26, 3.82], [1.95, 2.25, 3.82]], 0.014, matElecLine);   // Sàn mái -> thả dọc Máy hút mùi (+2,25m)
-      addPipe3D([[4.40, 3.26, 1.05], [5.45, 3.26, 1.05], [5.45, 2.52, 1.05]], 0.014, matElecLine);   // Sàn mái -> BNL P.Tắm chung (tuyến riêng)
-      addPipe3D([[5.80, 3.26, 0.14], [7.12, 3.26, 0.14], [7.12, 2.52, 0.14]], 0.014, matElecLine);   // Sàn mái -> BNL WC Master (tuyến riêng)
-      addPipe3D([[4.40, 3.26, 7.95], [4.58, 3.26, 7.95], [4.58, 3.55, 7.95]], 0.024, matLanDot);     // Ống gen PVC Ø32 chờ kéo điện lên Tầng 2
+      // 1) v104 PHƯƠNG ÁN ĐI DÂY PHÂN MÀU & TIẾT DIỆN RÕ RỆT:
+      //    • ĐỎ (dày 20mm): Trục chính DB & Dây tải nặng riêng (Bếp từ 4.0mm², Điều hòa, 2 BNL, Máy rửa bát, Giặt/Sấy)
+      //    • VÀNG (vừa 13mm): Nhánh ổ cắm thường 2.5mm² (đi âm lớp vữa cán nền +0,03m -> chỉ đục dọc lên)
+      //    • XANH LÁ (mảnh 9mm): Nhánh chiếu sáng & quạt trần 1.5mm² (đi âm sàn mái +3,26m nối từng đèn ống bơ, đèn thả, tuýp LED!)
+      //    • TÍM (đặc biệt): Mạng LAN, Ống chờ giấu dây TV Ø60 & Ống chờ lên Tầng 2
+      const matWireOutlet = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35, roughness: 0.35 });
+      const matWireLight  = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.38, roughness: 0.35 });
+      const matWireData   = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.35, roughness: 0.35 });
 
-      // --- 1B. NHÁNH ÂM DƯỚI LỚP CÁN NỀN (+0,03m) TỪ TỦ ĐIỆN TỔNG DB (CHỈ ĐỤC DỌC LÊN Ổ CẮM!) ---
-      addPipe3D([[4.40, 1.32, 13.25], [4.40, 0.03, 13.25], [4.40, 0.03, 11.45]], 0.017, matElecLine); // Từ DB đi dọc xuống nền -> trục kệ TV P.Khách
-      addPipe3D([[4.40, 0.03, 11.45], [4.40, 1.15, 11.45]], 0.013, matElecLine);                      // Lên dọc ổ kệ TV (+0,45m) & TV treo (+1,15m)
-      addPipe3D([[4.44, 0.48, 11.72], [4.44, 1.18, 11.72]], 0.028, matLanDot);                        // v98: Ống chờ PVC Ø60 luồn giấu dây HDMI/loa/mạng từ sau TV xuống kệ treo!
-      // Nhánh nền trái: P.Khách (Sofa, Vườn chill) -> Bếp (Tủ lạnh, Bếp từ riêng 4.0mm², MRB, ổ mặt bếp) -> PN4
-      addPipe3D([[4.40, 0.03, 13.25], [0.22, 0.03, 13.25], [0.22, 0.03, 0.14], [2.15, 0.03, 0.14]], 0.015, matElecLine);
-      addPipe3D([[0.22, 0.03, 13.35], [0.22, 0.35, 13.35]], 0.013, matElecLine);                      // Lên dọc đầu Sofa #2
-      addPipe3D([[0.22, 0.03, 11.15], [0.22, 0.35, 11.15]], 0.013, matElecLine);                      // Lên dọc đầu Sofa #1
-      addPipe3D([[0.22, 0.03, 10.10], [-0.12, 0.03, 10.10], [-0.12, 0.55, 10.10]], 0.014, matElecLine); // Ra ổ IP44 Vườn chill
-      addPipe3D([[0.22, 0.03, 6.85], [0.22, 0.65, 6.85]], 0.013, matElecLine);                        // Lên dọc ổ Tủ lạnh
-      addPipe3D([[0.22, 0.03, 4.32], [0.22, 0.50, 4.32]], 0.013, matElecLine);                        // Lên dọc ổ Máy rửa bát
-      addPipe3D([[0.22, 0.03, 3.82], [2.72, 0.03, 3.82]], 0.015, matElecLine);                        // Nền chạy dọc chân bàn bếp
-      addPipe3D([[1.95, 0.03, 3.82], [1.95, 0.58, 3.82]], 0.015, matElecLine);                        // Lên dọc Bếp từ (+0,58m, dây riêng 4.0mm²)
-      addPipe3D([[0.95, 0.03, 3.82], [0.95, 1.12, 3.82]], 0.013, matElecLine);                        // Lên dọc ổ mặt bếp #2
-      addPipe3D([[2.72, 0.03, 3.82], [2.72, 1.12, 3.82]], 0.013, matElecLine);                        // Lên dọc ổ mặt bếp #3
-      addPipe3D([[0.18, 0.03, 0.14], [0.18, 0.68, 0.14]], 0.013, matElecLine);                        // Lên dọc đầu giường PN4 (trái)
-      addPipe3D([[2.15, 0.03, 0.14], [2.15, 0.68, 0.14]], 0.013, matElecLine);                        // Lên dọc đầu giường PN4 (phải)
-      // Nhánh nền phải: P.Thờ Tây Nam (2 ổ hậu) -> PN1 (đầu giường) -> PN3 Master (đầu giường + bàn làm việc)
-      addPipe3D([[4.40, 0.03, 13.52], [7.86, 0.03, 13.52], [7.86, 0.03, 7.68], [4.58, 0.03, 7.68], [4.58, 0.03, 4.95]], 0.015, matElecLine);
-      addPipe3D([[5.55, 0.03, 13.52], [5.55, 0.40, 13.52]], 0.013, matElecLine);                      // Lên dọc ổ trái hậu P.Thờ Tây Nam
-      addPipe3D([[7.05, 0.03, 13.52], [7.05, 0.40, 13.52]], 0.013, matElecLine);                      // Lên dọc ổ phải hậu P.Thờ Tây Nam
-      addPipe3D([[7.86, 0.03, 12.55], [7.86, 0.68, 12.55]], 0.013, matElecLine);                      // Lên dọc đầu giường PN1 (phải)
-      addPipe3D([[7.86, 0.03, 10.45], [7.86, 0.68, 10.45]], 0.013, matElecLine);                      // Lên dọc đầu giường PN1 (trái)
-      addPipe3D([[4.58, 0.03, 7.15], [4.58, 0.68, 7.15]], 0.013, matElecLine);                        // Lên dọc đầu giường PN3 (dưới)
-      addPipe3D([[4.58, 0.03, 4.95], [4.58, 0.68, 4.95]], 0.013, matElecLine);                        // Lên dọc đầu giường PN3 (trên)
-      addPipe3D([[6.52, 0.03, 7.68], [6.52, 0.90, 7.68]], 0.013, matElecLine);                        // Lên dọc ổ trên bàn làm việc PN3
-      addPipe3D([[7.05, 0.03, 7.68], [7.05, 0.35, 7.68]], 0.013, matElecLine);                        // Lên dọc ổ gầm bàn làm việc PN3
+      // --- 1A. DÂY CHÍNH & TẢI NẶNG ĐỘC LẬP (MÀU ĐỎ TO — TỪ TỦ ĐIỆN TỔNG DB) ---
+      addPipe3D([[4.40, 1.78, 13.25], [4.40, 3.28, 13.25], [4.40, 3.28, 0.14]], 0.021, matElecLine);                 // Trục chính ĐỎ trên sàn mái từ DB dọc hành lang
+      addPipe3D([[4.40, 3.28, 13.85], [0.14, 3.28, 13.85], [0.14, 2.75, 13.85]], 0.018, matElecLine);                // Tuyến riêng Điều hòa P.Khách (+2,75m)
+      addPipe3D([[4.40, 3.28, 1.05], [5.45, 3.28, 1.05], [5.45, 2.52, 1.05]], 0.018, matElecLine);                   // Tuyến riêng BNL P.Tắm chung (RCBO 20A)
+      addPipe3D([[4.40, 3.28, 0.14], [7.12, 3.28, 0.14], [7.12, 2.52, 0.14]], 0.018, matElecLine);                   // Tuyến riêng BNL WC Master (RCBO 20A)
+      addPipe3D([[4.40, 3.28, 0.14], [5.80, 3.28, 0.14], [5.80, 0.03, 0.14], [5.80, 0.03, -1.68], [5.80, 1.18, -1.68]], 0.018, matElecLine); // Tuyến riêng Máy giặt/sấy
+      addPipe3D([[4.40, 1.32, 13.25], [4.40, 0.03, 13.25], [1.95, 0.03, 13.25], [1.95, 0.03, 3.82], [1.95, 0.58, 3.82]], 0.020, matElecLine); // Tuyến riêng BẾP TỪ 4.0mm² (RCBO 32A)
+      addPipe3D([[1.95, 0.03, 4.32], [0.22, 0.03, 4.32], [0.22, 0.50, 4.32]], 0.017, matElecLine);                   // Tuyến riêng Máy rửa bát (RCBO 20A)
+
+      // --- 1B. NHÁNH Ổ CẮM THƯỜNG 2.5mm² (MÀU VÀNG — ĐI ÂM CÁN NỀN +0,03m, CHỈ ĐỤC DỌC LÊN!) ---
+      addPipe3D([[4.40, 1.32, 13.25], [4.40, 0.03, 13.25], [4.40, 0.03, 11.45], [4.40, 1.15, 11.45]], 0.013, matWireOutlet); // Ổ kệ TV (+0,45m) & TV treo (+1,15m)
+      addPipe3D([[4.40, 0.03, 13.25], [0.22, 0.03, 13.25], [0.22, 0.03, 0.14], [2.15, 0.03, 0.14]], 0.013, matWireOutlet);   // Trục nền trái: Sofa -> Bếp -> PN4
+      addPipe3D([[0.22, 0.03, 13.35], [0.22, 0.35, 13.35]], 0.011, matWireOutlet);                                           // Lên dọc đầu Sofa #2
+      addPipe3D([[0.22, 0.03, 11.15], [0.22, 0.35, 11.15]], 0.011, matWireOutlet);                                           // Lên dọc đầu Sofa #1
+      addPipe3D([[0.22, 0.03, 10.10], [-0.12, 0.03, 10.10], [-0.12, 0.55, 10.10]], 0.012, matWireOutlet);                    // Ra ổ IP44 Vườn chill
+      addPipe3D([[0.22, 0.03, 6.85], [0.22, 0.65, 6.85]], 0.011, matWireOutlet);                                             // Lên dọc ổ Tủ lạnh
+      addPipe3D([[0.22, 0.03, 3.82], [2.72, 0.03, 3.82]], 0.012, matWireOutlet);                                             // Dọc chân bàn bếp
+      addPipe3D([[0.95, 0.03, 3.82], [0.95, 1.12, 3.82]], 0.011, matWireOutlet);                                             // Lên dọc ổ mặt bếp #2
+      addPipe3D([[2.72, 0.03, 3.82], [2.72, 1.12, 3.82]], 0.011, matWireOutlet);                                             // Lên dọc ổ mặt bếp #3
+      addPipe3D([[0.18, 0.03, 0.14], [0.18, 0.68, 0.14]], 0.011, matWireOutlet);                                             // Lên dọc đầu giường PN4 (trái)
+      addPipe3D([[2.15, 0.03, 0.14], [2.15, 0.68, 0.14]], 0.011, matWireOutlet);                                             // Lên dọc đầu giường PN4 (phải)
+      addPipe3D([[4.40, 0.03, 13.52], [7.86, 0.03, 13.52], [7.86, 0.03, 7.68], [4.58, 0.03, 7.68], [4.58, 0.03, 4.95]], 0.013, matWireOutlet); // Trục nền phải
+      addPipe3D([[5.55, 0.03, 13.52], [5.55, 0.40, 13.52]], 0.011, matWireOutlet);                                           // Ổ trái P.Thờ
+      addPipe3D([[7.05, 0.03, 13.52], [7.05, 0.40, 13.52]], 0.011, matWireOutlet);                                           // Ổ phải P.Thờ
+      addPipe3D([[7.86, 0.03, 12.56], [7.86, 0.68, 12.56]], 0.011, matWireOutlet);                                           // v117 Đầu giường PN1 (phía tủ áo)
+      addPipe3D([[7.86, 0.03, 10.42], [7.86, 0.68, 10.42]], 0.011, matWireOutlet);                                           // v117 Đầu giường PN1 (trên táp)
+      addPipe3D([[4.40, 0.03, 11.50], [4.62, 0.03, 11.50], [4.62, 1.05, 11.50]], 0.011, matWireOutlet);                      // v115 Ổ cắm TV PN1
+      addPipe3D([[4.58, 0.03, 7.45], [4.58, 0.68, 7.45]], 0.011, matWireOutlet);                                             // v114 Đầu giường PN3 (trái)
+      addPipe3D([[6.92, 0.03, 7.68], [6.92, 0.68, 7.68]], 0.011, matWireOutlet);                                             // v114 Đầu giường PN3 (phải, trên táp)
+      addPipe3D([[7.86, 0.03, 7.68], [7.86, 0.03, 4.68], [7.86, 0.90, 4.68]], 0.011, matWireOutlet);                         // v114 Mặt bàn làm việc PN3 sát cửa sổ
+      addPipe3D([[7.86, 0.03, 5.25], [7.86, 0.35, 5.25]], 0.011, matWireOutlet);                                             // v114 Gầm bàn làm việc PN3
+      // v114 Dây vàng 2.5mm² cấp nguồn cho 3 ổ cắm QUẠT CÂY (+0,35m) ở góc cuối giường 3 phòng ngủ:
+      addPipe3D([[4.40, 0.03, 12.68], [4.60, 0.03, 12.68], [4.60, 0.35, 12.68]], 0.011, matWireOutlet);                      // v115 Ổ quạt cây PN1 (+0,35m)
+      addPipe3D([[4.58, 0.03, 5.60], [4.58, 0.35, 5.60]], 0.011, matWireOutlet);                                             // v114 Ổ quạt cây PN3 Master (+0,35m)
+      addPipe3D([[2.15, 0.03, 0.14], [3.21, 0.03, 0.14], [3.21, 0.03, 1.85], [3.21, 0.35, 1.85]], 0.011, matWireOutlet);     // Ổ quạt cây PN4 (+0,35m)
+
+      // --- 1C. NHÁNH CHIẾU SÁNG & QUẠT TRẦN 1.5mm² (MÀU XANH LÁ MẢNH — ĐI ÂM SÀN MÁI +3,24m NỐI TỪNG TIM ĐÈN!) ---
+      const cY = 3.24;
+      // Công tắc P.Khách -> 9 đèn ống bơ (3 dãy) + Quạt trần trung tâm + 3 đèn Sảnh chính
+      addPipe3D([[4.40, cY, 13.25], [4.40, cY, 14.80], [3.72, cY, 14.80], [3.72, 1.25, 14.80]], 0.009, matWireLight);
+      [9.85, 13.65].forEach((lz) => addPipe3D([[3.55, cY, lz], [0.95, cY, lz]], 0.008, matWireLight));                       // 4 đèn ống bơ góc P.Khách
+      addPipe3D([[3.55, cY, 14.80], [3.55, cY, 9.85]], 0.009, matWireLight);                                                 // Trục gom 4 đèn góc PK
+      addPipe3D([[4.40, cY, 12.45], [4.00, cY, 12.45], [4.00, cY, 10.75]], 0.008, matWireLight);                             // Nhánh riêng 2 đèn ống bơ vàng rọi vách TV
+      addPipe3D([[3.55, cY, 11.75], [0.14, cY, 11.75], [0.14, 2.58, 11.75]], 0.009, matWireLight);                           // Nhánh riêng Tuýp LED 1,2m trên cửa sổ sofa
+      addPipe3D([[2.25, cY, 11.75], [2.25, cY, 15.55]], 0.009, matWireLight);                                                // Nhánh Quạt trần PK -> Sảnh chính
+      addPipe3D([[1.05, cY, 15.55], [3.45, cY, 15.55]], 0.008, matWireLight);                                                // 3 đèn ống bơ Sảnh chính
+      // Phòng Thờ (4 đèn ống bơ)
+      addPipe3D([[4.40, cY, 14.80], [5.35, cY, 14.80], [5.35, cY, 14.10], [7.15, cY, 14.10], [7.15, cY, 15.45], [5.35, cY, 15.45]], 0.008, matWireLight);
+      // Bếp & Bàn ăn (2 đèn thả bàn ăn trên trần + Tuýp LED 1,2m gắn tường trái trên cửa sổ bếp +2,58m + Hút mùi)
+      addPipe3D([[4.40, cY, 6.23], [1.82, cY, 6.23]], 0.009, matWireLight);                                                  // 2 đèn thả bàn ăn
+      addPipe3D([[4.40, cY, 5.35], [0.14, cY, 5.35], [0.14, 2.58, 5.35]], 0.009, matWireLight);                              // Thả dọc tường trái -> Tuýp LED Bếp (+2,58m)
+      addPipe3D([[4.40, cY, 3.82], [1.95, cY, 3.82], [1.95, 2.25, 3.82]], 0.009, matWireLight);                              // Nhánh Máy hút mùi (+2,25m)
+      // Hành lang (3 đèn ống bơ)
+      addPipe3D([[3.90, cY, 7.60], [3.90, cY, 1.60]], 0.008, matWireLight);
+      // PN1 & PN4: dây xanh lá thả dọc thẳng xuống đèn Tuýp LED gắn tường (+2,60m) — không phải rải ống ra giữa trần!
+      addPipe3D([[4.40, cY, 11.75], [4.58, cY, 11.75], [4.58, 2.60, 11.75]], 0.009, matWireLight);                           // v115 Thả dọc tường TV PN1 -> Tuýp LED (+2,60m)
+      addPipe3D([[4.40, cY, 1.35], [3.22, cY, 1.35], [3.22, 2.58, 1.35]], 0.009, matWireLight);                              // v106 Thả dọc tường hành lang PN4 -> Tuýp LED (+2,58m, né tủ quần áo!)
+      // PN3 Master (4 đèn ống bơ trần)
+      addPipe3D([[4.40, cY, 5.40], [5.25, cY, 5.40], [5.25, cY, 3.85], [7.25, cY, 3.85], [7.25, cY, 6.95], [5.25, cY, 6.95], [5.25, cY, 5.40]], 0.008, matWireLight);
+      // Khu rửa sau: thả dọc tường hậu -> Tuýp LED gắn tường (+2,45m)
+      addPipe3D([[4.40, cY, 0.00], [4.00, cY, 0.00], [4.00, 2.45, -0.08]], 0.009, matWireLight);
+
+      // --- v110 DÂY CÔNG TẮC THẢ DỌC ĐẦY ĐỦ TẤT CẢ CÁC PHÒNG + ĐÈN WC + DÂY CHỜ GƯƠNG LED LAVABO ---
+      // 1) Dây thả dọc (xanh lá 1.5mm²) từ sàn mái xuống từng cụm công tắc (+1,25m) & công tắc 2 chiều đầu giường (+0,68m):
+      addPipe3D([[4.40, cY, 14.95], [4.62, cY, 14.95], [4.62, 1.25, 14.95]], 0.009, matWireLight);         // Công tắc P.Thờ
+      addPipe3D([[4.40, cY, 10.35], [4.38, 1.25, 10.35]], 0.009, matWireLight);                            // Công tắc 2 chiều hành lang (đầu P.Khách)
+      addPipe3D([[4.40, cY, 3.45], [4.38, 1.25, 3.45]], 0.009, matWireLight);                              // Công tắc 2 chiều hành lang (cuối nhà)
+      addPipe3D([[4.40, cY, 8.60], [0.12, cY, 8.60], [0.12, 1.25, 8.60]], 0.009, matWireLight);            // Công tắc 3 hạt P.Bếp & Bàn ăn
+      addPipe3D([[4.40, cY, 10.09], [5.65, cY, 10.09], [5.65, 1.25, 10.09]], 0.009, matWireLight);         // Công tắc 2 chiều cửa PN1
+      addPipe3D([[5.65, cY, 10.09], [5.65, cY, 10.56], [7.88, cY, 10.56], [7.88, 0.68, 10.56]], 0.008, matWireLight); // v117 Dây đảo 2 chiều -> đầu giường PN1 (táp x=7,88)
+      addPipe3D([[4.40, cY, 5.10], [4.59, cY, 5.10], [4.59, 1.25, 5.10]], 0.009, matWireLight);            // Công tắc 2 chiều cửa PN3 Master
+      addPipe3D([[4.59, cY, 5.10], [4.59, cY, 7.70], [6.76, cY, 7.70], [6.76, 0.68, 7.70]], 0.008, matWireLight); // v114 Dây đảo 2 chiều -> đầu giường PN3 Master (z=7,70)
+      addPipe3D([[4.40, cY, 2.48], [3.21, cY, 2.48], [3.21, 1.25, 2.48]], 0.009, matWireLight);            // Công tắc 2 chiều cửa PN4 (Phòng Mẹ)
+      addPipe3D([[3.21, cY, 2.48], [3.21, cY, 0.14], [2.10, cY, 0.14], [2.10, 0.68, 0.14]], 0.008, matWireLight); // Dây đảo 2 chiều -> đầu giường PN4
+      addPipe3D([[4.40, cY, 0.00], [4.42, cY, -0.12], [4.42, 1.25, -0.12]], 0.009, matWireLight);          // Công tắc đèn Khu rửa sau
+
+      // 2) Cụm công tắc + Đèn trần + Dây nguồn trực tiếp GƯƠNG LED LAVABO (+1,48m, công tắc cảm ứng trên gương) cho cả 2 khu vệ sinh:
+      //    a) WC Master: Công tắc 3 hạt ngoài cửa (Đèn + Quạt hút + BNL 20A đỏ) -> Đèn trần (7.12, 1.65) & nguồn trực tiếp Gương LED (7.86, 1.48, 2.38)
+      addPipe3D([[4.40, cY, 3.09], [6.28, cY, 3.09], [6.28, 1.25, 3.09]], 0.009, matWireLight);            // v111 Công tắc 3 hạt áp tường ngoài cửa WC Master
+      addPipe3D([[6.28, cY, 3.09], [7.12, cY, 3.09], [7.12, cY, 1.65]], 0.008, matWireLight);              // Nhánh Đèn trần WC Master
+      addPipe3D([[7.12, cY, 2.38], [7.86, cY, 2.38], [7.86, 1.48, 2.38]], 0.009, matWireLight);            // Dây nguồn trực tiếp GƯƠNG LED lavabo WC Master (+1,48m)
+      //    b) Phòng Tắm chung: Công tắc 2 hạt ngoài cửa (Đèn + BNL 20A đỏ) -> Đèn trần (5.36, 1.95) & nguồn trực tiếp Gương LED (6.12, 1.48, 2.45)
+      addPipe3D([[4.40, cY, 2.78], [4.41, 1.25, 2.78]], 0.009, matWireLight);                              // v111 Công tắc 2 hạt áp tường ngoài cửa P.Tắm chung
+      addPipe3D([[4.40, cY, 1.95], [5.36, cY, 1.95]], 0.008, matWireLight);                                // Nhánh Đèn trần P.Tắm chung
+      addPipe3D([[4.40, cY, 2.45], [6.12, cY, 2.45], [6.12, 1.48, 2.45]], 0.009, matWireLight);            // Dây nguồn trực tiếp GƯƠNG LED lavabo P.Tắm chung (+1,48m)
+      //    c) Buồng Toilet chung: Công tắc 2 hạt ngoài cửa (Đèn + Quạt hút mùi bồn cầu) -> Đèn trần (5.36, 0.45)
+      addPipe3D([[4.40, cY, 0.96], [4.41, 1.25, 0.96]], 0.009, matWireLight);                              // v111 Công tắc 2 hạt áp trụ tường ngoài cửa Toilet chung
+      addPipe3D([[4.40, cY, 0.45], [5.36, cY, 0.45]], 0.008, matWireLight);                                // Nhánh Đèn trần Buồng Toilet chung
+
+      // --- 1C-PLUS. v107 HỆ THỐNG ĐIỀU HÒA 4 MÁY (P.KHÁCH + 3 PHÒNG NGỦ): DÀN LẠNH, CỤC NÓNG, ỐNG ĐỒNG BẢO ÔN & THOÁT NƯỚC NGƯNG ---
+      const matAcUnit   = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.08 });
+      const matAcVent   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+      const matAcOut    = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.25 });
+      const matAcCopper = new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xea580c, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.35 });
+      const matAcDrain  = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.30, roughness: 0.35 });
+
+      function addAcIndoor(lx, ly, lz, rotY) {
+        const g = new THREE.Group();
+        g.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
+        g.rotation.y = rotY;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.28, 0.20), matAcUnit);
+        body.position.z = 0.10; body.castShadow = true; g.add(body);
+        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.045, 0.02), matAcVent);
+        flap.position.set(0, -0.09, 0.202); g.add(flap);
+        mepGroup.add(g);
+      }
+
+      function addAcOutdoor(lx, ly, lz, rotY) {
+        const g = new THREE.Group();
+        g.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
+        g.rotation.y = rotY;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.54, 0.28), matAcOut);
+        box.castShadow = true; g.add(box);
+        const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.03, 18), matAcVent);
+        fan.rotation.x = Math.PI / 2; fan.position.set(-0.10, 0, 0.145); g.add(fan);
+        mepGroup.add(g);
+      }
+
+      // (1) PHÒNG KHÁCH (18.000-24.000 BTU): Dàn lạnh tường trái z=13,85m (né cửa sổ) -> xuyên tường ra cục nóng hông Vườn Chill
+      addAcIndoor(0.11, 2.75, 13.85, Math.PI / 2);
+      addAcOutdoor(-0.34, 2.55, 13.85, -Math.PI / 2);
+      addPipe3D([[0.11, 2.70, 13.85], [-0.26, 2.70, 13.85], [-0.26, 2.55, 13.85]], 0.024, matAcCopper); // Ống đồng + bảo ôn
+      addPipe3D([[0.11, 2.63, 13.65], [-0.14, 2.58, 13.65], [-0.14, 0.05, 13.65]], 0.011, matAcDrain);  // Ống nước ngưng Ø21 ra rãnh vườn
+
+      // (2) PHÒNG NGỦ 1 (9.000-12.000 BTU): Dàn lạnh vách giáp P.Thờ (z=13,30, x=6,65 — không thổi vào đầu giường!) -> cục nóng hông ngoài
+      addAcIndoor(6.65, 2.75, 13.30, Math.PI);
+      addAcOutdoor(8.34, 2.55, 13.15, Math.PI / 2);
+      addElectricalPoint(6.65, 2.75, 13.32, Math.PI, 'special');
+      addPipe3D([[4.40, 3.28, 13.30], [6.65, 3.28, 13.30], [6.65, 2.75, 13.30]], 0.018, matElecLine);   // Dây nguồn riêng ĐH PN1 (MCB 20A)
+      addPipe3D([[6.65, 2.70, 13.30], [7.92, 2.70, 13.30], [8.26, 2.70, 13.30], [8.26, 2.55, 13.15]], 0.024, matAcCopper); // Ống đồng bảo ôn
+      addPipe3D([[7.10, 2.63, 13.30], [8.14, 2.55, 13.30], [8.14, 0.05, 13.30]], 0.011, matAcDrain);    // Thoát nước ngưng ra hông ngoài
+
+      // (3) v114 PHÒNG NGỦ 3 MASTER (12.000 BTU): Dời sang tường ngoài góc trên (x=7,88, z=3,65 — né đầu giường mới z=7,70, ống đồng siêu ngắn ~1m!)
+      addAcIndoor(7.88, 2.75, 3.65, -Math.PI / 2);
+      addAcOutdoor(8.34, 2.55, 3.65, Math.PI / 2);
+      addElectricalPoint(7.88, 2.75, 3.65, -Math.PI / 2, 'special');
+      addPipe3D([[4.40, 3.28, 3.65], [7.88, 3.28, 3.65], [7.88, 2.75, 3.65]], 0.018, matElecLine);      // Dây nguồn riêng ĐH PN3 Master (MCB 20A)
+      addPipe3D([[7.88, 2.70, 3.65], [8.26, 2.70, 3.65], [8.26, 2.55, 3.65]], 0.024, matAcCopper);      // Ống đồng bảo ôn siêu ngắn xuyên tường thẳng ra cục nóng!
+      addPipe3D([[7.88, 2.63, 3.45], [8.14, 2.55, 3.45], [8.14, 0.05, 3.45]], 0.011, matAcDrain);       // Thoát nước ngưng ra hông ngoài
+
+      // (4) v108 PHÒNG NGỦ 4 (9.000-12.000 BTU): Dàn lạnh tường biên trên cửa sổ phía cuối giường (x=0,12, z=2,15) -> cục nóng treo ngay tường hông góc cuối nhà (z=0,50)!
+      addAcIndoor(0.11, 2.75, 2.15, Math.PI / 2);
+      addAcOutdoor(-0.34, 2.55, 0.50, -Math.PI / 2);
+      addElectricalPoint(0.14, 2.75, 2.15, Math.PI / 2, 'special');
+      addPipe3D([[4.40, 3.28, 2.15], [0.14, 3.28, 2.15], [0.14, 2.75, 2.15]], 0.018, matElecLine);      // Dây nguồn riêng ĐH PN4 (MCB 20A)
+      addPipe3D([[0.11, 2.70, 2.15], [-0.14, 2.70, 2.15], [-0.14, 2.70, 0.50], [-0.26, 2.55, 0.50]], 0.024, matAcCopper); // Ống đồng ngắn gọn ~3m ra cục nóng hông nhà!
+      addPipe3D([[0.11, 2.63, 1.90], [-0.14, 2.55, 1.90], [-0.14, 0.05, 1.90]], 0.011, matAcDrain);     // Thoát nước ngưng thả thẳng xuống rãnh hông
+
+      // --- 1C-VENT. v109 QUẠT HÚT MÙI & ỐNG THÔNG GIÓ NHÀ VỆ SINH (WC MASTER + BUỒNG TOILET CHUNG — KHÔNG XUYÊN PHÒNG TẮM) ---
+      const matFanBody = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 });
+      const matFanGrille = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+      const matVentDuct = new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0x475569, emissiveIntensity: 0.2, roughness: 0.38, metalness: 0.55 });
+
+      function addExhaustFan(lx, ly, lz, rotY) {
+        const fg = new THREE.Group();
+        fg.position.set(lx - HW / 2, FLOOR_Y + ly, lz);
+        fg.rotation.y = rotY;
+        fg.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.05), matFanBody));
+        const louver = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.21, 0.02), matFanGrille);
+        louver.position.z = 0.026; fg.add(louver);
+        mepGroup.add(fg);
+      }
+
+      // 1) WC Master: Quạt hút mùi gắn tường ngoài (x=7,90, z=0,55, +2,72m) thổi trực tiếp ra bên hông ngoài nhà (có chụp chớp chắn mưa)
+      addExhaustFan(7.89, 2.72, 0.55, -Math.PI / 2);
+      addPipe3D([[7.89, 2.72, 0.55], [8.14, 2.72, 0.55]], 0.055, matVentDuct);                          // Ống thông gió xuyên tường Ø110 + chụp chớp ngoài
+      addPipe3D([[4.40, cY, 0.55], [7.88, cY, 0.55], [7.88, 2.72, 0.55]], 0.008, matWireLight);         // Dây xanh lá 1.5mm² cấp nguồn quạt hút WC Master
+
+      // 2) Buồng Toilet chung (bồn cầu, z=0,00..0,90): chỉ lắp quạt hút mùi riêng tại buồng bồn cầu (không xuyên qua Phòng Tắm!)
+      //    Quạt gắn tường sau (z=0,14, +2,72m) -> ống PVC Ø110 chạy sát trần khu rửa thổi HẲN RA NGOÀI tường hậu (-1,94m, không phả mùi vào khu rửa!)
+      addExhaustFan(5.45, 2.72, 0.14, 0);                                                               // Quạt hút Buồng Toilet chung
+      addPipe3D([[5.45, 2.72, 0.14], [5.45, 2.72, -1.94]], 0.055, matVentDuct);                         // Ống hút mùi PVC Ø110 từ buồng bồn cầu thẳng ra ngoài trời sau khu rửa!
+      addPipe3D([[4.40, cY, 0.14], [5.45, cY, 0.14], [5.45, 2.72, 0.14]], 0.008, matWireLight);         // Dây xanh lá 1.5mm² cấp nguồn quạt hút Toilet chung
+
+      // --- 1D. MẠNG LAN, ỐNG CHỜ GIẤU DÂY TV Ø60 & ỐNG CHỜ TẦNG 2 (MÀU TÍM) ---
+      addPipe3D([[4.44, 0.48, 11.72], [4.44, 1.18, 11.72]], 0.028, matWireData);                                             // Ống chờ PVC Ø60 giấu dây TV
+      addPipe3D([[4.40, 3.26, 7.95], [4.58, 3.26, 7.95], [4.58, 3.55, 7.95]], 0.024, matWireData);                           // Ống gen PVC Ø32 chờ kéo lên Tầng 2
 
       // 2) ĐƯỜNG CẤP NƯỚC LẠNH PPR (MÀU XANH DƯƠNG) — v89: ĐI ÂM NỀN (-0,06m) SANG BẾP, KHÔNG ĐỤC NGANG TƯỜNG PN4!
       addPipe3D([[6.25, 3.25, 0.14], [6.25, 0.35, 0.14], [6.25, 0.35, 2.45]], 0.022, matColdPipe); // Trục đứng D32 trong vách 20
