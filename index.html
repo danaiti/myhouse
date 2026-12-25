@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mô Hình 3D Nhà 8×18m (v190) — Thửa Đất 795,2 m²</title>
+  <title>Mô Hình 3D Nhà 8×18m (v191) — Thửa Đất 795,2 m²</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v190</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v196</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -312,12 +312,13 @@
 
   <!-- Walk Mode Hint & On-screen Pad -->
   <div id="walk-hud" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-xl px-3.5 py-2 hidden items-center gap-3">
-    <span class="text-[11px] font-medium text-slate-700">Đi bộ: kéo chuột để nhìn • phím <b>WASD / Mũi tên</b> hoặc nút:</span>
+    <span class="hidden sm:inline text-[11px] font-medium text-slate-700">Đi bộ: kéo chuột để nhìn • phím <b>WASD / Mũi tên</b> hoặc nút:</span>
     <div class="flex items-center gap-1">
       <button id="walk-fwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▲</button>
       <button id="walk-bwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▼</button>
       <button id="walk-left" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">◀</button>
       <button id="walk-right" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">▶</button>
+      <button id="walk-fov-btn" class="ml-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Góc: Mắt thật</button>
     </div>
   </div>
 
@@ -2164,7 +2165,7 @@
     facadeCanopyGroup.add(porchWoodSoffit);
     // v149: Bỏ 4 đèn trùng lặp ở mép ngoài ô-văng sảnh (dùng gọn 3 đèn ống bơ chính giữa trần sảnh có dây điện thật!)
 
-    // v190: Thể hiện rõ NẾP CHỮ L ngay trên mái bằng BTCT — khối Phòng Thờ đua ra trước +35cm tới z = 17,20m (khớp đồng bộ với trần chữ L mái Nhật!)
+    // v191: Thể hiện rõ NẾP CHỮ L ngay trên mái bằng BTCT — khối Phòng Thờ đua ra trước +35cm tới z = 17,20m (khớp đồng bộ với trần chữ L mái Nhật!)
     const altarBoxTop = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.16, 1.20), matCanopyWhite);
     altarBoxTop.position.set(2.26, 0.08, 16.60); // z = 16.00 .. 17.20 (+35cm so với ô-văng Sảnh chính 16.85m!)
     altarBoxTop.castShadow = true; altarBoxTop.receiveShadow = true;
@@ -2804,7 +2805,7 @@
     const matStainless = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.78 });
     const matFridge    = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.28, metalness: 0.45 });
 
-    // v190: SO SÁNH 2 PHƯƠNG ÁN BỐ TRÍ PHÒNG BẾP (PA1 đang chốt vs PA2 Tủ lạnh + Bồn rửa sát tường PN4)
+    // v191: SO SÁNH 2 PHƯƠNG ÁN BỐ TRÍ PHÒNG BẾP (PA1 đang chốt vs PA2 Tủ lạnh + Bồn rửa sát tường PN4)
     const kitchenPA1Grp = new THREE.Group();
     const kitchenPA2Grp = new THREE.Group();
     const drainSideGrp  = new THREE.Group(); // PA2-A: Thoát âm ngang ra hông phải nhà (vườn chill) + hố ga tách mỡ
@@ -2901,7 +2902,7 @@
     kitchenPA1Grp.add(hBox(2.48, 3.88, 0.16, 0.16, 0.22, FLOOR_Y + 0.90, matStainless));   // Ấm siêu tốc
 
 
-    // === PA BẾP 2 (v190): TỦ LẠNH + BỒN RỬA + MRB SÁT TƯỜNG PN4; BẾP TỪ + BÀN SƠ CHẾ CỰC RỘNG DƯỚI CỬA SỔ S4 ===
+    // === PA BẾP 2 (v191): TỦ LẠNH + BỒN RỬA + MRB SÁT TƯỜNG PN4; BẾP TỪ + BÀN SƠ CHẾ CỰC RỘNG DƯỚI CỬA SỔ S4 ===
     const addK2 = (m) => kitchenPA2Grp.add(m);
     // Nhánh tường PN4 (z=3.72..4.36, x=0.14..2.32): Góc chữ L + Chậu rửa 1 hố 75cm + Khoang MRB 60cm
     addK2(hBox(0.14, 3.72, 0.66, 0.64, 0.09, FLOOR_Y, matMasonryPlinth));      // Bệ chân góc chữ L
@@ -3115,13 +3116,40 @@
       const ceilY = FLOOR_Y + 3.59;
       const porchCeilY = FLOOR_Y + 3.59;
 
-      // 1) Phòng Khách: 4 ống bơ 4 góc + Tuýp sofa (pk_main) & 2 đèn rọi vách TV (pk_tv)
+      // 1) Phòng Khách (v195): Bỏ hoàn toàn hình nón giả — dùng 4 SpotLight thật đặt tại 4 đèn ống bơ góc chiếu thẳng xuống sàn + 1 đèn tuýp LED sofa (pk_main) & 2 SpotLight rọi vách TV (pk_tv)
       [0.95, 3.55].forEach((lx) => {
-        [9.85, 13.65].forEach((lz) => addDownlight(lx, lz, ceilY, 'pk_main'));
+        [9.85, 13.65].forEach((lz) => {
+          addDownlight(lx, lz, ceilY, 'pk_main');
+          const sp = new THREE.SpotLight(0xfff5e4, 0.95, 6.2, 1.05, 0.85, 1.5);
+          sp.position.set(lx - HW / 2, ceilY - 0.12, lz);
+          sp.target.position.set(lx - HW / 2, FLOOR_Y, lz);
+          houseGroup.add(sp);
+          houseGroup.add(sp.target);
+          const rec = { light: sp, base: 0.95, zoneId: 'pk_main' };
+          housePointLights.push(rec);
+          lightZones['pk_main'].lights.push(rec);
+        });
       });
+      // Nguồn sáng thật đặt ngay trước tuýp LED tường sofa (0.11, 2.58, 11.75)
+      {
+        const ptTube = new THREE.PointLight(0xfff8eb, 0.55, 4.4, 1.6);
+        ptTube.position.set(0.34 - HW / 2, FLOOR_Y + 2.52, 11.75);
+        houseGroup.add(ptTube);
+        const recTube = { light: ptTube, base: 0.55, zoneId: 'pk_main' };
+        housePointLights.push(recTube);
+        lightZones['pk_main'].lights.push(recTube);
+      }
+      // 2 đèn ống bơ rọi vách TV (v196): đặt cách tường đúng ~18 cm (lx=4.24 so với mặt tường 4.42) -> đỉnh vệt sáng bắt cao sát trần!
       [10.75, 12.45].forEach((lz) => {
-        addDownlight(4.00, lz, ceilY, 'pk_tv');
-        addRoomPointLight(4.12, 2.45, lz, 0.65, 3.6, 'pk_tv', 0xffb74d);
+        addDownlight(4.24, lz, ceilY, 'pk_tv');
+        const spot = new THREE.SpotLight(0xffcf82, 1.55, 5.0, 0.76, 0.72, 1.55);
+        spot.position.set(4.24 - HW / 2, ceilY - 0.08, lz);
+        spot.target.position.set(4.42 - HW / 2, FLOOR_Y + 2.35, lz);
+        houseGroup.add(spot);
+        houseGroup.add(spot.target);
+        const rec = { light: spot, base: 1.55, zoneId: 'pk_tv' };
+        housePointLights.push(rec);
+        lightZones['pk_tv'].lights.push(rec);
       });
       // Quạt trần 5 cánh màu trắng trung tâm Phòng Khách
       const fanGrp = new THREE.Group();
@@ -3278,7 +3306,7 @@
       addDownlight(5.36, 0.45, ceilY, 'wc_wash');
 
       // PointLights chiếu sáng thực tế từng khu vực (đồng bộ 1-1 với 12 công tắc!)
-      addRoomPointLight(2.25, 2.85, 11.75, 1.25, 8.8, 'pk_main', 0xfff1d6);
+      // v194: Đã bỏ PointLight lơ lửng giữa phòng (dist 8.8m gây loang xuyên tường); dùng nguồn sáng đặt đúng tại 4 ống bơ + tuýp LED sofa ở trên!
       addRoomPointLight(2.25, 2.75, 15.70, 0.82, 4.4, 'porch_facade', 0xffcc7a); // v169 Giữ gọn trong hiên chính, không tràn sáng xuyên vào P.Khách!
       addRoomPointLight(4.86, 1.76, 16.46, 0.72, 3.2, 'porch_facade', 0xffc266); // v171 Đèn trụ tròn trái P.Thờ
       addRoomPointLight(7.64, 1.76, 16.46, 0.72, 3.2, 'porch_facade', 0xffc266); // v171 Đèn trụ tròn phải P.Thờ
@@ -3340,7 +3368,7 @@
     // v97: HIỂN THỊ CHÍNH XÁC CỘT VS TƯỜNG ĐẶC (SO SÁNH TRỰC QUAN CỘT DẸT 150×300 VS CỘT VUÔNG 220×220 CĂN PHẲNG HÀNH LANG!)
     // 1) 11 cột biên (Trục A & Trục C) nằm gọn trong tường bao 200mm (dày 210mm để lộ nhẹ 5mm hai mặt nhận diện không bị Z-fighting)
     const outerCols = [
-      [0.00, 0.00], [0.00, 3.00], [0.00, 7.30], [0.00, 10.00], [0.00, 14.90], [0.00, 16.20],
+      [0.00, 0.00], [0.00, 3.00], [0.00, 7.80], [0.00, 10.00], [0.00, 14.90], [0.00, 16.20],
       [8.00, 0.00], [8.00, 3.00], [8.00, 7.80], [8.00, 10.00], [8.00, 13.40], [8.00, 16.20],
     ];
     // v144: Đủ 12 cột biên (đã bổ sung cột BTCT góc sảnh Trục A [0.00, 16.20] ẩn trong mảng tường đá lỗ tròn -> thẳng hàng 100% với dầm xương sống mái che chữ L!)
@@ -3363,8 +3391,7 @@
       // Toàn bộ dầm ngang vuông góc 90° tuyệt đối:
       addRcBeam(0.00, 0.00, 8.00, 0.00, by, 0.20, bh);    // Trục 1 (tường hậu) — thẳng 8m
       addRcBeam(0.00, 3.00, 8.00, 3.00, by, 0.20, bh);    // Trục 2 (PN4/WC/PN3) — thẳng 8m
-      addRcBeam(0.00, 7.30, 4.50, 7.30, by, 0.20, bh);    // Dầm ngang Bếp/Khách — thẳng 90° gác vào dầm dọc B
-      addRcBeam(4.50, 7.80, 8.00, 7.80, by, 0.20, bh);    // Dầm ngang cầu thang dưới — thẳng 90° B-C
+      addRcBeam(0.00, 7.80, 8.00, 7.80, by, 0.20, bh);    // Trục 3 (Bếp/Khách & Cầu thang dưới) — thẳng 1 mạch 8m (v192)
       addRcBeam(0.00, 10.00, 8.00, 10.00, by, 0.20, bh);  // Trục 4 (P.Khách / Cầu thang trên) — thẳng 8m
       addRcBeam(4.50, 13.40, 8.00, 13.40, by, 0.20, bh);  // Dầm ngang PN1/P.Thờ — thẳng 90° B-C
       addRcBeam(0.00, 14.90, 4.50, 14.90, by, 0.20, bh);  // Dầm ngang cửa chính P.Khách — thẳng 90° A-B
@@ -3614,7 +3641,7 @@
       addPipe3D([[4.40, cY, 13.25], [4.40, cY, 14.80], [3.72, cY, 14.80], [3.72, 1.25, 14.80]], 0.009, matWireLight);
       [9.85, 13.65].forEach((lz) => addPipe3D([[3.55, cY, lz], [0.95, cY, lz]], 0.008, matWireLight));                       // 4 đèn ống bơ góc P.Khách
       addPipe3D([[3.55, cY, 14.80], [3.55, cY, 9.85]], 0.009, matWireLight);                                                 // Trục gom 4 đèn góc PK
-      addPipe3D([[3.72, cY, 14.80], [4.00, cY, 14.80], [4.00, cY, 12.45], [4.00, cY, 10.75]], 0.008, matWireLight);          // v147 Gom 2 đèn rọi vách TV thẳng về Công tắc chung 4 hạt P.Khách!
+      addPipe3D([[3.72, cY, 14.80], [4.24, cY, 14.80], [4.24, cY, 12.45], [4.24, cY, 10.75]], 0.008, matWireLight);          // v147 Gom 2 đèn rọi vách TV thẳng về Công tắc chung 4 hạt P.Khách!
       addPipe3D([[3.55, cY, 11.75], [0.14, cY, 11.75], [0.14, 2.58, 11.75]], 0.009, matWireLight);                           // Nhánh riêng Tuýp LED 1,2m trên cửa sổ sofa
       addPipe3D([[2.25, cY, 11.75], [2.25, cY, 15.55]], 0.009, matWireLight);                                                // Nhánh Quạt trần PK -> Sảnh chính
       addPipe3D([[1.05, cY, 15.55], [3.45, cY, 15.55]], 0.008, matWireLight);                                                // 3 đèn ống bơ Sảnh chính
@@ -3804,7 +3831,7 @@
       // 4) BỒN CHỨA NƯỚC INOX 1500L ĐẶT GỌN TRONG KHOANG MÁI NHẬT (GIỮA ĐỈNH MÁI, TUYỆT ĐỐI KHÔNG LÒI RA NGOÀI!)
       (function addRooftopWaterTank() {
         const tankGrp = new THREE.Group();
-        const tx = 4.60 - HW / 2, ty = FLOOR_Y + 3.65, tz = 3.20;
+        const tx = 4.60 - HW / 2, ty = FLOOR_Y + 3.65 + 0.18, tz = 3.20; // v191: Đặt gọn trên mặt sàn BTCT (+16cm) + lớp chống thấm lát gạch (+2cm)
         tankGrp.position.set(tx, ty, tz);
         const matInox = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.80 });
         const matStand = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.60 });
@@ -3970,13 +3997,13 @@
       // v95: KHỚP TUYỆT ĐỐI 100% KHUNG KÈO THÉP + GẠCH NÂNG + ĐÀ GIẰNG + RÂU THÉP NẰM GỌN TRONG LỚP NGÓI HOÀN THIỆN!
       // v141: Mái Nhật gọn phẳng chuẩn ảnh mẫu (đua 60cm hai bên, 65cm trước/sau; tôn PU vươn quá diềm +8cm phủ kín 100% trần!)
       const rW = 9.20, rL = 17.50, rCenterZ = 8.10; // Đua đều 60cm hai bên & 65cm trước/sau (lz = -0.65 .. +16.85)
-      const hw = rW / 2, hl = rL / 2, hr = 4.15;    // v190: hl - hr = 4,60 = hw -> góc sống mái chuẩn 45° tuyệt đối, 4 mặt dốc đều 31,4°!
+      const hw = rW / 2, hl = rL / 2, hr = 4.15;    // v191: hl - hr = 4,60 = hw -> góc sống mái chuẩn 45° tuyệt đối, 4 mặt dốc đều 31,4°!
       const zF = rCenterZ + hl, zB = rCenterZ - hl;
       const slabTopY = 0.16;
       const brickH = 0.00;  // v142: Đã bỏ 3 hàng gạch đệm nâng mái
       const ringH  = 0.00;
       const ringTopY = slabTopY;                    // 0,16m — bắt bản mã kèo trực tiếp lên mặt sàn BTCT!
-      const eaveY  = 0.16;  // v190: Kèo thép đặt SÁT TRỰC TIẾP trên bản sàn BTCT đua sẵn 60cm (đơn giản, siêu bền bão, 0% bảo trì!)
+      const eaveY  = 0.16;  // v191: Kèo thép đặt SÁT TRỰC TIẾP trên bản sàn BTCT đua sẵn 60cm (đơn giản, siêu bền bão, 0% bảo trì!)
       const peakY  = 2.91;  // Tim đỉnh nóc kèo (h = 2,75m)
       const tileGap = 0.05; // Độ dày lớp tôn PU phủ trùm kín trên khung thép
 
@@ -3988,7 +4015,7 @@
         return eaveY + (peakY - eaveY) * Math.min(tx, tz);
       };
 
-      // 1) v190 CHỐT TỐI GIẢN & BỀN BÃO: Đổ DUY NHẤT 1 bản sàn + diềm BTCT dày 16cm (y = 0,00..0,16m) đua sẵn 60cm quanh 4 mặt + nếp chữ L +35cm bên Phòng Thờ!
+      // 1) v191 CHỐT TỐI GIẢN & BỀN BÃO: Đổ DUY NHẤT 1 bản sàn + diềm BTCT dày 16cm (y = 0,00..0,16m) đua sẵn 60cm quanh 4 mặt + nếp chữ L +35cm bên Phòng Thờ!
       //    Không cổ gạch, không Cemboard, không đèn âm bụng, không sê-nô — mái tôn lợp sát trực tiếp lên mặt BTCT, thanh lịch & 0% bảo trì!
       const eX = hw, eZB = zB, eZF = zF;
       const matSlabTop = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.88 });
@@ -4005,6 +4032,82 @@
       addSlabPart(-eX,   0.58, 7.88, 9.92);          // Bên trái ô cầu thang + diềm hông trái
       addSlabPart( 3.92, eX,   7.88, 9.92);          // Bên phải ô cầu thang + diềm hông phải
       addSlabPart( 0.32, eX,   eZF,  eZF + 0.35);    // Nhánh nếp chữ L BTCT đua thêm +35cm phía trước Phòng Thờ (tới 17,20m!)
+
+      // v191: Phủ mặt sàn bê tông xám sáng trải kín toàn bộ từ trước ra hết phần nhà sau (dễ phân biệt rõ mái BTCT khi bật "Khoang đệm", chừa đúng lỗ cầu thang!)
+      const addConcreteTop = (x0, x1, z0, z1) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.014, z1 - z0), matSlabTop);
+        m.position.set((x0 + x1) / 2, 0.167, (z0 + z1) / 2);
+        m.receiveShadow = true;
+        atticBufferGrp.add(m);
+      };
+      addConcreteTop(-4.00, 4.00,  0.00,  7.88); // Toàn bộ phần nhà phía sau cầu thang (PN4, WC, PN3, Bếp)
+      addConcreteTop(-4.00, 4.00,  9.92, 16.20); // Toàn bộ phần nhà phía trước cầu thang (Khách, PN1, Thờ)
+      addConcreteTop(-4.00, 0.58,  7.88,  9.92); // Hành lang bên trái lỗ cầu thang
+
+      // v191: Ô ĐÊ BAO CHỐNG THẤM 4 LỚP CHO TÉC NƯỚC 1500L & BƠM TĂNG ÁP (2,30 × 1,50m tại x = -0,45..+1,85, z = 2,45..3,95)
+      (function addWaterTankWaterproofing() {
+        const bx0 = -0.45, bx1 = 1.85, bz0 = 2.45, bz1 = 3.95; // Bao trọn téc inox (tx=+0.60, tz=3.20) + bơm tăng áp (+1.48)
+        const bw = bx1 - bx0, bd = bz1 - bz0, bcx = (bx0 + bx1) / 2, bcz = (bz0 + bz1) / 2;
+        const baseY = 0.174;
+        const curbH = 0.12, curbT = 0.10;
+
+        // 1) Lớp chống thấm 2 thành phần (Sika/Kova) + gạch lát bảo vệ màu xanh ghi chống trượt trong lòng ô đê bao
+        const matWpFloor = new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.45, metalness: 0.10 });
+        const matWpCurb  = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
+        const wpFloor = new THREE.Mesh(new THREE.BoxGeometry(bw - curbT * 2, 0.022, bd - curbT * 2), matWpFloor);
+        wpFloor.position.set(bcx, baseY + 0.011, bcz);
+        wpFloor.receiveShadow = true;
+        atticBufferGrp.add(wpFloor);
+
+        // 2) 4 cạnh gờ xây gạch đặc cao 12cm, dày 10cm quét kín chống thấm quanh chân téc (khóa nước rò không tràn ra sàn!)
+        const addCurb = (cx, cz, cw, cd) => {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(cw, curbH, cd), matWpCurb);
+          c.position.set(cx, baseY + curbH / 2, cz);
+          c.castShadow = true; c.receiveShadow = true;
+          atticBufferGrp.add(c);
+        };
+        addCurb(bcx, bz0 + curbT / 2, bw, curbT);                 // Gờ sau
+        addCurb(bcx, bz1 - curbT / 2, bw, curbT);                 // Gờ trước
+        addCurb(bx0 + curbT / 2, bcz, curbT, bd - curbT * 2);     // Gờ trái
+        addCurb(bx1 - curbT / 2, bcz, curbT, bd - curbT * 2);     // Gờ phải
+
+        // 3) Phễu thu sàn inox góc thấp nhất (-0.24, 2.66) + Cảm biến báo rò nước WiFi trắng đặt ngay cạnh phễu!
+        const matDrainInox = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.85 });
+        const drainGrate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.14), matDrainInox);
+        drainGrate.position.set(bx0 + 0.22, baseY + 0.024, bz0 + 0.22);
+        atticBufferGrp.add(drainGrate);
+        const sensorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+        sensorBody.position.set(bx0 + 0.42, baseY + 0.033, bz0 + 0.24);
+        atticBufferGrp.add(sensorBody);
+        const sensorLed = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.025, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.5 }));
+        sensorLed.position.set(bx0 + 0.42, baseY + 0.034, bz0 + 0.24);
+        atticBufferGrp.add(sensorLed);
+
+        // 4) Ống thoát sàn khẩn cấp Ø60 (màu cam) & Ống xả tràn/xả cặn téc Ø34 (màu xanh dương) dẫn thẳng ra mép hậu nhà!
+        const matEmergPipe = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.40 });
+        const matOverPipe  = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.38 });
+        const matValveRed  = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+        const addAtticPipe = (p1, p2, r, mat) => {
+          const a = new THREE.Vector3(...p1), b = new THREE.Vector3(...p2);
+          const d = b.clone().sub(a);
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), mat);
+          m.position.copy(a).add(b).multiplyScalar(0.5);
+          m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+          m.castShadow = true;
+          atticBufferGrp.add(m);
+        };
+        // Tuyến Ø60 thoát khẩn cấp từ phễu thu sàn xuyên gờ sau chạy thẳng ra mép hậu mái (z = 2.66 -> -0.68)
+        addAtticPipe([bx0 + 0.22, baseY + 0.05, bz0 + 0.22], [bx0 + 0.22, baseY + 0.04, -0.68], 0.030, matEmergPipe);
+        addAtticPipe([bx0 + 0.22, baseY + 0.04, -0.68], [bx0 + 0.22, baseY - 0.14, -0.68], 0.030, matEmergPipe);
+        // Tuyến Ø34 xả tràn từ đỉnh téc & xả cặn đáy téc (có van khóa đỏ) dẫn song song ra mép hậu dễ quan sát từ khu rửa!
+        addAtticPipe([0.60, baseY + 1.12, 2.86], [0.60, baseY + 0.16, 2.86], 0.018, matOverPipe);
+        addAtticPipe([0.60, baseY + 0.16, 2.86], [0.60, baseY + 0.06, -0.68], 0.018, matOverPipe);
+        addAtticPipe([0.60, baseY + 0.06, -0.68], [0.60, baseY - 0.14, -0.68], 0.018, matOverPipe);
+        // Van khóa đỏ + rắc co ngay cổ xả đáy téc
+        const valve = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.05), matValveRed);
+        valve.position.set(0.60, baseY + 0.22, 2.86);
+        atticBufferGrp.add(valve);
+      })();
 
       // Lan can an toàn quanh miệng lỗ cầu thang trên sàn áp mái (chừa lối bước ra tại x=0,58, z=8,95..9,92)
       const matRailStair = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.6 });
@@ -4050,7 +4153,7 @@
 
       // v172: Đủ 18 đầu cột BTCT có bản mã thép + 4 râu thép chờ Ø16 màu cam nhô lên hàn khóa trực tiếp vào hệ kèo mái!
       const anchorCols = [
-        [0.10, 0.10], [0.10, 3.00], [0.10, 7.30], [0.10, 10.00], [0.10, 14.90], [0.10, 16.10],
+        [0.10, 0.10], [0.10, 3.00], [0.10, 7.80], [0.10, 10.00], [0.10, 14.90], [0.10, 16.10],
         [4.50, 0.10], [4.50, 3.00], [4.50, 7.80], [4.50, 10.00], [4.50, 13.40], [4.50, 16.10],
         [7.90, 0.10], [7.90, 3.00], [7.90, 7.80], [7.90, 10.00], [7.90, 13.40], [7.90, 16.10],
       ];
@@ -4087,7 +4190,7 @@
       addStrut([ hw, eaveY, zF], rF, 0.07);
       addStrut([-hw, eaveY, zB], rB, 0.07);
       addStrut([ hw, eaveY, zB], rB, 0.07);
-      // v190: Xà gồ diềm biên khóa kín 4 đầu đuôi kèo đua 60cm (tạo khung bắn tấm Cemboard bụng mái!)
+      // v191: Xà gồ diềm biên khóa kín 4 đầu đuôi kèo đua 60cm (tạo khung bắn tấm Cemboard bụng mái!)
       addStrut([-hw, eaveY, zF], [ hw, eaveY, zF], 0.042);
       addStrut([-hw, eaveY, zB], [ hw, eaveY, zB], 0.042);
       addStrut([-hw, eaveY, zB], [-hw, eaveY, zF], 0.042);
@@ -4132,7 +4235,7 @@
         addStrut([-px, py, pzB], [ px, py, pzB], 0.036);
       });
 
-      // v190: Khung kèo mái nhỏ Phòng Thờ ĐỒNG BỘ 100% nằm gọn bên trong lớp ngói (subBaseY = 0,39m, subPeakY = 1,66m < peakSY 1,725m -> 0% sắt thò xuyên mái!)
+      // v191: Khung kèo mái nhỏ Phòng Thờ ĐỒNG BỘ 100% nằm gọn bên trong lớp ngói (subBaseY = 0,39m, subPeakY = 1,66m < peakSY 1,725m -> 0% sắt thò xuyên mái!)
       const subCx = 2.46, subBaseY = 0.16, subPeakY = 1.43;
       const subRF = [subCx, subPeakY, 15.06], subRB = [subCx, subPeakY, 14.71];
       addStrut(subRF, subRB, 0.050);
@@ -4194,7 +4297,7 @@
       const matRidgeCap = new THREE.MeshStandardMaterial({ color: 0x263447, roughness: 0.36, metalness: 0.35 });
       const matFinial   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.30, metalness: 0.55 });
 
-      const mainBaseY = 0.165, mainRoofW = (hw + 0.04) * 2, mainRoofL = (hl + 0.04) * 2, mainRoofH = peakY - eaveY + tileGap + 0.03; // v190: Lợp sát trực tiếp lên mặt BTCT (0,165m), chuẩn 45° đồng dốc 31,4°!
+      const mainBaseY = 0.165, mainRoofW = (hw + 0.04) * 2, mainRoofL = (hl + 0.04) * 2, mainRoofH = peakY - eaveY + tileGap + 0.03; // v191: Lợp sát trực tiếp lên mặt BTCT (0,165m), chuẩn 45° đồng dốc 31,4°!
       const yMainSurface = (x, z) => {
         const tx = Math.max(0, 1 - Math.abs(x) / (mainRoofW / 2));
         const dz = Math.max(0, Math.abs(z - rCenterZ) - hr);
@@ -4309,7 +4412,7 @@
         return grp;
       }
 
-      // v190: Lớp tôn sóng giả ngói chính lọt lòng trong viền bê tông trắng + úp nóc, úp 4 sống góc
+      // v191: Lớp tôn sóng giả ngói chính lọt lòng trong viền bê tông trắng + úp nóc, úp 4 sống góc
       roofTilesGrp.add(makeHippedRoof(mainRoofW, mainRoofL, mainRoofH, hr * 2, 0, mainBaseY, rCenterZ, matTile, 0.070, false));
 
       // v92: MÁI LỢP TÔN LẠNH NHẸ + XÀ GỒ THÉP HỘP CHO KHU RỬA SAU (z = -2,15 .. 0,00 — KHÔNG ĐỔ TRẦN BÊ TÔNG!)
@@ -4332,7 +4435,7 @@
       washRoofGrp.add(gutter);
       houseRoofGroup.add(washRoofGrp);
 
-      // v190: MÁI NHỎ CHỮ L GIAO TUYẾN CHUẨN TOÁN HỌC 100% (cùng độ dốc 31,4° với mái chính, sườn phải đồng phẳng liền 1 khối, máng xối âm 45° tuyệt đối, 0 thanh úp thừa!)
+      // v191: MÁI NHỎ CHỮ L GIAO TUYẾN CHUẨN TOÁN HỌC 100% (cùng độ dốc 31,4° với mái chính, sườn phải đồng phẳng liền 1 khối, máng xối âm 45° tuyệt đối, 0 thanh úp thừa!)
       (function buildExactAltarWingRoof() {
         const subX0 = 0.28, subX1 = mainRoofW / 2;         // 0.28 .. 4.64 (phẳng 100% mép hông mái chính!)
         const subW = subX1 - subX0, subHW = subW / 2;      // 4.36m, half = 2.18m
@@ -4428,7 +4531,7 @@
 
       const x0 = 12.25, xSplit = 20.50, x1 = 24.30;
       const z0 = 18.42, z1Front = z0 + 3.73, z1Car = z0 + 5.73; // v130: Ăn ngàm khít 100% vào tường mặt tiền (18,50m) & trụ sảnh (18,60m), không còn khe hở!
-      const yBot = FLOOR_Y + 3.47; // v190: Nâng mái che sân lên KHÍT 100% dưới bìa ô-văng mái bằng (3,47 + 0,18 = 3,65m -> 0cm khe hở!)
+      const yBot = FLOOR_Y + 3.47; // v191: Nâng mái che sân lên KHÍT 100% dưới bìa ô-văng mái bằng (3,47 + 0,18 = 3,65m -> 0cm khe hở!)
       const fasciaH = 0.18;
       const colH = yBot - YARD_TOP_Y;
 
@@ -5371,6 +5474,20 @@
     // 9. SMOOTH CUSTOM ORBIT + FIRST-PERSON WALK CONTROLS
     // =========================================================================
     let mode = 'orbit'; // 'orbit' | 'walk'
+    let walkFovWide = false; // false = Mắt thật (rộng tự nhiên), true = Siêu rộng (toàn phòng)
+    function applyCameraFov() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (mode === 'walk') {
+        // Giữ góc nhìn ngang tự nhiên (~76° mắt thật / ~92° siêu rộng) kể cả trên màn hình điện thoại dọc
+        const targetHFovDeg = walkFovWide ? 92 : 76;
+        const hRad = THREE.MathUtils.degToRad(targetHFovDeg);
+        const vDeg = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hRad / 2) / Math.max(aspect, 0.42)));
+        camera.fov = THREE.MathUtils.clamp(vDeg, walkFovWide ? 78 : 66, walkFovWide ? 102 : 94);
+      } else {
+        camera.fov = 45;
+      }
+      camera.updateProjectionMatrix();
+    }
     const target = new THREE.Vector3(HX + 4.2, 0.8, HZ + 9.5);
     const desiredTarget = target.clone();
     let sphTheta = 0.52;   // azimuth
@@ -5403,14 +5520,16 @@
       const walkHud = document.getElementById('walk-hud');
       if (name === 'walk') {
         mode = 'walk';
-        walkPos.set(HX + 2.3, FLOOR_Y + 1.62, HZ + 16.5);
+        walkPos.set(HX + 2.3, FLOOR_Y + 1.62, HZ + 16.8);
         walkYaw = 0;
-        walkPitch = -0.04;
+        walkPitch = -0.03;
+        applyCameraFov();
         walkHud.classList.remove('hidden');
         walkHud.classList.add('flex');
         return;
       }
       mode = 'orbit';
+      applyCameraFov();
       walkHud.classList.add('hidden');
       walkHud.classList.remove('flex');
       const p = presets[name];
@@ -5951,7 +6070,7 @@
 
     // v137: Logic bật/tắt độc lập cho Mái che ô tô chữ L sân trước (tách rời hoàn toàn khỏi Mái Nhật)
     const canopyBtn = document.getElementById('toggle-canopy-btn');
-    let showYardCanopy = false; // v190: Mặc định ẩn mái che sân khi mở mô hình
+    let showYardCanopy = false; // v191: Mặc định ẩn mái che sân khi mở mô hình
     function syncYardCanopy() {
       modernYardCanopyGroup.visible = showYardCanopy;
       canopyBtn.textContent = showYardCanopy ? 'Mái che sân: Hiện' : 'Mái che sân: Ẩn';
@@ -6090,6 +6209,7 @@
         const showCones = isDusk && lightZones.porch_facade && lightZones.porch_facade.on;
         window._facadeSconceCones.forEach((c) => { c.visible = showCones; });
       }
+
       const mult = isDusk ? 2.45 : 0.62;
       LIGHT_ZONE_DEFS.forEach((d) => {
         const z = lightZones[d.id];
@@ -6409,8 +6529,13 @@
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      applyCameraFov();
       renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    document.getElementById('walk-fov-btn')?.addEventListener('click', (e) => {
+      walkFovWide = !walkFovWide;
+      e.currentTarget.textContent = walkFovWide ? 'Góc: Siêu rộng' : 'Góc: Mắt thật';
+      applyCameraFov();
     });
 
     // =========================================================================
