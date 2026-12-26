@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theo Dõi Tiến Độ Xây Nhà 8×18m (2027) — Gantt & Checklist</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .gantt-row-highlight {
+      box-shadow: 0 0 0 2px #059669;
+      background-color: #ecfdf5;
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="./mo_hinh_3d_nha_8x18m.html" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap">
+          ← Mô hình 3D
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Theo Dõi Tiến Độ Xây Nhà 8×18m (144 m²)</h1>
+          <p class="text-xs text-slate-500 truncate">Khởi công 09/02/2027 ÂL (16/03) → Trước 01/07/2027 ÂL (02/08)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-export" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Xuất JSON
+        </button>
+        <label for="input-import" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Nhập JSON
+        </label>
+        <input id="input-import" type="file" accept="application/json" class="hidden">
+        <button id="btn-reset" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+          Đặt lại
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Tổng tiến độ GĐ 1</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <span id="kpi-pct" class="text-2xl font-bold text-emerald-700 tabular-nums">0%</span>
+          <span id="kpi-subtasks" class="text-xs font-medium text-slate-500 tabular-nums">0 / 30 việc</span>
+        </div>
+        <div class="mt-2.5 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div id="kpi-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Hạng mục hoàn thành</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-phases" class="text-2xl font-bold text-slate-900 tabular-nums">0 / 10</span>
+        </div>
+        <div id="kpi-next" class="mt-2 text-xs text-slate-500 truncate">Tiếp theo: 1. Định vị &amp; đào móng</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Quỹ thời gian trước T7 ÂL</div>
+        <div class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">139 ngày</div>
+        <div class="mt-2 text-xs text-slate-500">Xong 26/07 · Dự phòng 6 ngày</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Mốc đặt cửa &amp; vật tư</div>
+        <div class="mt-1 text-2xl font-bold text-amber-700 tabular-nums">25/04/2027</div>
+        <div class="mt-2 text-xs text-slate-500">Chốt Xingfa, Composite, gạch</div>
+      </div>
+    </section>
+
+    <!-- Charts Row: Gantt + Phase Progress Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Gantt Timeline (2 cols) -->
+      <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Biểu đồ Gantt (16/03 – 02/08/2027)</h2>
+            <p class="text-xs text-slate-500">Thanh đậm bên trong thể hiện % hoàn thành thực tế. Bấm dòng để nhảy xuống checklist.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-blue-500"></span>Phần thô</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span>Mái &amp; KT</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-violet-500"></span>Hoàn thiện</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-rose-500"></span>01/07 ÂL</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto scrollbar-thin pb-1">
+          <div class="min-w-[540px]">
+            <!-- Month Axis -->
+            <div class="grid grid-cols-[185px_1fr] gap-3 items-end pb-2 border-b border-slate-200">
+              <span class="text-xs font-semibold text-slate-500">Hạng mục</span>
+              <div id="gantt-axis" class="relative h-5 w-full"></div>
+            </div>
+            <!-- Gantt Rows -->
+            <div id="gantt-rows" class="mt-2 space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Progress Chart (1 col) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Tiến độ theo nhóm việc</h2>
+          <p class="text-xs text-slate-500">Tự động cập nhật khi bạn đánh dấu checklist</p>
+        </div>
+        <div class="relative h-48 w-full">
+          <canvas id="phase-chart"></canvas>
+        </div>
+        <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-xs text-amber-950 space-y-1">
+          <div class="font-semibold">3 mốc kỹ thuật không được rút ngắn:</div>
+          <div>1. Bảo dưỡng ẩm bê tông sàn mái 160mm đủ <strong>7 ngày</strong>.</div>
+          <div>2. Thử áp ống nước PPR <strong>≥ 6 bar</strong> trước khi trát.</div>
+          <div>3. Ngâm nước thử chống thấm <strong>24–48h</strong> (WC, hố rửa, téc, bồn hoa).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Controls Bar -->
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div id="filter-group" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc hạng mục">
+        <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-700 text-white cursor-pointer transition">Tất cả (10)</button>
+        <button type="button" data-filter="tho" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition">Phần thô</button>
+        <button type="button" data-filter="mai" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition">Mái &amp; KT</button>
+        <button type="button" data-filter="hoanthien" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition">Hoàn thiện</button>
+        <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition">Chưa xong</button>
+        <button type="button" data-filter="done" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition">Đã xong</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-expand-all" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Mở tất cả
+        </button>
+        <button id="btn-collapse-all" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Thu gọn
+        </button>
+      </div>
+    </section>
+
+    <!-- Checklist Cards -->
+    <section id="task-list" class="space-y-3"></section>
+
+    <!-- Stage 2 Optional Card -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-dashed border-slate-300">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 mb-1">Giai đoạn 2 — Làm sau nếu dính mưa</span>
+          <h3 class="text-sm font-bold text-slate-900">Hạng mục ngoài trời (không ảnh hưởng mốc dọn vào ở trước T7 ÂL)</h3>
+        </div>
+        <span id="stage2-count" class="text-xs font-semibold text-slate-600 tabular-nums">0 / 3 việc</span>
+      </div>
+      <div id="stage2-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+  </main>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Đặt lại toàn bộ tiến độ?</h3>
+        <p class="mt-1 text-xs text-slate-600 leading-relaxed">Toàn bộ dấu tích hoàn thành, ngày thực tế và ghi chú công trình đã lưu trên trình duyệt này sẽ bị xóa về mặc định.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Hủy</button>
+        <button id="modal-confirm" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Xóa &amp; đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'nha_8x18m_tracker_v1';
+      const TOTAL_DAYS = 139; // 16/03/2027 (0) -> 02/08/2027 (139 = 01/07 AL)
+
+      const MONTHS = [
+        { label: 'T3', day: 0 },
+        { label: 'T4', day: 16 },
+        { label: 'T5', day: 46 },
+        { label: 'T6', day: 77 },
+        { label: 'T7', day: 107 },
+        { label: '02/08 (01/07 ÂL)', day: 139, isEnd: true }
+      ];
+
+      const PHASE_META = {
+        tho: { label: 'Phần thô', bg: 'bg-blue-100', bar: '#3b82f6', barLight: '#bfdbfe', badge: 'bg-blue-50 text-blue-800 border-blue-200' },
+        mai: { label: 'Mái & KT', bg: 'bg-emerald-100', bar: '#10b981', barLight: '#a7f3d0', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+        hoanthien: { label: 'Hoàn thiện', bg: 'bg-violet-100', bar: '#8b5cf6', barLight: '#ddd6fe', badge: 'bg-violet-50 text-violet-800 border-violet-200' }
+      };
+
+      const TASKS = [
+        {
+          id: 't1',
+          title: '1. Định vị, thăm dò địa chất & đào móng',
+          shortTitle: '1. Định vị & đào móng',
+          phase: 'tho',
+          start: 0,
+          days: 7,
+          dateRange: '16/03 – 22/03/2027',
+          qaTag: 'Mốc NT 1',
+          subtasks: [
+            { id: 't1_1', text: 'Giác móng đúng kích thước 8,00 × 18,00 m (nhà 16,2 m + khu rửa 1,8 m) & cao độ nền +1,5 m' },
+            { id: 't1_2', text: 'Kiểm tra đất nền thực tế, chốt phương án móng băng hoặc gia cố cọc tre' },
+            { id: 't1_3', text: 'Đào hố móng, hố bể phốt 3,1 m³ và dọn mặt bằng tập kết vật tư' }
+          ]
+        },
+        {
+          id: 't2',
+          title: '2. Thép móng, bể phốt 3,1 m³ & ống ngầm',
+          shortTitle: '2. Thép móng & bể phốt',
+          phase: 'tho',
+          start: 7,
+          days: 16,
+          dateRange: '23/03 – 07/04/2027',
+          qaTag: 'Mốc NT 2',
+          subtasks: [
+            { id: 't2_1', text: 'Nghiệm thu cốt thép móng, cổ cột, giằng móng (đúng đường kính & khoảng cách đai) trước khi đổ bê tông' },
+            { id: 't2_2', text: 'Xây trát chống thấm bể phốt 3 ngăn (3,1 m³), lắp ống thông hơi & ống thoát phân đúng độ dốc' },
+            { id: 't2_3', text: 'Đi toàn bộ ống thoát nước ngầm, bơm nước thử chảy thông rồi lấp cát đầm chặt nền' }
+          ]
+        },
+        {
+          id: 't3',
+          title: '3. Nền chống nồm & xây tường thô 3,65 m',
+          shortTitle: '3. Chống nồm & xây thô',
+          phase: 'tho',
+          start: 23,
+          days: 22,
+          dateRange: '08/04 – 29/04/2027',
+          qaTag: 'Mốc NT 3 + Đặt cửa',
+          subtasks: [
+            { id: 't3_1', text: 'Trải 2 lớp nilon HDPE/PE ≥ 0,15 mm chồng mí ≥ 200 mm dán băng keo vén chân tường + đổ BT nền 80–100 mm + xây 3 hàng gạch đặc' },
+            { id: 't3_2', text: 'Xây tường bao, tường ngăn phòng (PA 2: Khách phải, Thờ trái), đổ lanh tô cửa & ô-văng che mưa cửa sổ' },
+            { id: 't3_3', text: 'Mốc đặt hàng (25/04): Chốt kích thước thông thủy & đặt cọc cửa nhôm Xingfa, cửa Composite phòng ngủ' }
+          ]
+        },
+        {
+          id: 't4',
+          title: '4. Đổ sàn mái BTCT 160 mm & bảo dưỡng 7 ngày',
+          shortTitle: '4. Sàn mái & dưỡng BT',
+          phase: 'mai',
+          start: 45,
+          days: 18,
+          dateRange: '30/04 – 17/05/2027',
+          qaTag: 'Mốc NT 4 (7 ngày BT)',
+          subtasks: [
+            { id: 't4_1', text: 'Nghiệm thu cốp pha, thép sàn mái 160 mm + diềm đua 600 mm + cầu thang 21 bậc + ô đê téc 120 mm (2,30 × 1,50 m)' },
+            { id: 't4_2', text: 'Đổ bê tông sàn mái liên tục, đầm dùi kỹ, đặt sẵn ống chờ kỹ thuật xuyên sàn' },
+            { id: 't4_3', text: 'Bắt buộc giữ ẩm / tưới nước bảo dưỡng bê tông sàn mái đủ tối thiểu 7 ngày' }
+          ]
+        },
+        {
+          id: 't5',
+          title: '5. Hệ kèo mái Nhật & lợp tôn PU chống nóng',
+          shortTitle: '5. Kèo mái & tôn PU',
+          phase: 'mai',
+          start: 63,
+          days: 15,
+          dateRange: '18/05 – 01/06/2027',
+          qaTag: 'Chạy song song',
+          subtasks: [
+            { id: 't5_1', text: 'Hàn dựng hệ khung kèo thép hộp mái Nhật, sơn chống gỉ kỹ toàn bộ mối hàn' },
+            { id: 't5_2', text: 'Lợp tôn PU chống nóng, bắn vít có gioăng cao su kín nước, ốp nóc và viền diềm mái' },
+            { id: 't5_3', text: 'Lắp máng xối thu nước mưa, phễu lọc rác và ống thoát nước đứng dọc tường' }
+          ]
+        },
+        {
+          id: 't6',
+          title: '6. Điện nước âm tường & thử áp PPR ≥ 6 bar',
+          shortTitle: '6. Điện nước & thử áp',
+          phase: 'mai',
+          start: 64,
+          days: 14,
+          dateRange: '19/05 – 01/06/2027',
+          qaTag: 'Mốc NT 5a',
+          subtasks: [
+            { id: 't6_1', text: 'Cắt đục tường, đi ống gen điện, hộp công tắc/ổ cắm, dây mạng, dây chờ đèn rọi ray TV & hộp gỗ' },
+            { id: 't6_2', text: 'Đi ống nước nóng lạnh PPR, ống thoát nước ngưng điều hòa và ống đồng chờ cho các phòng ngủ' },
+            { id: 't6_3', text: 'Bắt buộc bơm thử áp đường ống nước PPR ≥ 6 bar (giữ áp không tụt) trước khi đóng lưới & trát tường' }
+          ]
+        },
+        {
+          id: 't7',
+          title: '7. Tô trát trong ngoài & cán nền tạo dốc',
+          shortTitle: '7. Tô trát & cán nền',
+          phase: 'hoanthien',
+          start: 76,
+          days: 21,
+          dateRange: '31/05 – 20/06/2027',
+          qaTag: 'Chống nứt',
+          subtasks: [
+            { id: 't7_1', text: 'Đóng lưới thép chống nứt toàn bộ vị trí tiếp giáp cột/dầm bê tông với tường gạch và đường cắt điện nước' },
+            { id: 't7_2', text: 'Tô trát phẳng tường trong và ngoài nhà, tạo gờ cắt nước mưa ở ô-văng & bệ ngoài cửa sổ' },
+            { id: 't7_3', text: 'Cán nền tạo dốc thoát nước khu WC và hố rửa sau nhà (-100 mm)' }
+          ]
+        },
+        {
+          id: 't8',
+          title: '8. Chống thấm & ngâm nước thử 24–48 giờ',
+          shortTitle: '8. Chống thấm & ngâm thử',
+          phase: 'mai',
+          start: 93,
+          days: 10,
+          dateRange: '17/06 – 26/06/2027',
+          qaTag: 'Mốc NT 5b (48h)',
+          subtasks: [
+            { id: 't8_1', text: 'Xử lý cổ ống xuyên sàn, quét chống thấm đủ lớp cho sàn WC, hố rửa -100 mm và bồn hoa mặt tiền' },
+            { id: 't8_2', text: 'Thi công chống thấm 4 lớp cho ô đê téc nước trên mái (2,30 × 1,50 m)' },
+            { id: 't8_3', text: 'Ngâm nước thử chống thấm liên tục 24–48 giờ, kiểm tra trần dưới khô ráo hoàn toàn mới ốp lát' }
+          ]
+        },
+        {
+          id: 't9',
+          title: '9. Ốp lát gạch, trần thạch cao & sơn hoàn thiện',
+          shortTitle: '9. Ốp lát, trần & sơn',
+          phase: 'hoanthien',
+          start: 101,
+          days: 20,
+          dateRange: '25/06 – 14/07/2027',
+          qaTag: 'Cuốn chiếu từng phòng',
+          subtasks: [
+            { id: 't9_1', text: 'Đóng khung xương và tấm trần thạch cao (phòng khách, phòng thờ, 3 phòng ngủ, khu bếp)' },
+            { id: 't9_2', text: 'Lát gạch nền 144 m², ốp tường WC, khu bếp, bậc tam cấp (5 bậc +1,5 m) và chà ron kín mạch' },
+            { id: 't9_3', text: 'Bả matic xả nhám, lăn 1 lớp sơn lót kháng kiềm + 2 lớp sơn phủ (kiểm tra tường đủ khô trước khi sơn)' }
+          ]
+        },
+        {
+          id: 't10',
+          title: '10. Lắp cửa, đèn, thiết bị vệ sinh & bàn giao',
+          shortTitle: '10. Lắp cửa, đèn & bàn giao',
+          phase: 'hoanthien',
+          start: 117,
+          days: 16,
+          dateRange: '11/07 – 26/07/2027',
+          qaTag: 'Mốc NT 6 · Dư 6 ngày',
+          subtasks: [
+            { id: 't10_1', text: 'Lắp đặt toàn bộ cửa nhôm Xingfa, cửa Composite phòng ngủ, bơm keo silicon chống thấm mép ngoài' },
+            { id: 't10_2', text: 'Lắp thanh ray + 2 đèn rọi tường TV, 4 đèn hộp gỗ phòng khách, 4 đèn hộp gỗ PN3 Master, quạt & công tắc' },
+            { id: 't10_3', text: 'Lắp thiết bị vệ sinh, bình nóng lạnh, téc nước, test điện-nước tổng thể và vệ sinh công nghiệp bàn giao' }
+          ]
+        }
+      ];
+
+      const STAGE2_ITEMS = [
+        { id: 's2_1', text: 'Mái che chữ L ngoài trời (khung thép + lợp lấy sáng/tôn)' },
+        { id: 's2_2', text: 'Hoàn thiện sân vườn chill bên phải (+1,0 m), lối dạo & cây xanh' },
+        { id: 's2_3', text: 'Cổng kéo mặt đường, tường rào và đèn chiếu sáng sân vườn' }
+      ];
+
+      let state = {
+        checked: {},
+        notes: {},
+        actualDates: {},
+        collapsed: {},
+        filter: 'all'
+      };
+
+      let phaseChart = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.checked = parsed.checked && typeof parsed.checked === 'object' ? parsed.checked : {};
+              state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+              state.actualDates = parsed.actualDates && typeof parsed.actualDates === 'object' ? parsed.actualDates : {};
+              state.collapsed = parsed.collapsed && typeof parsed.collapsed === 'object' ? parsed.collapsed : {};
+              state.filter = typeof parsed.filter === 'string' ? parsed.filter : 'all';
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      function getTaskProgress(task) {
+        const total = task.subtasks.length;
+        const done = task.subtasks.filter(function (st) { return !!state.checked[st.id]; }).length;
+        return { done: done, total: total, pct: total ? Math.round((done / total) * 100) : 0 };
+      }
+
+      function renderAxis() {
+        const axis = document.getElementById('gantt-axis');
+        axis.replaceChildren();
+        MONTHS.forEach(function (m) {
+          const span = document.createElement('span');
+          span.className = 'absolute top-0 text-[11px] tabular-nums whitespace-nowrap ' +
+            (m.isEnd ? 'right-0 font-bold text-rose-600' : 'text-slate-500');
+          span.textContent = m.label;
+          if (!m.isEnd) {
+            span.style.left = ((m.day / TOTAL_DAYS) * 100).toFixed(2) + '%';
+          }
+          axis.appendChild(span);
+        });
+      }
+
+      function updateKpis() {
+        let totalSub = 0;
+        let doneSub = 0;
+        let donePhases = 0;
+        let nextTask = null;
+
+        TASKS.forEach(function (t) {
+          const p = getTaskProgress(t);
+          totalSub += p.total;
+          doneSub += p.done;
+          if (p.done === p.total) {
+            donePhases++;
+          } else if (!nextTask) {
+            nextTask = t;
+          }
+        });
+
+        const overallPct = totalSub ? Math.round((doneSub / totalSub) * 100) : 0;
+        document.getElementById('kpi-pct').textContent = overallPct + '%';
+        document.getElementById('kpi-subtasks').textContent = doneSub + ' / ' + totalSub + ' việc';
+        document.getElementById('kpi-bar').style.width = overallPct + '%';
+        document.getElementById('kpi-phases').textContent = donePhases + ' / ' + TASKS.length;
+        document.getElementById('kpi-next').textContent = nextTask
+          ? ('Tiếp theo: ' + nextTask.shortTitle)
+          : 'Đã hoàn thành toàn bộ Giai đoạn 1!';
+      }
+
+      function updatePhaseChart() {
+        const groups = ['tho', 'mai', 'hoanthien'];
+        const labels = groups.map(function (g) { return PHASE_META[g].label; });
+        const values = groups.map(function (g) {
+          const tasks = TASKS.filter(function (t) { return t.phase === g; });
+          let total = 0, done = 0;
+          tasks.forEach(function (t) {
+            const p = getTaskProgress(t);
+            total += p.total;
+            done += p.done;
+          });
+          return total ? Math.round((done / total) * 100) : 0;
+        });
+
+        const colors = groups.map(function (g) { return PHASE_META[g].bar; });
+
+        if (!phaseChart && typeof Chart !== 'undefined') {
+          const ctx = document.getElementById('phase-chart').getContext('2d');
+          phaseChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Hoàn thành (%)',
+                data: values,
+                backgroundColor: colors,
+                borderRadius: 8,
+                barThickness: 24
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function (context) { return ' ' + context.parsed.x + '% hoàn thành'; }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    callback: function (v) { return v + '%'; },
+                    font: { size: 11 }
+                  }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { font: { size: 12, weight: '600' } }
+                }
+              }
+            }
+          });
+        } else if (phaseChart) {
+          phaseChart.data.datasets[0].data = values;
+          phaseChart.update();
+        }
+      }
+
+      function renderGantt() {
+        const wrap = document.getElementById('gantt-rows');
+        wrap.replaceChildren();
+
+        TASKS.forEach(function (task) {
+          const prog = getTaskProgress(task);
+          const meta = PHASE_META[task.phase];
+          const isDone = prog.done === prog.total;
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left grid grid-cols-[185px_1fr] gap-3 items-center px-2 py-1.5 rounded-lg hover:bg-slate-50 transition cursor-pointer';
+
+          const labelWrap = document.createElement('div');
+          labelWrap.className = 'flex items-center justify-between gap-2 min-w-0';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'text-xs font-medium truncate ' + (isDone ? 'line-through text-slate-400' : 'text-slate-800');
+          titleSpan.textContent = task.shortTitle;
+
+          const pctSpan = document.createElement('span');
+          pctSpan.className = 'text-[11px] font-semibold tabular-nums shrink-0 ' + (isDone ? 'text-emerald-600' : 'text-slate-400');
+          pctSpan.textContent = prog.pct + '%';
+
+          labelWrap.appendChild(titleSpan);
+          labelWrap.appendChild(pctSpan);
+
+          const track = document.createElement('div');
+          track.className = 'relative h-6 w-full bg-slate-100 rounded-md';
+
+          MONTHS.slice(1, -1).forEach(function (m) {
+            const line = document.createElement('span');
+            line.className = 'absolute top-0 bottom-0 w-px bg-slate-200 pointer-events-none';
+            line.style.left = ((m.day / TOTAL_DAYS) * 100).toFixed(2) + '%';
+            track.appendChild(line);
+          });
+
+          const deadline = document.createElement('span');
+          deadline.className = 'absolute -top-1 -bottom-1 right-0 border-r-2 border-dashed border-rose-500 pointer-events-none z-10';
+          track.appendChild(deadline);
+
+          const leftPct = (task.start / TOTAL_DAYS) * 100;
+          const widthPct = (task.days / TOTAL_DAYS) * 100;
+
+          const barBg = document.createElement('div');
+          barBg.className = 'absolute top-1 h-4 rounded-sm overflow-hidden';
+          barBg.style.left = leftPct.toFixed(2) + '%';
+          barBg.style.width = Math.max(widthPct, 3).toFixed(2) + '%';
+          barBg.style.backgroundColor = meta.barLight;
+
+          const barFill = document.createElement('div');
+          barFill.className = 'h-full transition-all duration-300';
+          barFill.style.width = prog.pct + '%';
+          barFill.style.backgroundColor = meta.bar;
+          barBg.appendChild(barFill);
+
+          track.appendChild(barBg);
+
+          const dur = document.createElement('span');
+          dur.className = 'absolute top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500 tabular-nums pointer-events-none';
+          dur.textContent = task.days + 'n';
+          if (leftPct + widthPct > 84) {
+            dur.style.right = (100 - leftPct + 1.5).toFixed(2) + '%';
+          } else {
+            dur.style.left = (leftPct + widthPct + 1.5).toFixed(2) + '%';
+          }
+          track.appendChild(dur);
+
+          row.appendChild(labelWrap);
+          row.appendChild(track);
+
+          row.addEventListener('click', function () {
+            state.filter = 'all';
+            state.collapsed[task.id] = false;
+            saveState();
+            renderAll();
+            const card = document.getElementById('card-' + task.id);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.add('gantt-row-highlight');
+              setTimeout(function () {
+                card.classList.remove('gantt-row-highlight');
+              }, 1500);
+            }
+          });
+
+          wrap.appendChild(row);
+        });
+      }
+
+      function syncFilterButtons() {
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-filter') === state.filter;
+          btn.className = active
+            ? 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-700 text-white cursor-pointer transition'
+            : 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition';
+        });
+      }
+
+      function renderTaskCards() {
+        const container = document.getElementById('task-list');
+        container.replaceChildren();
+
+        const filtered = TASKS.filter(function (t) {
+          const p = getTaskProgress(t);
+          if (state.filter === 'all') return true;
+          if (state.filter === 'done') return p.done === p.total;
+          if (state.filter === 'pending') return p.done < p.total;
+          return t.phase === state.filter;
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500';
+          empty.textContent = 'Không có hạng mục nào trong bộ lọc này.';
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (task) {
+          const prog = getTaskProgress(task);
+          const meta = PHASE_META[task.phase];
+          const isDone = prog.done === prog.total;
+          const isPartial = prog.done > 0 && prog.done < prog.total;
+          const isCollapsed = !!state.collapsed[task.id];
+
+          const card = document.createElement('article');
+          card.id = 'card-' + task.id;
+          card.className = 'bg-white rounded-2xl border transition-all ' + (isDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/90 shadow-xs');
+
+          // Card Header
+          const header = document.createElement('div');
+          header.className = 'p-4 flex flex-wrap items-center justify-between gap-3';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-start gap-3 min-w-0 flex-1';
+
+          const masterCb = document.createElement('input');
+          masterCb.type = 'checkbox';
+          masterCb.checked = isDone;
+          masterCb.indeterminate = isPartial;
+          masterCb.className = 'mt-0.5 w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0';
+          masterCb.setAttribute('aria-label', 'Đánh dấu hoàn thành cả hạng mục ' + task.title);
+          masterCb.addEventListener('change', function () {
+            const targetVal = masterCb.checked;
+            task.subtasks.forEach(function (st) {
+              state.checked[st.id] = targetVal;
+            });
+            saveState();
+            renderAll();
+          });
+
+          const titleBlock = document.createElement('div');
+          titleBlock.className = 'min-w-0 flex-1';
+
+          const topLine = document.createElement('div');
+          topLine.className = 'flex flex-wrap items-center gap-2';
+
+          const h3 = document.createElement('h3');
+          h3.className = 'text-sm font-bold ' + (isDone ? 'line-through text-slate-400' : 'text-slate-900');
+          h3.textContent = task.title;
+
+          const phaseBadge = document.createElement('span');
+          phaseBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + meta.badge;
+          phaseBadge.textContent = meta.label;
+
+          const qaBadge = document.createElement('span');
+          qaBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+          qaBadge.textContent = task.qaTag;
+
+          topLine.appendChild(h3);
+          topLine.appendChild(phaseBadge);
+          topLine.appendChild(qaBadge);
+
+          const subLine = document.createElement('div');
+          subLine.className = 'mt-1 text-xs text-slate-500 tabular-nums';
+          subLine.textContent = 'Dự kiến: ' + task.dateRange + ' (' + task.days + ' ngày) · ' + prog.done + '/' + prog.total + ' đầu việc';
+
+          titleBlock.appendChild(topLine);
+          titleBlock.appendChild(subLine);
+
+          left.appendChild(masterCb);
+          left.appendChild(titleBlock);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2';
+
+          const statusPill = document.createElement('span');
+          statusPill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full ' + (
+            isDone ? 'bg-emerald-100 text-emerald-800' :
+            isPartial ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+          );
+          statusPill.textContent = isDone ? 'Hoàn thành' : (isPartial ? 'Đang làm (' + prog.pct + '%)' : 'Chưa làm');
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+          toggleBtn.textContent = isCollapsed ? 'Mở chi tiết' : 'Thu gọn';
+          toggleBtn.addEventListener('click', function () {
+            state.collapsed[task.id] = !isCollapsed;
+            saveState();
+            renderTaskCards();
+          });
+
+          right.appendChild(statusPill);
+          right.appendChild(toggleBtn);
+
+          header.appendChild(left);
+          header.appendChild(right);
+          card.appendChild(header);
+
+          // Collapsible Body
+          if (!isCollapsed) {
+            const body = document.createElement('div');
+            body.className = 'px-4 pb-4 pt-2 border-t border-slate-100 space-y-3';
+
+            const subList = document.createElement('div');
+            subList.className = 'space-y-2';
+
+            task.subtasks.forEach(function (st) {
+              const rowLabel = document.createElement('label');
+              rowLabel.className = 'flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition';
+
+              const cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.checked = !!state.checked[st.id];
+              cb.className = 'mt-0.5 w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0';
+              cb.addEventListener('change', function () {
+                state.checked[st.id] = cb.checked;
+                saveState();
+                renderAll();
+              });
+
+              const txt = document.createElement('span');
+              txt.className = 'text-xs sm:text-sm leading-snug ' + (state.checked[st.id] ? 'line-through text-slate-400' : 'text-slate-700');
+              txt.textContent = st.text;
+
+              rowLabel.appendChild(cb);
+              rowLabel.appendChild(txt);
+              subList.appendChild(rowLabel);
+            });
+
+            body.appendChild(subList);
+
+            // Actual Date & Notes Row
+            const metaInputs = document.createElement('div');
+            metaInputs.className = 'grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-2.5 pt-2 border-t border-slate-100';
+
+            const dateWrap = document.createElement('div');
+            const dateLbl = document.createElement('label');
+            dateLbl.className = 'block text-[11px] font-medium text-slate-500 mb-1';
+            dateLbl.textContent = 'Ngày xong thực tế';
+            const dateInput = document.createElement('input');
+            dateInput.type = 'date';
+            dateInput.value = state.actualDates[task.id] || '';
+            dateInput.className = 'w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500';
+            dateInput.addEventListener('change', function () {
+              state.actualDates[task.id] = dateInput.value;
+              saveState();
+            });
+            dateWrap.appendChild(dateLbl);
+            dateWrap.appendChild(dateInput);
+
+            const noteWrap = document.createElement('div');
+            const noteLbl = document.createElement('label');
+            noteLbl.className = 'block text-[11px] font-medium text-slate-500 mb-1';
+            noteLbl.textContent = 'Ghi chú công trình (thợ, vật tư, ngày mưa...)';
+            const noteInput = document.createElement('input');
+            noteInput.type = 'text';
+            noteInput.placeholder = 'Ví dụ: Đã cọc 30% cửa Xingfa, mưa nghỉ 1 ngày...';
+            noteInput.value = state.notes[task.id] || '';
+            noteInput.className = 'w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500';
+            noteInput.addEventListener('input', function () {
+              state.notes[task.id] = noteInput.value;
+              saveState();
+            });
+            noteWrap.appendChild(noteLbl);
+            noteWrap.appendChild(noteInput);
+
+            metaInputs.appendChild(dateWrap);
+            metaInputs.appendChild(noteWrap);
+            body.appendChild(metaInputs);
+
+            card.appendChild(body);
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderStage2() {
+        const list = document.getElementById('stage2-list');
+        list.replaceChildren();
+        let done = 0;
+
+        STAGE2_ITEMS.forEach(function (item) {
+          if (state.checked[item.id]) done++;
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer transition';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!state.checked[item.id];
+          cb.className = 'mt-0.5 w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0';
+          cb.addEventListener('change', function () {
+            state.checked[item.id] = cb.checked;
+            saveState();
+            renderStage2();
+          });
+
+          const txt = document.createElement('span');
+          txt.className = 'text-xs leading-snug ' + (state.checked[item.id] ? 'line-through text-slate-400' : 'text-slate-700');
+          txt.textContent = item.text;
+
+          label.appendChild(cb);
+          label.appendChild(txt);
+          list.appendChild(label);
+        });
+
+        document.getElementById('stage2-count').textContent = done + ' / ' + STAGE2_ITEMS.length + ' việc';
+      }
+
+      function renderAll() {
+        updateKpis();
+        renderGantt();
+        updatePhaseChart();
+        syncFilterButtons();
+        renderTaskCards();
+        renderStage2();
+      }
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.filter = btn.getAttribute('data-filter');
+          saveState();
+          syncFilterButtons();
+          renderTaskCards();
+        });
+      });
+
+      // Expand / Collapse all
+      document.getElementById('btn-expand-all').addEventListener('click', function () {
+        TASKS.forEach(function (t) { state.collapsed[t.id] = false; });
+        saveState();
+        renderTaskCards();
+      });
+      document.getElementById('btn-collapse-all').addEventListener('click', function () {
+        TASKS.forEach(function (t) { state.collapsed[t.id] = true; });
+        saveState();
+        renderTaskCards();
+      });
+
+      // Export JSON
+      document.getElementById('btn-export').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tien_do_nha_8x18m_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file sao lưu tiến độ (.json)');
+      });
+
+      // Import JSON
+      document.getElementById('input-import').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed && typeof parsed === 'object') {
+              state.checked = parsed.checked && typeof parsed.checked === 'object' ? parsed.checked : {};
+              state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+              state.actualDates = parsed.actualDates && typeof parsed.actualDates === 'object' ? parsed.actualDates : {};
+              state.collapsed = parsed.collapsed && typeof parsed.collapsed === 'object' ? parsed.collapsed : {};
+              saveState();
+              renderAll();
+              showToast('Đã khôi phục dữ liệu tiến độ thành công');
+            }
+          } catch (_) {
+            showToast('File JSON không hợp lệ');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset Modal
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('modal-cancel').addEventListener('click', function () {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('modal-confirm').addEventListener('click', function () {
+        state = { checked: {}, notes: {}, actualDates: {}, collapsed: {}, filter: 'all' };
+        saveState();
+        renderAll();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('Đã đặt lại toàn bộ tiến độ về mặc định');
+      });
+
+      loadState();
+      renderAxis();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

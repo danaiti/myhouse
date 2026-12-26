@@ -56,7 +56,7 @@
   <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
       <div>
-        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v196</span></div>
+        <div class="flex items-center gap-1.5"><h1 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Mô Hình 3D Nhà 8×18m (16,2m + 1,8m Rửa)</h1><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800 text-white">v205</span></div>
         <p class="text-[10px] sm:text-[11px] text-slate-600 leading-tight">Thửa đất 795,2 m² • Nền +1,5m (5 bậc) • Vườn phải +1,0m</p>
       </div>
       <button id="toggle-info-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
@@ -65,6 +65,9 @@
       <button id="toggle-budget-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer">
         Dự toán
       </button>
+      <a href="./theo_doi_tien_do_nha_8x18m.html" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 cursor-pointer whitespace-nowrap">
+        Tiến độ
+      </a>
     </div>
 
     <nav class="glass-panel rounded-xl p-1.5 pointer-events-auto flex items-center gap-1 overflow-x-auto max-w-full scrollbar-none" aria-label="Góc nhìn 3D">
@@ -310,15 +313,19 @@
     </div>
   </div>
 
-  <!-- Walk Mode Hint & On-screen Pad -->
-  <div id="walk-hud" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-xl px-3.5 py-2 hidden items-center gap-3">
-    <span class="hidden sm:inline text-[11px] font-medium text-slate-700">Đi bộ: kéo chuột để nhìn • phím <b>WASD / Mũi tên</b> hoặc nút:</span>
-    <div class="flex items-center gap-1">
-      <button id="walk-fwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▲</button>
-      <button id="walk-bwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▼</button>
-      <button id="walk-left" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">◀</button>
-      <button id="walk-right" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">▶</button>
-      <button id="walk-fov-btn" class="ml-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Góc: Mắt thật</button>
+  <!-- Walk Mode Hint & On-screen Pad (v197 Interactive Avatar + Doors + Sit/Lie + TV) -->
+  <div id="walk-hud" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 hidden flex-col items-center gap-1.5 max-w-[96vw]">
+    <div id="walk-actions" class="flex flex-wrap items-center justify-center gap-1.5 empty:hidden"></div>
+    <div class="glass-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+      <span class="hidden sm:inline text-[11px] font-medium text-slate-700">Đi bộ: kéo để nhìn • chạm cửa/TV để mở/bật • <b>WASD</b>:</span>
+      <div class="flex items-center gap-1">
+        <button id="walk-fwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▲</button>
+        <button id="walk-bwd" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">▼</button>
+        <button id="walk-left" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">◀</button>
+        <button id="walk-right" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">▶</button>
+        <button id="walk-cam-btn" class="ml-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-semibold whitespace-nowrap cursor-pointer">👤 Nhìn người</button>
+        <button id="walk-fov-btn" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Góc: Mắt thật</button>
+      </div>
     </div>
   </div>
 
@@ -1681,12 +1688,48 @@
         mul.position.set(0, gh / 2, 0); wg.add(mul);
       }
 
-      // Tính pháp tuyến hướng vào trong nhà (để đặt song bảo vệ & rèm 2 lớp đúng mặt trong!)
+      // Tính pháp tuyến hướng vào trong nhà (để đặt song bảo vệ & rèm 2 lớp đúng mặt trong, bệ đá cắt nước mưa đúng mặt ngoài!)
       const theta = -Math.atan2(dz, dx);
       const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
       const nx = Math.sin(theta), nz = Math.cos(theta);
       const dotToCenter = nx * (4.0 - mx) + nz * (8.0 - mz);
       const inSign = dotToCenter >= 0 ? 1 : -1;
+      const outSign = -inSign;
+
+      // v203: Bộ đôi Ô-văng mảnh hiện đại phía TRÊN (+26cm) & Bệ đá cắt nước mưa phía DƯỚI (+4,5cm) đồng bộ thẩm mỹ nhà mái Nhật
+      const matExtSill = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.38, metalness: 0.15 });
+      const matDripGroove = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.90 });
+      const matHoodTrim = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.20 });
+
+      // 1) Bệ đá dưới cửa sổ thanh gọn (dày 2,8 cm, đua +4,5 cm, vát dốc 4° + rãnh chỉ nhỏ giọt)
+      const extSill = new THREE.Mesh(new THREE.BoxGeometry(len + 0.08, 0.028, 0.135), matExtSill);
+      extSill.position.set(0, -0.012, outSign * 0.072);
+      extSill.rotation.x = outSign * 0.07;
+      extSill.castShadow = true; extSill.receiveShadow = true;
+      wg.add(extSill);
+      const dripGroove = new THREE.Mesh(new THREE.BoxGeometry(len + 0.06, 0.006, 0.010), matDripGroove);
+      dripGroove.position.set(0, -0.029, outSign * 0.122);
+      wg.add(dripGroove);
+
+      // 2) Ô-văng / Mái hắt thanh mảnh phía TRÊN cửa sổ (đua +26 cm, thừa 2 bên +10 cm, dày 6 cm sơn trắng đồng màu tường + nẹp viền ghi xám & rãnh cắt nước đáy)
+      const hoodLen = len + 0.20;
+      const hoodDepth = 0.26;
+      const hoodH = 0.060;
+      const hoodGrp = new THREE.Group();
+      hoodGrp.position.set(0, gh + hoodH / 2 + 0.005, outSign * (0.09 + hoodDepth / 2));
+      const hoodBody = new THREE.Mesh(new THREE.BoxGeometry(hoodLen, hoodH, hoodDepth), matWall);
+      hoodBody.rotation.x = outSign * 0.05; // Dốc nhẹ ra ngoài ~3° không đọng nước trên nóc ô-văng
+      hoodBody.castShadow = true; hoodBody.receiveShadow = true;
+      hoodGrp.add(hoodBody);
+      // Viền chỉ âm ghi xám mảnh chạy mép trước tạo điểm nhấn hiện đại (không bị thô như bê tông trần)
+      const hoodEdge = new THREE.Mesh(new THREE.BoxGeometry(hoodLen + 0.004, 0.018, 0.012), matHoodTrim);
+      hoodEdge.position.set(0, -hoodH / 2 + 0.009, outSign * (hoodDepth / 2 + 0.002));
+      hoodGrp.add(hoodEdge);
+      // Rãnh chỉ nhỏ giọt dưới đáy mép ngoài ô-văng cắt nước mưa triệt để
+      const hoodDrip = new THREE.Mesh(new THREE.BoxGeometry(hoodLen - 0.04, 0.006, 0.012), matDripGroove);
+      hoodDrip.position.set(0, -hoodH / 2 - 0.002, outSign * (hoodDepth / 2 - 0.028));
+      hoodGrp.add(hoodDrip);
+      wg.add(hoodGrp);
 
       // SONG CỬA SỔ AN TOÀN (thanh ngang thép hộp mảnh màu đen mờ đặt gọn mặt trong kính, cách nhau ~16cm)
       const barZ = inSign * 0.045;
@@ -1721,7 +1764,20 @@
       }
     }
 
-    function addDoorLeaf(hx, hz, width, angleRad, isGlass = false, doorH = 2.15, parentGrp = wallsGroup) {
+    // v197: Danh sách cửa có thể mở/đóng trong chế độ Đi bộ (KHÔNG bao gồm cửa sổ)
+    const interactiveDoors = [];
+    function registerInteractiveDoor(label, hx, hz, leaves, defaultOpen = true) {
+      const doorRec = { label, hx, hz, leaves, isOpen: defaultOpen };
+      leaves.forEach((lf) => {
+        lf.cur = defaultOpen ? lf.openAng : lf.closedAng;
+        lf.pivot.rotation.y = lf.cur;
+        lf.pivot.traverse((o) => { if (o.isMesh) o.userData.interactiveDoor = doorRec; });
+      });
+      interactiveDoors.push(doorRec);
+      return doorRec;
+    }
+
+    function addDoorLeaf(hx, hz, width, angleRad, isGlass = false, doorH = 2.15, parentGrp = wallsGroup, doorLabel = null, closedAng = null, openAng = null) {
       const pivot = new THREE.Group();
       pivot.position.set(hx - HW / 2, 0, hz);
       const mat = isGlass ? matGlass : matWoodMed;
@@ -1744,6 +1800,12 @@
       }
       pivot.rotation.y = angleRad;
       parentGrp.add(pivot);
+      if (doorLabel) {
+        const cAng = closedAng !== null ? closedAng : 0;
+        const oAng = openAng !== null ? openAng : angleRad;
+        registerInteractiveDoor(doorLabel, hx, hz, [{ pivot, closedAng: cAng, openAng: oAng }], true);
+      }
+      return pivot;
     }
 
     function addLuxuryMainDoor(zDoor, parentGrp) {
@@ -1810,9 +1872,16 @@
         });
         piv.rotation.y = openAngle;
         parentGrp.add(piv);
+        return piv;
       }
-      addCenterLeaf(x0 + sideW, 0.42);            // Cánh trái mở hé vào trong
-      addCenterLeaf(x1 - sideW, Math.PI - 0.42);  // Cánh phải mở hé vào trong
+      const pivL = addCenterLeaf(x0 + sideW, 0.42);            // Cánh trái mở hé vào trong
+      const pivR = addCenterLeaf(x1 - sideW, Math.PI - 0.42);  // Cánh phải mở hé vào trong
+      if (zDoor > 14.6) {
+        registerInteractiveDoor('Cửa chính 4 cánh', (x0 + x1) / 2, zDoor, [
+          { pivot: pivL, closedAng: 0, openAng: 0.95 },
+          { pivot: pivR, closedAng: Math.PI, openAng: Math.PI - 0.95 }
+        ], true);
+      }
 
       // RÈM 2 LỚP CỬA CHÍNH (VOAN TRẮNG + XÁM XANH) BÊN TRONG PHÒNG KHÁCH — HIỆN RA ĐẸP MẮT QUA 2 CÁNH KÍNH BÊN!
       const voanZ = zDoor - 0.16;
@@ -1857,13 +1926,13 @@
     // PA 2: khi lật gương, local x = 8.00 quay sang vườn sau nhà cũ -> mở cửa khu rửa tại x = 8.00, vách x = 0 kín!
     addWallSegment(0, -1.80, 0, 0, 0.18, 0, null, matWall, pa2WashDoorGrp);
     addWallSegment(8.00, -1.80, 8.00, -1.15, 0.18, 0, null, matWall, pa2WashDoorGrp);
-    addDoorLeaf(8.00, -1.15, 0.90, Math.PI * 0.25, true, 2.05, pa2WashDoorGrp);
+    addDoorLeaf(8.00, -1.15, 0.90, Math.PI * 0.25, true, 2.05, pa2WashDoorGrp, 'Cửa hông khu rửa', -Math.PI / 2, Math.PI * 0.20);
     addLintelWall(8.00, -1.15, 8.00, -0.25, 2.05, 0.18, pa2WashDoorGrp);
     addWallSegment(8.00, -0.25, 8.00, 0, 0.18, 0, null, matWall, pa2WashDoorGrp);
 
     // Top Rear Wall (z = 0, x = 0..8.00) với CỬA HẬU mở từ cuối hành lang (x=3.45..4.35) ra khu rửa!
     addWallSegment(0, 0, 3.45, 0, 0.20);
-    addDoorLeaf(3.45, 0, 0.88, Math.PI * 0.28, true);
+    addDoorLeaf(3.45, 0, 0.88, Math.PI * 0.28, true, 2.15, wallsGroup, 'Cửa ra khu rửa sau', 0, Math.PI * 0.45);
     addLintelWall(3.45, 0, 4.35, 0, 2.15, 0.20);
     addWallSegment(4.35, 0, 8.00, 0, 0.20);
 
@@ -1952,11 +2021,12 @@
         });
       }
 
-      // (B) Cửa gỗ-kính 2 cánh mở quay (60 + 60 cm, mở hé nhẹ 16° để nhìn thoáng vào P.Thờ)
+      // (B) Cửa gỗ-kính 2 cánh mở quay (60 + 60 cm, có thể đóng/mở trong chế độ Đi bộ)
+      const altarDoorLeaves = [];
       [
-        { zPivot: 13.56, dir: 1, ang: -0.26 },
-        { zPivot: 14.74, dir: -1, ang: 0.26 }
-      ].forEach(({ zPivot, dir, ang }) => {
+        { zPivot: 13.56, dir: 1, ang: -0.26, openAng: -1.15 },
+        { zPivot: 14.74, dir: -1, ang: 0.26, openAng: 1.15 }
+      ].forEach(({ zPivot, dir, ang, openAng }) => {
         const pivot = new THREE.Group();
         pivot.position.set(ex, 0, zPivot);
         pivot.rotation.y = ang;
@@ -1977,7 +2047,9 @@
         handle.position.set(0.035, 1.05, dir * (lw - 0.06)); pivot.add(handle);
         const handleBack = handle.clone(); handleBack.position.x = -0.035; pivot.add(handleBack);
         altarTwoLeafDoorGrp.add(pivot);
+        altarDoorLeaves.push({ pivot, closedAng: 0, openAng });
       });
+      registerInteractiveDoor('Cửa Phòng Thờ', 4.50, 14.15, altarDoorLeaves, true);
     })();
 
     // [PA B: VÀO P.THỜ TỪ THỀM / SẢNH CHÍNH]
@@ -2176,7 +2248,7 @@
     // 1. P. Ngủ 4 (3.30 × 3.60 m: x = 0..3.30, z = 0..3.60)
     addWallSegment(0, 3.60, 3.30, 3.60, 0.14);
     addWallSegment(3.30, 0, 3.30, 2.65, 0.14);
-    addDoorLeaf(3.30, 2.65, 0.85, -Math.PI * 0.72);
+    addDoorLeaf(3.30, 2.65, 0.85, -Math.PI * 0.72, false, 2.15, wallsGroup, 'Cửa PN4', -Math.PI / 2, -Math.PI * 0.86);
 
     // 2. KHU VỆ SINH CHIA ĐÔI THEO CHIỀU NGANG (tại x = 6.25m, mỗi bên 1,75×3,0m):
     //    - Bên trái (VS Chung — 2 BUỒNG RIÊNG, 2 CỬA ĐỀU MỞ TỪ HÀNH LANG):
@@ -2231,49 +2303,34 @@
     })();
     // Tường hành lang bên trái (x = 4.50) với 2 CỬA RIÊNG TÁCH BẠCH (đưa TOILET 0,9m ra sau, PHÒNG TẮM 2,1m ở trước!):
     addWallSegment(4.50, 0.00, 4.50, 0.12, 0.14);
-    addDoorLeaf(4.50, 0.12, 0.66, -Math.PI * 0.26); // Cửa 1: Buồng Toilet 90cm ở phía sau (z=0.12..0.78)
+    addDoorLeaf(4.50, 0.12, 0.66, -Math.PI * 0.26, false, 2.15, wallsGroup, 'Cửa Buồng Toilet', -Math.PI / 2, -Math.PI * 0.10); // Cửa 1: Buồng Toilet 90cm
     addWallSegment(4.50, 0.78, 4.50, 1.85, 0.14);   // Mảng tường kín >1,0m tách rõ 2 cửa!
-    addDoorLeaf(4.50, 1.85, 0.74, -Math.PI * 0.26); // Cửa 2: Phòng Tắm 2,1m ở phía trước (z=1.85..2.60)
+    addDoorLeaf(4.50, 1.85, 0.74, -Math.PI * 0.26, false, 2.15, wallsGroup, 'Cửa Phòng Tắm', -Math.PI / 2, -Math.PI * 0.10); // Cửa 2: Phòng Tắm 2,1m
     addWallSegment(4.50, 2.60, 4.50, 3.00, 0.14);
     // Vách ngăn kín giữa Buồng Toilet (sau) và Phòng Tắm (trước) tại z = 0.90m
     addWallSegment(4.50, 0.90, 6.25, 0.90, 0.12);
     // Tường dưới (z = 3.00): kín đoạn Toilet chung, mở cửa WC Master bên phải
     addWallSegment(4.50, 3.00, 6.45, 3.00, 0.14);
-    addDoorLeaf(6.45, 3.00, 0.76, Math.PI * 0.32); // Cửa WC Master mở vào P. Ngủ 3!
+    addDoorLeaf(6.45, 3.00, 0.76, Math.PI * 0.32, false, 2.15, wallsGroup, 'Cửa WC Master', 0, Math.PI * 0.46); // Cửa WC Master
     addWallSegment(7.25, 3.00, 8.00, 3.00, 0.14);
 
     // 3. P. Ngủ 3 Master (3.50 × 4.80 m: z = 3.00..7.80)
     addWallSegment(4.50, 3.00, 4.50, 4.05, 0.14);
-    addDoorLeaf(4.50, 4.05, 0.85, -Math.PI * 0.28);
+    addDoorLeaf(4.50, 4.05, 0.85, -Math.PI * 0.28, false, 2.15, wallsGroup, 'Cửa PN3 Master', -Math.PI / 2, -Math.PI * 0.10);
     addWallSegment(4.50, 4.95, 4.50, 7.80, 0.14);
     addWallSegment(4.50, 7.80, 8.00, 7.80, 0.14);
 
     // 4. Cầu thang chữ U (3.50 × 2.20 m: z = 7.80..10.00) & Cửa P. Ngủ 1 tại cầu thang (z = 10.00)
     addWallSegment(4.50, 10.00, 4.62, 10.00, 0.14);
-    addDoorLeaf(4.62, 10.00, 0.84, -Math.PI * 0.30);
+    addDoorLeaf(4.62, 10.00, 0.84, -Math.PI * 0.30, false, 2.15, wallsGroup, 'Cửa PN1', 0, -Math.PI * 0.46);
 
-    // v127: 3 Ô KÍNH MỞ LẬT ĐỐI LƯU TRÊN ĐỈNH CỬA 3 PHÒNG NGỦ (+2,18..2,52m) — phá túi gió cụt khi ngủ bật quạt!
-    (function addBedroomTransomVents() {
-      const matTrFrame = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.45 });
-      const matTrGlass = new THREE.MeshPhysicalMaterial({ color: 0xcffafe, transparent: true, opacity: 0.48, roughness: 0.12 });
-      const addTransom = (lx, lz, w, rotY) => {
-        const tg = new THREE.Group();
-        tg.position.set(lx - HW / 2, 2.34, lz);
-        tg.rotation.y = rotY;
-        // Khung nhôm bao ô thoáng (dày hơn tường 14cm một chút để hiển thị sắc nét hai mặt)
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.34, 0.165), matTrFrame);
-        tg.add(frame);
-        // Cánh kính mở lật nghiêng 18° tạo khe thoát khí nóng lên hành lang -> đỉnh cầu thang
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 0.26, 0.02), matTrGlass);
-        pane.rotation.x = 0.30;
-        pane.position.z = 0.05;
-        tg.add(pane);
-        wallsGroup.add(tg);
-      };
-      addTransom(3.30, 3.075, 0.85, Math.PI / 2); // PN4 (Phòng Mẹ)
-      addTransom(4.50, 4.475, 0.85, Math.PI / 2); // PN3 Master
-      addTransom(5.04, 10.00, 0.84, 0);           // PN1 (Em trai)
-    })();
+    // v202: Bỏ hoàn toàn ô thoáng trên 3 cửa phòng ngủ — xây tường đặc kín xuống thẳng đỉnh khung cửa (+2,15m) cho toàn bộ 6 cửa nội thất!
+    addLintelWall(3.30, 2.65, 3.30, 3.60, 2.15, 0.14);   // Trên cửa PN4
+    addLintelWall(4.50, 4.05, 4.50, 4.95, 2.15, 0.14);   // Trên cửa PN3 Master
+    addLintelWall(4.62, 10.00, 5.50, 10.00, 2.15, 0.14); // Trên cửa PN1
+    addLintelWall(4.50, 0.12, 4.50, 0.78, 2.15, 0.14);   // Trên cửa Buồng Toilet
+    addLintelWall(4.50, 1.85, 4.50, 2.60, 2.15, 0.14);   // Trên cửa Phòng Tắm chung
+    addLintelWall(6.45, 3.00, 7.25, 3.00, 2.15, 0.14);   // Trên cửa WC Master
     addWallSegment(5.50, 10.00, 8.00, 10.00, 0.14);
 
     // 5. P. Ngủ 1 (3.50 × 3.40 m: z = 10.00..13.40) — SOLID LEFT WALL FOR TV!
@@ -2554,7 +2611,39 @@
     houseGroup.add(hBox(7.34, 10.22, 0.44, 0.44, 0.48, FLOOR_Y, matWoodDark));        // Táp đầu giường PN1 bên cửa
     houseGroup.add(hBox(5.55, 12.76, 2.25, 0.54, 2.15, FLOOR_Y, matWoodMed));         // Tủ quần áo cánh lùa chắn hậu Ban Thờ
     houseGroup.add(hBox(4.60, 10.76, 0.28, 1.68, 0.24, FLOOR_Y + 0.34, matWoodMed));  // Kệ tivi treo chính diện giường
-    houseGroup.add(hBox(4.60, 10.96, 0.06, 1.28, 0.74, FLOOR_Y + 0.92, matScreen));   // Tivi 55 inch chính diện giường
+    const interactiveTvs = [];
+    function makeTvScreenMat() {
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 288;
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 288);
+      g.addColorStop(0, '#0ea5e9'); g.addColorStop(0.55, '#38bdf8'); g.addColorStop(0.56, '#059669'); g.addColorStop(1, '#064e3b');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 288);
+      // Mặt trời & núi non phong cảnh 4K
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(395, 72, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.moveTo(0, 175); ctx.lineTo(130, 95); ctx.lineTo(260, 165); ctx.lineTo(370, 105); ctx.lineTo(512, 175); ctx.lineTo(512, 288); ctx.lineTo(0, 288); ctx.fill();
+      ctx.fillStyle = 'rgba(15,23,42,0.52)'; ctx.fillRect(20, 224, 472, 46);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('SMART TV 4K • ĐANG PHÁT PHIM / THỜI SỰ', 36, 253);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      return {
+        off: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.14, metalness: 0.35 }),
+        on: new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.92, roughness: 0.12 })
+      };
+    }
+    const tvMatsShared = makeTvScreenMat();
+    function registerInteractiveTv(label, mesh, lx, ly, lz, lightOffsetX) {
+      const tvLight = new THREE.PointLight(0x93c5fd, 0.0, 4.2, 1.8);
+      tvLight.position.set(lx + lightOffsetX - HW / 2, FLOOR_Y + ly, lz);
+      houseGroup.add(tvLight);
+      const rec = { label, mesh, light: tvLight, lx, lz, isOn: false };
+      mesh.userData.interactiveTv = rec;
+      interactiveTvs.push(rec);
+      return rec;
+    }
+    const pn1TvMesh = hBox(4.60, 10.96, 0.06, 1.28, 0.74, FLOOR_Y + 0.92, tvMatsShared.off);
+    houseGroup.add(pn1TvMesh);
+    registerInteractiveTv('TV Phòng Ngủ 1', pn1TvMesh, 4.63, 1.28, 11.60, 0.35);
 
     // P. Thờ (z=13.40..16.20 — 3,50×2,80m): Tùy chọn hướng Ban Thờ Tây Nam (tựa tường sau) vs Đông Nam (tựa tường trái, vuông góc cửa sổ!)
     const altarSouthWestGrp = new THREE.Group(); houseGroup.add(altarSouthWestGrp);
@@ -2691,7 +2780,7 @@
         }
 
         const tex = new THREE.CanvasTexture(cv);
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.encoding = THREE.sRGBEncoding;
         tex.anisotropy = 4;
         return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.48, metalness: 0.04 });
       }
@@ -2728,7 +2817,7 @@
         ctx.stroke();
 
         const tex = new THREE.CanvasTexture(cv);
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.encoding = THREE.sRGBEncoding;
         tex.anisotropy = 4;
         return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.50, metalness: 0.04, side: THREE.DoubleSide });
       }
@@ -3116,10 +3205,55 @@
       const ceilY = FLOOR_Y + 3.59;
       const porchCeilY = FLOOR_Y + 3.59;
 
-      // 1) Phòng Khách (v195): Bỏ hoàn toàn hình nón giả — dùng 4 SpotLight thật đặt tại 4 đèn ống bơ góc chiếu thẳng xuống sàn + 1 đèn tuýp LED sofa (pk_main) & 2 SpotLight rọi vách TV (pk_tv)
+      // v204: 2 mẫu đèn theo ảnh tham chiếu — (1) Đèn rọi ray đen mờ có khớp xoay nghiêng cho vách TV; (2) Đèn hộp vuông vỏ gỗ sồi sáng (Japandi) cho 4 bóng P.Khách & 4 bóng PN3 Master
+      const matWoodLampBox = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.58, metalness: 0.04 });
+      const matTrackBlack  = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.36, metalness: 0.45 });
+      const geoSqWoodBox   = new THREE.BoxGeometry(0.115, 0.086, 0.115);
+      const geoSqRecess    = new THREE.CylinderGeometry(0.040, 0.036, 0.012, 18);
+      const geoSqLens      = new THREE.CylinderGeometry(0.033, 0.033, 0.010, 18);
+
+      function addSquareWoodDownlight(lx, lz, yTop, zoneId) {
+        const g = new THREE.Group();
+        g.position.set(lx - HW / 2, yTop - 0.043, lz);
+        const box = new THREE.Mesh(geoSqWoodBox, matWoodLampBox);
+        box.castShadow = true; g.add(box);
+        const recess = new THREE.Mesh(geoSqRecess, matTrackBlack);
+        recess.position.y = -0.040; g.add(recess);
+        const lens = new THREE.Mesh(geoSqLens, lightZones[zoneId].mats[0]);
+        lens.position.y = -0.044; g.add(lens);
+        ceilingLightsGroup.add(g);
+      }
+
+      // Thanh ray đen mờ chạy dọc trần trước vách TV (lx = 4.16, dài 2,30m) + 2 đầu đèn rọi ray trụ đen xoay góc nghiêng (Ảnh 1)
+      {
+        const trackRail = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.022, 2.30), matTrackBlack);
+        trackRail.position.set(4.16 - HW / 2, ceilY - 0.011, 11.60);
+        ceilingLightsGroup.add(trackRail);
+      }
+      function addTrackSpotlight(lx, lz, yTop, zoneId) {
+        const g = new THREE.Group();
+        g.position.set(lx - HW / 2, yTop - 0.022, lz);
+        // Đế gài thanh ray + khớp xoay đứng
+        const adapter = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.026, 0.085), matTrackBlack);
+        adapter.position.y = -0.013; g.add(adapter);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.055, 10), matTrackBlack);
+        stem.position.y = -0.045; g.add(stem);
+        // Thân ống rọi trụ đen mờ nghiêng ~28° hướng vào vách TV (+X)
+        const headPivot = new THREE.Group();
+        headPivot.position.y = -0.085;
+        headPivot.rotation.z = 0.48; // Nghiêng ~28° rọi thẳng vào vách TV
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.037, 0.135, 18), matTrackBlack);
+        barrel.castShadow = true; headPivot.add(barrel);
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.010, 16), lightZones[zoneId].mats[0]);
+        lens.position.y = -0.066; headPivot.add(lens);
+        g.add(headPivot);
+        ceilingLightsGroup.add(g);
+      }
+
+      // 1) Phòng Khách (v204): 4 đèn hộp vuông vỏ gỗ sồi sáng (Ảnh 2) + 1 tuýp LED sofa (pk_main) & 2 đèn rọi ray đen mờ (Ảnh 1, pk_tv)
       [0.95, 3.55].forEach((lx) => {
         [9.85, 13.65].forEach((lz) => {
-          addDownlight(lx, lz, ceilY, 'pk_main');
+          addSquareWoodDownlight(lx, lz, ceilY, 'pk_main');
           const sp = new THREE.SpotLight(0xfff5e4, 0.95, 6.2, 1.05, 0.85, 1.5);
           sp.position.set(lx - HW / 2, ceilY - 0.12, lz);
           sp.target.position.set(lx - HW / 2, FLOOR_Y, lz);
@@ -3139,15 +3273,15 @@
         housePointLights.push(recTube);
         lightZones['pk_main'].lights.push(recTube);
       }
-      // 2 đèn ống bơ rọi vách TV (v196): đặt cách tường đúng ~18 cm (lx=4.24 so với mặt tường 4.42) -> đỉnh vệt sáng bắt cao sát trần!
+      // 2 đèn rọi ray đen mờ xoay góc chiếu cao vào vách TV
       [10.75, 12.45].forEach((lz) => {
-        addDownlight(4.24, lz, ceilY, 'pk_tv');
-        const spot = new THREE.SpotLight(0xffcf82, 1.55, 5.0, 0.76, 0.72, 1.55);
-        spot.position.set(4.24 - HW / 2, ceilY - 0.08, lz);
+        addTrackSpotlight(4.16, lz, ceilY, 'pk_tv');
+        const spot = new THREE.SpotLight(0xffcf82, 1.65, 5.2, 0.72, 0.72, 1.5);
+        spot.position.set(4.18 - HW / 2, ceilY - 0.14, lz);
         spot.target.position.set(4.42 - HW / 2, FLOOR_Y + 2.35, lz);
         houseGroup.add(spot);
         houseGroup.add(spot.target);
-        const rec = { light: spot, base: 1.55, zoneId: 'pk_tv' };
+        const rec = { light: spot, base: 1.65, zoneId: 'pk_tv' };
         housePointLights.push(rec);
         lightZones['pk_tv'].lights.push(rec);
       });
@@ -3220,7 +3354,7 @@
         ctx.closePath();
         ctx.fill();
         const tex = new THREE.CanvasTexture(cv);
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
       const matWashUp = new THREE.MeshBasicMaterial({ map: makeWallWashTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
@@ -3297,7 +3431,7 @@
 
       // 6) 3 Phòng ngủ + Khu rửa sau + 2 WC
       addWallLedTube(4.58, 2.60, 11.75, Math.PI / 2, 1.20, 'pn1');
-      [[5.25, 3.85], [7.25, 3.85], [5.25, 6.95], [7.25, 6.95]].forEach(([x, z]) => addDownlight(x, z, ceilY, 'pn3'));
+      [[5.25, 3.85], [7.25, 3.85], [5.25, 6.95], [7.25, 6.95]].forEach(([x, z]) => addSquareWoodDownlight(x, z, ceilY, 'pn3'));
       addWallLedTube(0.11, 2.58, 11.75, Math.PI / 2, 1.20, 'pk_main');
       addWallLedTube(3.21, 2.58, 1.35, -Math.PI / 2, 1.20, 'pn4');
       addWallLedTube(4.00, 2.45, -0.10, Math.PI, 1.20, 'wc_wash');
@@ -3953,7 +4087,9 @@
 
       // Tivi 75 inch căn đúng tâm z=11,70m, hạ nhẹ xuống cốt +0,80m (cách Soundbar 12,8cm gọn mắt, đúng tầm mắt ngồi sofa!)
       const tvW = 1.68;
-      houseGroup.add(hBox(4.365, centerZ - tvW / 2, 0.045, tvW, 0.95, FLOOR_Y + 0.80, matScreen, true));
+      const lrTvMesh = hBox(4.365, centerZ - tvW / 2, 0.045, tvW, 0.95, FLOOR_Y + 0.80, tvMatsShared.off, true);
+      houseGroup.add(lrTvMesh);
+      registerInteractiveTv('TV Phòng Khách 75"', lrTvMesh, 4.38, 1.28, centerZ, -0.45);
     })();
     // v103: Sofa chữ L gọn (Băng dài 3,75m áp sát kệ lam z=9,05..12,80 + cạnh ngắn chỉ 1 KHỐI VUÔNG 85×85cm!)
     // Giữ nguyên Phòng Khách rộng 6,10m, có điểm tựa khít kệ lam, lối đi cực thoáng (~2,7m) & tầm nhìn phủ trọn TV!
@@ -4283,7 +4419,7 @@
         }
         const tex = new THREE.CanvasTexture(cv);
         tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.encoding = THREE.sRGBEncoding;
         tex.anisotropy = 8;
         matTile.map = tex;
         matTile.bumpMap = tex;
@@ -5497,6 +5633,293 @@
 
     // Walk mode state
     const walkPos = new THREE.Vector3(HX + 2.2, FLOOR_Y + 1.62, HZ + 16.8);
+    // v197: Người 3D chuyển động thực tế trong chế độ Đi bộ (cao 1,68m — đi, ngồi ghế, nằm giường, bật TV, mở/đóng cửa)
+    let walkThirdPerson = true;   // true = Nhìn người (góc thứ 3), false = Mắt thật (góc thứ 1)
+    let walkPose = 'stand';       // 'stand' | 'sit' | 'lie'
+    let activeSpot = null;
+    let walkCycle = 0;
+
+    function houseLocalToWorld(lx, ly, lz) {
+      const signX = houseGroup.scale.x; // -1 cho PA 2, +1 cho PA 1
+      const wx = houseGroup.position.x + (lx - HW / 2) * signX;
+      const wy = houseGroup.position.y + ly;
+      const wz = houseGroup.position.z + lz;
+      return new THREE.Vector3(wx, wy, wz);
+    }
+
+    const walkAvatar = (function buildWalkAvatar() {
+      const root = new THREE.Group();
+      // Helper tạo khối Capsule bo tròn 2 đầu tương thích 100% Three.js r128
+      function makeCapsule(r, len, mat, seg = 14) {
+        const g = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
+        cyl.castShadow = true; g.add(cyl);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(r, seg, 10), mat);
+        top.position.y = len / 2; top.castShadow = true; g.add(top);
+        const bot = new THREE.Mesh(new THREE.SphereGeometry(r, seg, 10), mat);
+        bot.position.y = -len / 2; bot.castShadow = true; g.add(bot);
+        return g;
+      }
+      const matSkin   = new THREE.MeshStandardMaterial({ color: 0xf5cba7, roughness: 0.55 });
+      const matHair   = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.68 });
+      const matShirt  = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.62 }); // Áo sơ mi / polo trắng kem thanh lịch
+      const matCollar = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.60 });
+      const matBelt   = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.45 });
+      const matPants  = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 }); // Quần âu / kaki xám than
+      const matShoe   = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42 });
+      const matSole   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.80 });
+      const matEye    = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.20 });
+
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      // Tâm hông ở y = 0.89m (tổng chiều cao ~1,68m tỷ lệ chuẩn người thật)
+      const pelvis = new THREE.Group();
+      pelvis.position.y = 0.89;
+      bodyPivot.add(pelvis);
+
+      // Hông bo tròn + thắt lưng gọn
+      const hips = makeCapsule(0.115, 0.08, matPants, 16);
+      hips.scale.set(1.22, 0.85, 0.78);
+      hips.position.y = 0.01; hips.castShadow = true;
+      pelvis.add(hips);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.148, 0.032, 18), matBelt);
+      belt.scale.set(1.0, 1.0, 0.68);
+      belt.position.y = 0.08;
+      pelvis.add(belt);
+
+      // Thân trên bo mềm dạng vai rộng - eo thon (không còn khối hộp thô!)
+      const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.135, 0.22, 18), matShirt);
+      waist.scale.set(1.04, 1.0, 0.66);
+      waist.position.y = 0.19; waist.castShadow = true;
+      pelvis.add(waist);
+
+      const chest = makeCapsule(0.135, 0.14, matShirt, 18);
+      chest.scale.set(1.24, 1.0, 0.72);
+      chest.position.y = 0.36; chest.castShadow = true;
+      pelvis.add(chest);
+
+      // Cổ áo bẻ nhẹ & cổ người thon gọn
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.018, 8, 18), matCollar);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0, 0.505, 0);
+      pelvis.add(collar);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 14), matSkin);
+      neck.position.y = 0.54; pelvis.add(neck);
+
+      // Đầu dáng oval tự nhiên + tai + tóc layer + khuôn mặt tối giản thân thiện
+      const headGrp = new THREE.Group();
+      headGrp.position.set(0, 0.665, 0);
+      pelvis.add(headGrp);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 22, 18), matSkin);
+      head.scale.set(0.92, 1.12, 0.98);
+      head.castShadow = true;
+      headGrp.add(head);
+
+      // Hai tai nhỏ gọn
+      [-1, 1].forEach((side) => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), matSkin);
+        ear.scale.set(0.55, 1.2, 0.8);
+        ear.position.set(side * 0.095, -0.005, 0.005);
+        headGrp.add(ear);
+      });
+
+      // Tóc ngắn hiện đại ôm form đầu (nắp trên + phần gáy + mái rẽ nhẹ)
+      const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.111, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), matHair);
+      hairTop.scale.set(0.96, 1.10, 1.04);
+      hairTop.position.set(0, 0.015, 0.008);
+      headGrp.add(hairTop);
+
+      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.106, 16, 12, 0, Math.PI, Math.PI * 0.25, Math.PI * 0.45), matHair);
+      hairBack.scale.set(0.94, 1.06, 1.0);
+      hairBack.position.set(0, 0.0, 0.012);
+      headGrp.add(hairBack);
+
+      const hairBang = makeCapsule(0.026, 0.085, matHair, 10);
+      hairBang.rotation.z = Math.PI / 2 - 0.14;
+      hairBang.position.set(0.012, 0.078, -0.082);
+      headGrp.add(hairBang);
+
+      // Đôi mắt + mũi nhẹ quay về -Z (hướng nhìn tới trước)
+      [-1, 1].forEach((side) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), matEye);
+        eye.position.set(side * 0.036, 0.008, -0.095);
+        headGrp.add(eye);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.006, 0.008), matHair);
+        brow.position.set(side * 0.036, 0.028, -0.095);
+        headGrp.add(brow);
+      });
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.028, 8), matSkin);
+      nose.rotation.x = -Math.PI / 2;
+      nose.position.set(0, -0.012, -0.104);
+      headGrp.add(nose);
+
+      // Tay áo ngắn gọn + cẳng tay da tự nhiên + bàn tay bo tròn
+      function makeArm(side) {
+        const sh = new THREE.Group();
+        sh.position.set(side * 0.195, 0.445, 0);
+        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), matShirt);
+        sh.add(shoulderCap);
+        const sleeve = makeCapsule(0.044, 0.14, matShirt, 12);
+        sleeve.position.y = -0.09; sleeve.castShadow = true; sh.add(sleeve);
+        const forearm = makeCapsule(0.034, 0.25, matSkin, 12);
+        forearm.position.set(0, -0.31, -0.015);
+        forearm.rotation.x = 0.08;
+        forearm.castShadow = true; sh.add(forearm);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), matSkin);
+        hand.scale.set(0.85, 1.15, 0.72);
+        hand.position.set(0, -0.47, -0.028); sh.add(hand);
+        pelvis.add(sh);
+        return sh;
+      }
+      const armL = makeArm(-1), armR = makeArm(1);
+
+      // Đùi & bắp chân dạng Capsule thon dần + giày sneaker trắng đế tối
+      function makeLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.092, -0.01, 0);
+        const thigh = makeCapsule(0.058, 0.34, matPants, 14);
+        thigh.position.y = -0.21; thigh.castShadow = true; hip.add(thigh);
+        const knee = new THREE.Group();
+        knee.position.y = -0.43;
+        const shin = makeCapsule(0.045, 0.33, matPants, 14);
+        shin.position.y = -0.20; shin.castShadow = true; knee.add(shin);
+        // Giày sneaker bo mũi mềm
+        const shoeGrp = new THREE.Group();
+        shoeGrp.position.set(0, -0.425, -0.035);
+        const upper = makeCapsule(0.044, 0.11, matShoe, 12);
+        upper.rotation.x = Math.PI / 2;
+        upper.scale.set(1.0, 1.0, 0.78);
+        upper.position.y = 0.015; upper.castShadow = true; shoeGrp.add(upper);
+        const sole = makeCapsule(0.046, 0.115, matSole, 12);
+        sole.rotation.x = Math.PI / 2;
+        sole.scale.set(1.02, 1.02, 0.32);
+        sole.position.y = -0.012; shoeGrp.add(sole);
+        knee.add(shoeGrp);
+        hip.add(knee);
+        pelvis.add(hip);
+        return { hip, knee };
+      }
+      const legL = makeLeg(-1), legR = makeLeg(1);
+
+      root.visible = false;
+      scene.add(root);
+      return { root, bodyPivot, pelvis, armL, armR, legL, legR };
+    })();
+
+    // Điểm tương tác Ngồi ghế & Nằm giường (tọa độ local trong houseGroup — tự động đảo theo PA 1 / PA 2)
+    const walkInteractSpots = [
+      { id: 'sofa',    kind: 'sit', label: 'Ngồi Sofa',        lx: 0.78, lz: 11.40, seatY: 0.44, faceLocalDir: [1, 0] },
+      { id: 'dining',  kind: 'sit', label: 'Ngồi bàn ăn',      lx: 1.52, lz: 6.23,  seatY: 0.45, faceLocalDir: [1, 0] },
+      { id: 'bed_pn3', kind: 'lie', label: 'Nằm giường PN3',   lx: 5.66, lz: 6.72,  bedY: 0.62,  headDirLocal: [0, 1] },
+      { id: 'bed_pn1', kind: 'lie', label: 'Nằm giường PN1',   lx: 6.82, lz: 11.60, bedY: 0.62,  headDirLocal: [1, 0] },
+      { id: 'bed_pn4', kind: 'lie', label: 'Nằm giường PN4',   lx: 1.08, lz: 1.12,  bedY: 0.62,  headDirLocal: [0, -1] }
+    ];
+
+    function toggleDoor(d) {
+      d.isOpen = !d.isOpen;
+    }
+    function toggleTv(tv) {
+      tv.isOn = !tv.isOn;
+      tv.mesh.material = tv.isOn ? tvMatsShared.on : tvMatsShared.off;
+      tv.light.intensity = tv.isOn ? (isDusk ? 1.1 : 0.45) : 0.0;
+    }
+    function enterSpot(spot) {
+      activeSpot = spot;
+      walkPose = spot.kind;
+      const wp = houseLocalToWorld(spot.lx, 0, spot.lz);
+      walkPos.x = wp.x;
+      walkPos.z = wp.z;
+      const sx = houseGroup.scale.x;
+      if (spot.kind === 'sit') {
+        const dx = spot.faceLocalDir[0] * sx, dz = spot.faceLocalDir[1];
+        walkYaw = Math.atan2(-dx, -dz);
+        walkPitch = -0.04;
+      } else {
+        // Nằm: chân hướng ngược hướng đầu
+        const fx = -spot.headDirLocal[0] * sx, fz = -spot.headDirLocal[1];
+        walkYaw = Math.atan2(-fx, -fz);
+        walkPitch = -0.08;
+      }
+    }
+    function standUpFromSpot() {
+      if (!activeSpot) return;
+      // Bước nhẹ ra mép ghế/giường để không bị kẹt trong nệm
+      const fwd = new THREE.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
+      if (activeSpot.kind === 'sit') walkPos.addScaledVector(fwd, 0.55);
+      walkPose = 'stand';
+      activeSpot = null;
+    }
+
+    let lastActionKey = '';
+    const walkActionsEl = document.getElementById('walk-actions');
+    function updateWalkActionBar() {
+      if (!walkActionsEl || mode !== 'walk') return;
+      const btns = [];
+      // 1) Đứng dậy nếu đang ngồi/nằm
+      if (walkPose !== 'stand') {
+        btns.push({ key: 'stand', text: '🧍 Đứng dậy', cls: 'bg-amber-100 border-amber-300 text-amber-950', fn: standUpFromSpot });
+      } else {
+        // Tìm ghế/giường gần nhất (< 2.2m)
+        let bestSpot = null, bestD = 2.25;
+        walkInteractSpots.forEach((sp) => {
+          const wp = houseLocalToWorld(sp.lx, 0, sp.lz);
+          const dist = Math.hypot(walkPos.x - wp.x, walkPos.z - wp.z);
+          if (dist < bestD) { bestD = dist; bestSpot = sp; }
+        });
+        if (bestSpot) {
+          const ico = bestSpot.kind === 'sit' ? '🪑' : '🛏️';
+          btns.push({ key: 'spot_' + bestSpot.id, text: `${ico} ${bestSpot.label}`, cls: 'bg-emerald-700 text-white border-emerald-800', fn: () => enterSpot(bestSpot) });
+        }
+      }
+      // 2) Cửa gần nhất (< 1.85m, trừ cửa sổ)
+      let bestDoor = null, bestDD = 1.90;
+      interactiveDoors.forEach((d) => {
+        if (!d.leaves[0] || !isActuallyVisible(d.leaves[0].pivot)) return;
+        const wp = houseLocalToWorld(d.hx, 0, d.hz);
+        const dist = Math.hypot(walkPos.x - wp.x, walkPos.z - wp.z);
+        if (dist < bestDD) { bestDD = dist; bestDoor = d; }
+      });
+      if (bestDoor) {
+        btns.push({
+          key: 'door_' + bestDoor.label + '_' + bestDoor.isOpen,
+          text: `${bestDoor.isOpen ? '🚪 Đóng' : '🚪 Mở'} ${bestDoor.label}`,
+          cls: 'bg-white text-slate-900 border-slate-300',
+          fn: () => toggleDoor(bestDoor)
+        });
+      }
+      // 3) TV gần nhất (< 4.8m — bật được ngay khi ngồi sofa hoặc nằm PN1!)
+      let bestTv = null, bestTD = 4.8;
+      interactiveTvs.forEach((tv) => {
+        const wp = houseLocalToWorld(tv.lx, 0, tv.lz);
+        const dist = Math.hypot(walkPos.x - wp.x, walkPos.z - wp.z);
+        if (dist < bestTD) { bestTD = dist; bestTv = tv; }
+      });
+      if (bestTv) {
+        btns.push({
+          key: 'tv_' + bestTv.label + '_' + bestTv.isOn,
+          text: `${bestTv.isOn ? '📺 Tắt' : '📺 Bật'} ${bestTv.label}`,
+          cls: bestTv.isOn ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-slate-900 border-slate-300',
+          fn: () => toggleTv(bestTv)
+        });
+      }
+
+      const keySig = btns.map((b) => b.key).join('|');
+      if (keySig === lastActionKey) return;
+      lastActionKey = keySig;
+      walkActionsEl.innerHTML = '';
+      btns.forEach((b) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `px-2.5 py-1 rounded-full border shadow-sm text-[11px] font-semibold whitespace-nowrap cursor-pointer ${b.cls}`;
+        el.textContent = b.text;
+        el.addEventListener('click', (ev) => { ev.stopPropagation(); b.fn(); lastActionKey = ''; updateWalkActionBar(); });
+        walkActionsEl.appendChild(el);
+      });
+    }
     let walkYaw = 0;       // facing -Z (into house from front porch)
     let walkPitch = -0.05;
     const keys = {};
@@ -5520,15 +5943,24 @@
       const walkHud = document.getElementById('walk-hud');
       if (name === 'walk') {
         mode = 'walk';
-        walkPos.set(HX + 2.3, FLOOR_Y + 1.62, HZ + 16.8);
+        const startWp = houseLocalToWorld(2.25, 0, 14.15);
+        walkPos.set(startWp.x, FLOOR_Y + 1.62, startWp.z);
         walkYaw = 0;
-        walkPitch = -0.03;
+        walkPitch = -0.06;
+        walkPose = 'stand';
+        activeSpot = null;
+        walkAvatar.root.visible = walkThirdPerson;
         applyCameraFov();
         walkHud.classList.remove('hidden');
         walkHud.classList.add('flex');
+        lastActionKey = '';
+        updateWalkActionBar();
         return;
       }
       mode = 'orbit';
+      walkPose = 'stand';
+      activeSpot = null;
+      walkAvatar.root.visible = false;
       applyCameraFov();
       walkHud.classList.add('hidden');
       walkHud.classList.remove('flex');
@@ -6537,6 +6969,36 @@
       e.currentTarget.textContent = walkFovWide ? 'Góc: Siêu rộng' : 'Góc: Mắt thật';
       applyCameraFov();
     });
+    document.getElementById('walk-cam-btn')?.addEventListener('click', (e) => {
+      walkThirdPerson = !walkThirdPerson;
+      e.currentTarget.textContent = walkThirdPerson ? '👤 Nhìn người' : '👁️ Mắt thật';
+      walkAvatar.root.visible = (mode === 'walk' && walkThirdPerson);
+    });
+    // Chạm trực tiếp vào Cửa hoặc TV trong chế độ Đi bộ để mở/đóng cửa & bật/tắt TV
+    let downX = 0, downY = 0;
+    dom.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    dom.addEventListener('pointerup', (e) => {
+      if (mode !== 'walk') return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
+      const rect = dom.getBoundingClientRect();
+      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(houseGroup.children, true);
+      for (const h of hits) {
+        if (!isActuallyVisible(h.object)) continue;
+        if (h.object.userData && h.object.userData.interactiveDoor) {
+          toggleDoor(h.object.userData.interactiveDoor);
+          lastActionKey = ''; updateWalkActionBar();
+          return;
+        }
+        if (h.object.userData && h.object.userData.interactiveTv) {
+          toggleTv(h.object.userData.interactiveTv);
+          lastActionKey = ''; updateWalkActionBar();
+          return;
+        }
+      }
+    });
 
     // =========================================================================
     // 11. ANIMATION LOOP
@@ -6561,6 +7023,8 @@
         const speed = 0.11;
         const fwd = new THREE.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
         const right = new THREE.Vector3(Math.cos(walkYaw), 0, -Math.sin(walkYaw));
+        const moving = !!(keys['KeyW'] || keys['ArrowUp'] || keys['KeyS'] || keys['ArrowDown'] || keys['KeyD'] || keys['ArrowRight'] || keys['KeyA'] || keys['ArrowLeft']);
+        if (moving && walkPose !== 'stand') standUpFromSpot();
         if (keys['KeyW'] || keys['ArrowUp']) walkPos.addScaledVector(fwd, speed);
         if (keys['KeyS'] || keys['ArrowDown']) walkPos.addScaledVector(fwd, -speed);
         if (keys['KeyD'] || keys['ArrowRight']) walkPos.addScaledVector(right, speed);
@@ -6568,13 +7032,77 @@
         walkPos.x = Math.max(-2, Math.min(25, walkPos.x));
         walkPos.z = Math.max(0.5, Math.min(34, walkPos.z));
 
-        camera.position.copy(walkPos);
-        const lookAt = walkPos.clone().add(new THREE.Vector3(
+        // Cập nhật tư thế & chuyển động Người 3D (đi bộ / ngồi ghế / nằm giường)
+        walkAvatar.root.visible = walkThirdPerson;
+        walkAvatar.root.position.set(walkPos.x, FLOOR_Y, walkPos.z);
+        walkAvatar.root.rotation.y = walkYaw;
+        if (walkPose === 'stand') {
+          walkAvatar.bodyPivot.rotation.set(0, 0, 0);
+          walkAvatar.bodyPivot.position.set(0, 0, 0);
+          if (moving) {
+            walkCycle += 0.19;
+            const sw = Math.sin(walkCycle) * 0.55;
+            walkAvatar.legL.hip.rotation.x = sw;
+            walkAvatar.legR.hip.rotation.x = -sw;
+            walkAvatar.legL.knee.rotation.x = Math.max(0, -sw * 0.6);
+            walkAvatar.legR.knee.rotation.x = Math.max(0, sw * 0.6);
+            walkAvatar.armL.rotation.x = -sw * 0.7;
+            walkAvatar.armR.rotation.x = sw * 0.7;
+            walkAvatar.pelvis.position.y = 0.88 + Math.abs(Math.sin(walkCycle)) * 0.035;
+          } else {
+            walkAvatar.legL.hip.rotation.x *= 0.82;
+            walkAvatar.legR.hip.rotation.x *= 0.82;
+            walkAvatar.legL.knee.rotation.x *= 0.82;
+            walkAvatar.legR.knee.rotation.x *= 0.82;
+            walkAvatar.armL.rotation.x *= 0.82;
+            walkAvatar.armR.rotation.x *= 0.82;
+            walkAvatar.pelvis.position.y = 0.88;
+          }
+        } else if (walkPose === 'sit') {
+          walkAvatar.bodyPivot.rotation.set(0, 0, 0);
+          walkAvatar.bodyPivot.position.set(0, 0, 0);
+          walkAvatar.pelvis.position.y = (activeSpot ? activeSpot.seatY : 0.44) + 0.05;
+          walkAvatar.legL.hip.rotation.x = 1.48;
+          walkAvatar.legR.hip.rotation.x = 1.48;
+          walkAvatar.legL.knee.rotation.x = -1.45;
+          walkAvatar.legR.knee.rotation.x = -1.45;
+          walkAvatar.armL.rotation.x = 0.55;
+          walkAvatar.armR.rotation.x = 0.55;
+        } else if (walkPose === 'lie') {
+          const by = activeSpot ? activeSpot.bedY : 0.62;
+          walkAvatar.bodyPivot.position.set(0, by + 0.11, 0.35);
+          walkAvatar.bodyPivot.rotation.set(Math.PI / 2, 0, 0);
+          walkAvatar.pelvis.position.y = 0.0;
+          walkAvatar.legL.hip.rotation.x = 0.04;
+          walkAvatar.legR.hip.rotation.x = -0.04;
+          walkAvatar.legL.knee.rotation.x = 0;
+          walkAvatar.legR.knee.rotation.x = 0;
+          walkAvatar.armL.rotation.x = 0.08;
+          walkAvatar.armR.rotation.x = 0.08;
+        }
+
+        // Camera góc thứ 3 (nhìn người đi/ngồi/nằm) hoặc góc thứ 1 (mắt thật)
+        const dirVec = new THREE.Vector3(
           -Math.sin(walkYaw) * Math.cos(walkPitch),
           Math.sin(walkPitch),
           -Math.cos(walkYaw) * Math.cos(walkPitch)
-        ));
-        camera.lookAt(lookAt);
+        );
+        if (walkThirdPerson) {
+          const camDist = walkPose === 'lie' ? 2.15 : 1.75;
+          const camH = walkPose === 'lie' ? 1.78 : (walkPose === 'sit' ? 1.55 : 1.82);
+          const targetPt = new THREE.Vector3(walkPos.x, FLOOR_Y + (walkPose === 'lie' ? 0.72 : (walkPose === 'sit' ? 1.05 : 1.38)), walkPos.z);
+          camera.position.set(
+            targetPt.x - dirVec.x * camDist,
+            Math.max(FLOOR_Y + 0.55, FLOOR_Y + camH - dirVec.y * 0.9),
+            targetPt.z - dirVec.z * camDist
+          );
+          camera.lookAt(targetPt.clone().addScaledVector(fwd, 0.45));
+        } else {
+          const eyeH = walkPose === 'lie' ? 0.85 : (walkPose === 'sit' ? 1.15 : 1.62);
+          camera.position.set(walkPos.x, FLOOR_Y + eyeH, walkPos.z);
+          camera.lookAt(camera.position.clone().add(dirVec));
+        }
+        updateWalkActionBar();
       }
 
       // Project 3D room labels
@@ -6612,6 +7140,16 @@
       } else if (focusRing.material.opacity !== 0) {
         focusRing.material.opacity = 0;
       }
+      // Mượt góc xoay đóng/mở các cửa đi
+      interactiveDoors.forEach((d) => {
+        d.leaves.forEach((lf) => {
+          const target = d.isOpen ? lf.openAng : lf.closedAng;
+          if (Math.abs(lf.cur - target) > 0.002) {
+            lf.cur += (target - lf.cur) * 0.14;
+            lf.pivot.rotation.y = lf.cur;
+          }
+        });
+      });
       renderer.render(scene, camera);
     }
     animate();
